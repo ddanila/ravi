@@ -27,11 +27,74 @@ def main():
         action="store_true",
         help="Query device status instead of configuration (implies --query)",
     )
+    parser.add_argument(
+        "--soft-reset",
+        action="store_true",
+        help="Soft reset and acknowledge completion; separate from queries",
+    )
+    parser.add_argument(
+        "--wait-pending",
+        action="store_true",
+        help="Wait longer for an outstanding completion",
+    )
+    parser.add_argument(
+        "--read-verify",
+        action="store_true",
+        help="Read-check one block at RBA zero, without DMA",
+    )
+    parser.add_argument(
+        "--read-probe",
+        action="store_true",
+        help="Probe Read Data RBA 0; abort if data becomes ready, no DMA",
+    )
+    parser.add_argument(
+        "--header-probe",
+        action="store_true",
+        help="Probe Get Manufacturing Header; abort at data ready, no DMA",
+    )
+    parser.add_argument(
+        "--adapter",
+        action="store_true",
+        help="Query controller microcode revision (device 7)",
+    )
     args = parser.parse_args()
-    if args.device_status:
+    if (
+        sum(
+            (
+                args.soft_reset,
+                args.device_status,
+                args.read_verify,
+                args.read_probe,
+                args.header_probe,
+                args.adapter,
+            )
+        )
+        > 1
+    ):
+        parser.error("Choose only one controller operation")
+    if args.soft_reset and (args.query or args.device_status):
+        parser.error("Run reset separately from queries")
+    if (
+        args.device_status
+        or args.read_verify
+        or args.read_probe
+        or args.header_probe
+        or args.adapter
+    ):
         args.query = True
     args.output.mkdir(parents=True, exist_ok=False)
-    report = {"started_utc": datetime.now(timezone.utc).isoformat(), "success": False}
+    report = {
+        "started_utc": datetime.now(timezone.utc).isoformat(),
+        "success": False,
+        "query": args.query,
+        "device_status": args.device_status,
+        "soft_reset": args.soft_reset,
+        "wait_pending": args.wait_pending,
+        "read_verify": args.read_verify,
+        "read_probe": args.read_probe,
+        "header_probe": args.header_probe,
+        "adapter": args.adapter,
+    }
     source = Path(__file__).parent
     with tempfile.TemporaryDirectory() as directory:
         binary = Path(directory) / "payload.bin"
@@ -43,8 +106,23 @@ def main():
                     "-f",
                     "bin",
                     *(
-                        ["-DQUERY=1", f"-DINFO_CMD={8 if args.device_status else 9}"]
+                        [
+                            "-DQUERY=1",
+                            f"-DINFO_CMD={8 if args.device_status else 9}",
+                            f"-DREAD_VERIFY={int(args.read_verify)}",
+                            f"-DREAD_PROBE={2 if args.header_probe else int(args.read_probe)}",
+                            f"-DADAPTER_ONLY={int(args.adapter)}",
+                        ]
                         if name == "esdi_info.asm" and args.query
+                        else (
+                            ["-DSOFT_RESET=1"]
+                            if name == "esdi_info.asm" and args.soft_reset
+                            else []
+                        )
+                    ),
+                    *(
+                        ["-DWAIT_PENDING=1"]
+                        if name == "esdi_info.asm" and args.wait_pending
                         else []
                     ),
                     str(source / name),
@@ -66,7 +144,7 @@ def main():
             payload = build("esdi_info.asm")
             report["payload_sha256"] = hashlib.sha256(payload).hexdigest()
             send.transfer(fd, payload, execute=True)
-            data = receive(fd, length=194)
+            data = receive(fd, length=194, timeout=45)
             (args.output / "info.bin").write_bytes(data)
             if data[:4] != b"ESI1":
                 raise ValueError("Invalid POS response")
@@ -109,7 +187,20 @@ def main():
                 data[6] == 0
                 and data[191:] == bytes([0x14, 0x27, 0])
                 and data[71] in (0, 1)
-                and (not args.query or data[111] == data[151] == 0)
+                and (
+                    not args.query
+                    or (
+                        data[111] == 0
+                        and (
+                            args.read_verify
+                            or args.read_probe
+                            or args.header_probe
+                            or args.adapter
+                            or data[151] == 0
+                        )
+                    )
+                )
+                and (not args.soft_reset or data[111] == 0)
             )
             print(f"Return probe: {response!r}", flush=True)
         except Exception as error:

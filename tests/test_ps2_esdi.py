@@ -16,7 +16,17 @@ except ImportError:
 
 @unittest.skipUnless(uc and shutil.which("nasm"), "requires unicorn and NASM")
 class EsdiTests(unittest.TestCase):
-    def emulate(self, query=False, fault=None, info_cmd=9):
+    def emulate(
+        self,
+        query=False,
+        fault=None,
+        info_cmd=9,
+        reset=False,
+        wait=False,
+        verify=False,
+        read_probe=0,
+        adapter=False,
+    ):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "code.bin"
             subprocess.run(
@@ -25,7 +35,13 @@ class EsdiTests(unittest.TestCase):
                     "-f",
                     "bin",
                     f"-DQUERY={int(query)}",
+                    f"-DREAD_VERIFY={int(verify)}",
+                    f"-DREAD_PROBE={read_probe}",
                     f"-DINFO_CMD={info_cmd}",
+                    f"-DADAPTER_ONLY={int(adapter)}",
+                    f"-DSOFT_RESET={int(reset)}",
+                    f"-DWAIT_PENDING={int(wait)}",
+                    "-DPOLL_LIMIT=200",
                     "tools/ps2_basic/esdi_info.asm",
                     "-o",
                     str(path),
@@ -70,6 +86,8 @@ class EsdiTests(unittest.TestCase):
         output = bytearray()
         port_writes, cmds, acks = [], [], []
         command = []
+        resets = []
+        aborts = []
         interrupted = [False]
 
         def pin(em, port, size, data):
@@ -87,6 +105,12 @@ class EsdiTests(unittest.TestCase):
             self.assertEqual(pos[58:60], bytes([0x15, 0x2F]))
             self.assertEqual(em.reg_read(x86.UC_X86_REG_EFLAGS) & 0x200, 0)
             if port == 0x3512:
+                if fault == "abort_timeout" and aborts:
+                    return 0x20
+                if fault == "pending_timeout":
+                    return 0x20
+                if fault == "reset_timeout" and resets:
+                    return 0x10
                 if fault == "no_word" and interrupted[0]:
                     return 0x10
                 if fault == "command_full" and command:
@@ -125,29 +149,57 @@ class EsdiTests(unittest.TestCase):
                 return
             self.assertEqual(current[0], 0)
             if port == 0x3513:
-                if val & 15 == 2:
+                if val == 0xE4:
+                    self.assertTrue(reset)
+                    self.assertFalse(pending[0])
+                    resets.append(val)
+                    pending[0] = True
+                    interrupted[0] = False
+                    isr[0] = 0xEA
+                    words.append(0x0100)
+                elif val == 3:
+                    self.assertTrue(read_probe)
+                    self.assertEqual(isr[0], 0x0B)
+                    aborts.append(val)
+                    pending[0] = True
+                    interrupted[0] = False
+                    isr[0] = 9
+                    words.extend([0x0701, 0x0904, 0, 1, 0, 0, 0])
+                elif val & 15 == 2:
                     self.assertEqual(val, (isr[0] & 0xE0) | 2)
                     self.assertFalse(words)
                     acks.append(val)
                     pending[0] = False
                     interrupted[0] = False
                 else:
-                    self.assertIn(val, (1, 0x21))
+                    self.assertIn(val, (1, 0x21, 0xE1))
                     self.assertFalse(pending[0])
                     command.clear()
                 return
             self.assertEqual(port, 0x3510)
             self.assertEqual(size, 2)
             command.append(val)
-            if len(command) == 2:
-                self.assertIn(command[0], (0x0600 | info_cmd, 0x0620 | info_cmd))
-                self.assertEqual(command[1], 0)
+            if len(command) == (4 if verify or read_probe == 1 else 2):
+                if read_probe:
+                    self.assertEqual(
+                        command, [0x4201, 1, 0, 0] if read_probe == 1 else [0x0615, 1]
+                    )
+                elif verify:
+                    self.assertEqual(command, [0x4603, 1, 0, 0])
+                else:
+                    self.assertIn(
+                        command[0], (0x0600 | info_cmd, 0x0620 | info_cmd, 0x06E9)
+                    )
+                    self.assertEqual(command[1], 0)
                 cmds.append(tuple(command))
-                dev = command[0] & 0x20
+                dev = command[0] & 0xE0
                 isr[0] = dev | 1
                 pending[0] = True
                 interrupted[0] = False
-                words.extend([0x0609 | dev, 0, 0x1234, 1, 1000, 0x2008])
+                if read_probe and fault in ("data_ready", "abort_timeout"):
+                    isr[0] = 0x0B
+                else:
+                    words.extend([0x0609 | dev, 0, 0x1234, 1, 1000, 0x2008])
 
         m.hook_add(uc.UC_HOOK_INSN, pin, None, 1, 0, x86.UC_X86_INS_IN)
         m.hook_add(uc.UC_HOOK_INSN, pout, None, 1, 0, x86.UC_X86_INS_OUT)
@@ -173,7 +225,31 @@ class EsdiTests(unittest.TestCase):
             self.assertTrue(all(p == 0x96 for p, v in port_writes))
             return
         self.assertEqual(output[191:], bytes([0x14, 0x27, 0]))
-        if fault in ("no_word", "bad_count", "transfer"):
+        if adapter:
+            self.assertEqual(cmds, [(0x06E9, 0)])
+            self.assertEqual(acks, [0xE2, 0xE2])
+            self.assertEqual(output[111], 0)
+            self.assertEqual(output[151], 255)
+            return
+        if read_probe:
+            self.assertEqual(
+                cmds, [(0x4201, 1, 0, 0)] if read_probe == 1 else [(0x0615, 1)]
+            )
+            ready = fault in ("data_ready", "abort_timeout")
+            self.assertEqual(output[111], 5 if ready else 0)
+            self.assertEqual(
+                output[151], 4 if fault == "abort_timeout" else 0 if ready else 255
+            )
+            self.assertEqual(aborts, [3] if ready else [])
+            self.assertEqual(acks, [0xE2] if fault == "abort_timeout" else [0xE2, 2])
+            return
+        if fault == "pending_timeout":
+            self.assertEqual(output[71], 4)
+            self.assertEqual(acks, [])
+        elif fault == "reset_timeout":
+            self.assertEqual(output[111], 4)
+            self.assertEqual(acks, [0xE2])
+        elif fault in ("no_word", "bad_count", "transfer"):
             self.assertEqual(
                 output[71], {"no_word": 7, "bad_count": 6, "transfer": 5}[fault]
             )
@@ -183,13 +259,27 @@ class EsdiTests(unittest.TestCase):
             self.assertEqual(acks, [0xE2])
         else:
             self.assertEqual(output[71], 0)
-            self.assertEqual(acks, [0xE2, 2, 0x22] if query else [0xE2])
             self.assertEqual(
-                cmds, [(0x0600 | info_cmd, 0), (0x0620 | info_cmd, 0)] if query else []
+                acks,
+                [0xE2, 2]
+                if verify
+                else [0xE2, 2, 0x22]
+                if query
+                else [0xE2, 0xE2]
+                if reset
+                else [0xE2],
+            )
+            self.assertEqual(
+                cmds,
+                [(0x4603, 1, 0, 0)]
+                if verify
+                else [(0x0600 | info_cmd, 0), (0x0620 | info_cmd, 0)]
+                if query
+                else [],
             )
             if query:
                 self.assertEqual(output[111], 0)
-                self.assertEqual(output[151], 0)
+                self.assertEqual(output[151], 255 if verify else 0)
 
     def test_reset_completion(self):
         self.emulate()
@@ -220,3 +310,30 @@ class EsdiTests(unittest.TestCase):
 
     def test_device_status_commands(self):
         self.emulate(query=True, info_cmd=8)
+
+    def test_soft_reset(self):
+        self.emulate(reset=True)
+
+    def test_soft_reset_timeout(self):
+        self.emulate(reset=True, fault="reset_timeout")
+
+    def test_pending_timeout(self):
+        self.emulate(wait=True, fault="pending_timeout")
+
+    def test_read_verify_command(self):
+        self.emulate(query=True, verify=True)
+
+    def test_read_probe(self):
+        self.emulate(query=True, read_probe=1)
+
+    def test_read_probe_data_ready_aborts(self):
+        self.emulate(query=True, read_probe=1, fault="data_ready")
+
+    def test_header_probe_data_ready_aborts(self):
+        self.emulate(query=True, read_probe=2, fault="data_ready")
+
+    def test_read_probe_abort_timeout(self):
+        self.emulate(query=True, read_probe=1, fault="abort_timeout")
+
+    def test_adapter_configuration(self):
+        self.emulate(query=True, adapter=True)

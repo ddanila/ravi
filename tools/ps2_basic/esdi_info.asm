@@ -1,6 +1,21 @@
-; PC004 ESDI pending completion + optional device configuration queries.
+; PC004 bounded ESDI completion, information, reset, and read-path probes.
 ; Exact disabled inventory guard; ROM stays unmapped; POS restored on all exits.
-; QUERY=0 only consumes/acknowledges pending status; QUERY=1 adds devices 0/1.
+; QUERY=0 consumes/acknowledges pending status; SOFT_RESET adds an E4 reset.
+; QUERY=1 selects information commands, one-block Read Verify, or read probes.
+; Read probes never enable DMA; data-ready gets a bounded wait then Abort.
+; WAIT_PENDING extends polling of an already outstanding command.
+%ifndef ADAPTER_ONLY
+%define ADAPTER_ONLY 0
+%endif
+%ifndef READ_PROBE
+%define READ_PROBE 0
+%endif
+%if READ_PROBE < 0 || READ_PROBE > 2
+%error Invalid read probe
+%endif
+%ifndef READ_VERIFY
+%define READ_VERIFY 0
+%endif
 %ifndef QUERY
 %define QUERY 0
 %endif
@@ -9,6 +24,18 @@
 %endif
 %if INFO_CMD != 8 && INFO_CMD != 9
 %error Only Get Device Status and Get Device Configuration are permitted
+%endif
+%ifndef WAIT_PENDING
+%define WAIT_PENDING 0
+%endif
+%ifndef SOFT_RESET
+%define SOFT_RESET 0
+%endif
+%ifndef POLL_LIMIT
+%define POLL_LIMIT 1000000
+%endif
+%if SOFT_RESET && QUERY
+%error Run reset and queries in separate calls
 %endif
 bits 16
 pushf
@@ -77,14 +104,84 @@ out 0x96, al
 lea di, [bx+buffer+71]
 call completion
 jc restore
+%if SOFT_RESET
+lea di, [bx+buffer+111]
+mov dx, 0x3512
+mov ecx, POLL_LIMIT
+reset_idle:
+in al, dx
+test al, 0xf5
+jz reset_issue
+a32 loop reset_idle
+mov byte [di], 2
+jmp restore
+reset_issue:
+inc dx
+mov al, 0xe4
+out dx, al
+mov dx, 0x3512
+mov ecx, 5 * POLL_LIMIT
+reset_wait:
+in al, dx
+test al, 1
+jnz reset_response
+a32 loop reset_wait
+mov byte [di], 4
+jmp restore
+reset_response:
+call completion
+%endif
 %if QUERY
 mov ah, 0
+%if ADAPTER_ONLY
+mov ah, 0xe0
+%endif
 lea di, [bx+buffer+111]
 call query
+%if READ_PROBE
+cmp byte [di], 5
+jne restore
+mov al, [di+2]
+and al, 15
+cmp al, 11
+jne restore
+; Data ready but DMA is deliberately never enabled. Wait boundedly for a
+; completion, then abort the outstanding read if it cannot complete.
+lea di, [bx+buffer+151]
+mov dx, 0x3512
+mov ecx, POLL_LIMIT
+read_completion_wait:
+in al, dx
+test al, 1
+jnz read_completion_arrived
+a32 loop read_completion_wait
+test al, 0x50
+jnz read_abort_refused
+inc dx
+mov al, 3
+out dx, al
+mov dx, 0x3512
+mov ecx, 5 * POLL_LIMIT
+read_abort_wait:
+in al, dx
+test al, 1
+jnz read_completion_arrived
+a32 loop read_abort_wait
+mov byte [di], 4
+jmp restore
+read_abort_refused:
+mov byte [di], 2
+jmp restore
+read_completion_arrived:
+call completion
+jmp restore
+%endif
 jc restore
+%if !READ_VERIFY && !READ_PROBE && !ADAPTER_ONLY
 mov ah, 0x20
 lea di, [bx+buffer+151]
 call query
+%endif
 %endif
 restore:
 mov al, 15
@@ -148,11 +245,11 @@ pop dx
 clc
 ret
 %if QUERY
-; AH selects device 0 or 1. Only Get Device Configuration (0609h), reserved=0.
+; AH selects device 0, 1, or adapter 7; all command words are compile-time fixed.
 query:
 mov [di+5], ah
 mov dx, 0x3512
-mov ecx, 1000000
+mov ecx, POLL_LIMIT
 q_ready:
 in al, dx
 test al, 0xf5                  ; no DMA, pending interrupt, command, busy, CIR full
@@ -167,13 +264,37 @@ inc dx
 mov al, ah
 or al, 1
 out dx, al
+%if READ_VERIFY || READ_PROBE
+lea si, [bx+verify_command]
+mov bp, 4
+%if READ_PROBE == 2
+mov bp, 2
+%endif
+verify_word:
+mov dx, 0x3512
+mov ecx, POLL_LIMIT
+verify_ready:
+in al, dx
+test al, 4
+jz verify_send
+a32 loop verify_ready
+mov byte [di], 3
+stc
+ret
+verify_send:
+mov dx, 0x3510
+lodsw
+out dx, ax
+dec bp
+jnz verify_word
+%else
 mov dx, 0x3510
 mov al, ah
 xor ah, ah
 or ax, 0x0600 | INFO_CMD
 out dx, ax
 mov dx, 0x3512
-mov ecx, 1000000
+mov ecx, POLL_LIMIT
 q_word:
 in al, dx
 test al, 4
@@ -186,8 +307,9 @@ q_second:
 mov dx, 0x3510
 xor ax, ax
 out dx, ax
+%endif
 mov dx, 0x3512
-mov ecx, 1000000
+mov ecx, 20 * POLL_LIMIT
 q_irq:
 in al, dx
 test al, 1
@@ -201,7 +323,23 @@ ret
 ; 16 status words, EOI byte, reserved. All waits and buffer sizes bounded.
 completion:
 mov dx, 0x3512
+%if WAIT_PENDING
+mov ecx, 20 * POLL_LIMIT
+pending_wait:
 in al, dx
+mov [di+3], al
+test al, 1
+jnz pending_found
+test al, 0x30
+jz pending_found
+a32 loop pending_wait
+mov byte [di], 4
+stc
+ret
+pending_found:
+%else
+in al, dx
+%endif
 mov [di+1], al
 test al, 1
 jz no_pending
@@ -214,7 +352,7 @@ je unexpected
 cmp al, 0x0f
 je unexpected
 mov dx, 0x3512
-mov ecx, 1000000
+mov ecx, POLL_LIMIT
 first_word:
 in al, dx
 test al, 8
@@ -234,11 +372,11 @@ mov si, di
 add si, 8
 mov bp, ax
 shr bp, 8
- dec bp
+dec bp
 jz drained
 next_word:
 mov dx, 0x3512
-mov ecx, 1000000
+mov ecx, POLL_LIMIT
 word_wait:
 in al, dx
 test al, 8
@@ -255,7 +393,7 @@ dec bp
 jnz next_word
 drained:
 mov dx, 0x3512
-mov ecx, 1000000
+mov ecx, POLL_LIMIT
 ack_wait:
 in al, dx
 mov [di+3], al
@@ -298,6 +436,13 @@ timeout:
 mov byte [di], 7
 stc
 ret
+%if READ_PROBE == 1
+verify_command: dw 0x4201, 1, 0, 0
+%elif READ_PROBE == 2
+verify_command: dw 0x0615, 1
+%elif READ_VERIFY
+verify_command: dw 0x4603, 1, 0, 0
+%endif
 expected:
 db 0xff,0xfc,0xfe,0xff,0xfe,0xff,0xff,0xff
 times 48 db 0xff

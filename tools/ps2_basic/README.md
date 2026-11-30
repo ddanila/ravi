@@ -308,10 +308,10 @@ known inventory in which every detected adapter is disabled.
 `run_esdi_info.py` / `esdi_info.asm` extend the qualified POS guard with bounded,
 polled controller status handling. The default captures and acknowledges an
 existing completion. `--query` adds Get Device Configuration for devices 0/1;
-`--device-status` uses Get Device Status instead. The assembly permits only
-information opcodes 0608h/0609h (plus device-select bits), followed by a zero
-reserved word. It never enables DMA or issues a media write, format, seek, reset,
-or data-transfer command. Original POS2/POS3 and all general registers, segments,
+`--device-status` uses Get Device Status instead. The default information-query mode permits only
+opcodes 0608h/0609h (plus device-select bits), followed by a zero reserved word.
+Additional reset and read-probe modes are described below. No mode enables DMA
+or issues a media write or format command. Original POS2/POS3 and all general registers, segments,
 and flags are restored before UART output. CPU interrupts remain masked during
 controller access; long error waits can lose timer ticks in this bench setup.
 
@@ -338,7 +338,8 @@ the raw files remain authoritative. A report's `success` means the transaction
 and return completed, **not** that the drive command succeeded: examine ISR
 and returned error fields separately.
 
-Every wait is bounded at one million status polls. Status blocks are limited to
+Ordinary handshakes are bounded at one million status polls. Later reset and
+completion modes use the larger finite budgets described below. Status blocks are limited to
 16 words. Data-transfer-ready and attention-error responses are never sent EOI.
 Reset completion is special: IBM's printed page 47 says Busy remains set until
 EOI, so reset acknowledgment waits only for interrupt-pending to clear. Other
@@ -382,3 +383,89 @@ in these runs. Further media-reading work must account for this failure rather
 than treating the seven-word error response as a successful six-word geometry
 response. Protocol/error definitions: IBM ESDI reference, printed pages 19–23,
 35–38, and 44–47.
+
+### Continuing toward reads without repeated confirmations
+
+The owner authorized continuing non-destructive, recoverable controller tests
+without approval at each step. The next live sequence tested a soft reset, a
+configuration retry, completion recovery, Read Verify, Read Data, Get
+Manufacturing Header, and adapter revision. All executed payloads returned to
+BASIC and passed a separate `OK` probe. No reset of the PS/2 itself was performed.
+
+New mutually exclusive operations in `run_esdi_info.py` (always use a fresh
+`--output` directory and the same `--port` as above):
+
+- `--soft-reset`: send adapter Attention E4h only when idle, wait up to five
+  million polls for reset completion, capture/acknowledge it, then restore POS.
+  This invokes the adapter's documented recalibration/configuration-read path.
+  It runs separately from drive queries because reset completion can precede
+  completion of drive recalibration.
+- `--wait-pending`: wait up to twenty million polls for a command already in
+  progress, then capture/acknowledge its completion. Does not issue a new command.
+- `--read-verify`: four command words `4603 0001 0000 0000`, testing one block
+  at RBA zero without a DMA transfer. IBM specifies that this command disables
+  normal read retries and ECC correction, so a failed Verify alone is not proof
+  that an ordinary Read would fail.
+- `--read-probe`: `4201 0001 0000 0000`, an ordinary one-block Read Data request
+  for RBA zero. DMA remains disabled. If the controller reaches Data Transfer
+  Ready (ISR 0Bh), the probe records it without EOI, waits boundedly for command
+  completion, and sends Abort (03h) if still waiting. Abort completion is captured
+  and acknowledged in the third record. Thus this mode probes the read path;
+  it does **not** retrieve sector bytes.
+- `--header-probe`: `0615 0001`, Get Manufacturing Header, with the same
+  no-DMA/data-ready/abort handling as Read Data.
+- `--adapter`: Get Device Configuration for device 7, to read microcode revision.
+
+Query completion waits now allow twenty million polls; command-word handshakes
+remain one million. Abort completion allows five million. The host response
+budget is 45 seconds. These are finite instruction budgets, not calibrated wall
+clock timers. CPU interrupts are masked while the adapter is enabled; stalled
+operations can therefore delay/lose timer ticks. Timeouts restore POS and return
+but may leave an internal command pending. They must not be interpreted as a
+successful cancellation. The explicit delayed-completion path handles that case.
+
+Nineteen emulator tests now include the exact reset/verify/read/header/adapter
+command streams, longer pending waits, successful abort after data-ready, and
+abort timeout. Every modeled output port is checked; no DMA programming, Basic
+Control writes, media-write opcode, or format opcode is permitted. Tests shorten
+poll budgets to exercise timeout branches; hardware builds retain the full
+budgets. The data-ready/abort branch passed emulation but has not been exercised
+on PC004: all media requests failed before reaching data-ready.
+
+#### Live results
+
+| Operation | Capture directory under `reports/` | Result |
+| --- | --- | --- |
+| Soft reset | `pc004-2026-11-30-esdi-soft-reset` | ISR EAh, status 0100h, no self-test error; POS restored and `OK` |
+| Configuration retry | `pc004-2026-11-30-esdi-configuration-after-reset` | Short completion wait expired; remaining queries skipped; POS restored and `OK` |
+| Pending snapshot | `pc004-2026-11-30-esdi-late-configuration` | BSR 20h: query still in progress; no new command; `OK` |
+| Longer pending wait | `pc004-2026-11-30-esdi-wait-configuration` | Captured failure for prior Get Configuration: `0709 0C00 1A16 000A 0000 0000 0000`; EOI, restore, `OK` |
+| Read Verify, RBA 0 | `pc004-2026-11-30-esdi-read-verify` | ISR 0Ch; `0703 0C00 1A16 000A 0000 0000 0000`; restore, `OK` |
+| Ordinary Read Data, RBA 0 | `pc004-2026-11-30-esdi-read-data-probe` | ISR 0Ch; `0701 0C00 1A16 000A 0000 0000 0000`; never data-ready; restore, `OK` |
+| Manufacturing-header read | `pc004-2026-11-30-esdi-manufacturing-header-probe` | ISR 0Ch; `0715 0C00 1A16 000A 0000 0000 0000`; never data-ready; restore, `OK` |
+| Adapter configuration | `pc004-2026-11-30-esdi-adapter-revision` | ISR E1h success; `06E9 0000 3034 3030 0000 0000`; revision field 30303034h, ASCII `0004`; restore, `OK` |
+
+The repeated drive error is 16h, **No Device Configuration Information (Error
+Reading Information)**. Status 1Ah reports ready, selected, and track zero.
+The remaining error-block words are recorded verbatim; they are not successful
+geometry or sector counts. In particular, do not interpret the returned 000Ah as
+proof of ten requested blocks: each read probe sent a block count of one.
+
+This establishes a live controller command path and a stable failure before any
+sector DMA request. The original disabled MCA configuration was one obstacle;
+restoring controller access alone does not solve the drive-information failure.
+It does not establish whether the cause is cabling, drive/interface electronics,
+incompatible configuration/format, or unreadable drive information. No sector
+bytes have been recovered and nothing was written to the disk or CMOS.
+
+The inventory HDD photo `PXL_20261126_120332854.jpg` shows a barcode
+`B1AC3175810`, but no unambiguous model/capacity label. Other inspected nearby
+photos show the motherboard and battery, not the missing drive label. The owner
+has been asked for non-invasive spin/seek observations and a readable model
+label to guide hardware-specific investigation. Do not suggest a low-level format
+as a way to preserve/recover the existing contents, and do not change live drive
+cables. A hardware power cycle would also lose the resident BASIC receiver.
+
+Sources: IBM ESDI reference printed pages 14–15, 19–20, 24–25, 37–38, 41–42,
+45–47. Page 14 explicitly says reset rereads device configuration and may signal
+completion before drive recalibration finishes.
