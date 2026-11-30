@@ -82,3 +82,60 @@ return at a nonzero entry offset. Run alongside sender tests with:
 ```sh
 python3 -m unittest discover -s tests -p 'test_ps2*.py'
 ```
+
+## Qualified conventional-memory window
+
+`map.asm` reads six entry-state words (CS, DS, ES, SS, SP, payload offset), the
+256-byte BIOS data area, and the 1024-byte interrupt vector table. It sends
+`MAP1`, the six little-endian words, BDA, then IVT. It writes only its stack
+frame and the UART, and has bounded transmit polling. CPU emulation checked its
+exact 1296-byte output and register-preserving far return, including UART timeout.
+
+PC004 reported CS=DS=ES=SS=0060h, SP=FFF4h, payload offset 0949h, 639 KiB of
+conventional RAM, and EBDA segment 9FC0h. No interrupt vector pointed into
+conventional RAM above physical address 00500h. ROM BASIC's 64-KiB workspace
+starting at physical 00600h therefore ends below 10600h. We conservatively
+preserve everything below 20000h and everything at or above 9C000h. This leaves
+a test window of 20000h..9BFFFh (496 KiB), excluding the entire BASIC workspace,
+receiver, stack, IVT/BDA, a lower guard region, a 15-KiB upper conventional
+guard region, EBDA, video memory, and option/system ROM space.
+
+The BDA word at 40:13h excludes EBDA; 40:0Eh gives its segment on PS/2 systems.
+See IBM's [BIOS Interface Technical Reference, April 1987](https://bitsavers.trailing-edge.com/pdf/ibm/pc/ps2/PS2_and_PC_BIOS_Interface_Technical_Reference_Apr87.pdf).
+The configuration errors mean these observations are not proof of total fitted
+RAM or the configuration of extended memory. Extended memory is not touched.
+
+`region.asm` is deliberately specific to this observed PC004 layout. Assembly
+rejects ranges outside the window, calls larger than 32 KiB, and partial
+512-byte blocks. Runtime guards require the four entry segments and the BDA
+limits above. Each 512-byte block is backed up in the upper half of the existing
+BASIC array, tested using the same 14 pattern passes, restored, and compared
+against its backup. A mismatch stops further testing after restoration. A
+restoration mismatch reports `RESTORE FAIL`; a changed layout reports
+`REGION REFUSED` before any target-memory write. Every response path returns to
+BASIC, including bounded UART timeout. Physical faults affecting the executing
+code or BASIC can still prevent return.
+
+`run_regions.py` first collects a fresh map and checks the segments, BIOS limits,
+and interrupt vectors. It then uploads and executes 15 sections of 32 KiB and
+one section of 16 KiB, checking each response and stopping on any unexpected
+result. A final original `OK` probe checks the return/reload path. Results are
+saved incrementally with each payload's SHA-256; there are no automatic retries.
+Use a new output directory for each run:
+
+```sh
+python3 tools/ps2_basic/run_regions.py --port /dev/cu.usbserial-2110 \
+  --output reports/pc004-2026-11-30-conventional
+```
+
+Tests cover map rejection, full 32-KiB restoration and write boundaries,
+injected memory mismatch, changed BIOS limits, UART timeout, and preservation
+of registers/flags and the far return. The test checks each 512-byte block
+separately: it does not establish absence of aliases between blocks, long-term
+retention, all coupling faults, or correctness of untested/extended memory.
+
+Hardware run on 2026-11-30: all 16 sections returned `REGION PASS\r\n`, covering
+507904 bytes (496 KiB). The final probe returned `OK\r\n` without intervention.
+The [saved result](../../reports/pc004-2026-11-30-conventional/result.json)
+contains range boundaries, payload hashes, responses, and timestamps; the
+adjacent `map.bin` preserves the read-only snapshot used for qualification.

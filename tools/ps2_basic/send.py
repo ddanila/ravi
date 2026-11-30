@@ -10,7 +10,9 @@ from pathlib import Path
 
 def read_byte(fd, timeout=2.0):
     if not select.select([fd], [], [], timeout)[0]:
-        raise TimeoutError("No echo; stop BASIC with Ctrl+Break, then RUN before retrying")
+        raise TimeoutError(
+            "No echo; stop BASIC with Ctrl+Break, then RUN before retrying"
+        )
     data = os.read(fd, 1)
     if not data:
         raise ConnectionError("Serial port closed")

@@ -1,0 +1,118 @@
+{
+  "started_utc": "2026-11-30T10:20:11.083355+00:00",
+  "port": "/dev/cu.usbserial-2110",
+  "regions": [
+    {
+      "start": 131072,
+      "end_exclusive": 163840,
+      "sha256": "151264a74287e88187d13e5e0e731d970493bc2f6b16ad4a600286e72125c045",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 163840,
+      "end_exclusive": 196608,
+      "sha256": "6cf74e85cce206428204252c1fa5a02cdf22871d8149f7296b5938630de752a3",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 196608,
+      "end_exclusive": 229376,
+      "sha256": "47e15be3e309db1d4078ff5f97858ad04a1ae07b7722b5d65c12f04f8071d90f",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 229376,
+      "end_exclusive": 262144,
+      "sha256": "706337338d96ac4222a83c2e5e247980605b79c216cd12b1eb3543ce4c9c06eb",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 262144,
+      "end_exclusive": 294912,
+      "sha256": "1313c4aa8a055766529ad4aba8e7719a672ff083639b7625607c2c857ca3acad",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 294912,
+      "end_exclusive": 327680,
+      "sha256": "39559e0d9b708c6ed28a2ce0074eddd601f2abb0ab4d48ebe6a099ccb6a819eb",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 327680,
+      "end_exclusive": 360448,
+      "sha256": "94b2e3275739736730134c2cca5850ccb0cd066bf2abce909c08045aa4ee98d1",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 360448,
+      "end_exclusive": 393216,
+      "sha256": "e9e44814e75b4f1aee8f49ea26980aac0af4457567c85283e0861dddf774fcdb",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 393216,
+      "end_exclusive": 425984,
+      "sha256": "2fd713350847100aa32e783270a6307a814df92a483128da51a5a7ea041b5c32",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 425984,
+      "end_exclusive": 458752,
+      "sha256": "a2197a51987dc1e4fa43ba976e579ad8ad2c5258bc00c507feed735ebcbca9f6",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 458752,
+      "end_exclusive": 491520,
+      "sha256": "a9858e90848003387a1f94a6d1314b62569801f235a54148b9b2f461f097924f",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 491520,
+      "end_exclusive": 524288,
+      "sha256": "00d640fe3abd66b57ce7851022e03c4e989c0e913feb35737c56ced2d8088184",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 524288,
+      "end_exclusive": 557056,
+      "sha256": "f3ae7f9ef8ad6bb7f6582ab7ac9f1cce32666f80fc9eaee7d4ada43b3983e776",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 557056,
+      "end_exclusive": 589824,
+      "sha256": "b9f8a145d6c2d662f1673263ebe8d8e43d9c5451c833be0ac93c66bb126c044e",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 589824,
+      "end_exclusive": 622592,
+      "sha256": "b5bd492c5bfb24432874602b23d27e5709fa6e27a7c2b1fa7a6a2d19a0360890",
+      "response": "REGION PASS\r\n"
+    },
+    {
+      "start": 622592,
+      "end_exclusive": 638976,
+      "sha256": "c1492da513edd418af7f57cf2de5fa0ff26f1bf636dd3f4dce17d78a54685da8",
+      "response": "REGION PASS\r\n"
+    }
+  ],
+  "success": true,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "return_probe": "OK\r\n",
+  "tested_bytes": 507904,
+  "finished_utc": "2026-11-30T10:21:59.732680+00:00"
+}
