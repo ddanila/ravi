@@ -697,3 +697,10 @@ set for head 1. Head 0 still timed out; head 1 returned a valid ID. Missing inde
 transitions during head 0's wait remain unresolved and can affect timeout versus
 missing-address-mark reporting. These findings narrow software hypotheses but
 do not prove a defective head. Twenty-three floppy emulator tests pass.
+
+A [third-diskette comparison](../../reports/pc004-2026-11-30-floppy-disk3-head0-id/README.md)
+reproduced the asymmetry with the audited probe: head 0 returned missing address
+mark while index pulses were observed during execution; head 1 returned a valid
+ID and 512 bytes without CRC/overrun errors. Actual head-select signals matched
+both commands. Nothing was written, and all three calls returned to BASIC with
+motors off. The third diskette's independent known-good status is unconfirmed.
