@@ -1,0 +1,83 @@
+[
+  {
+    "filename": "ESDI.DGS",
+    "sha256": "b4d068c9da5f620b1d72ba414cc49dd07264faa3834dd9621609b11146032fac",
+    "length": 22606,
+    "evidence": [
+      {
+        "offset": "0x4b86",
+        "length": 6,
+        "description": "Block-count lookup",
+        "hex": "20 01 02 04 08 10"
+      },
+      {
+        "offset": "0x509c",
+        "length": 41,
+        "description": "Adapter information and byte-seven lookup",
+        "hex": "bb 82 49 b8 0b 1c 8a 16 66 09 9c 2e ff 1e a6 4b 73 03 e9 a4 00 a0 89 49 2c 30 3c 06 72 03 e9 98 00 bb 86 4b 2e d7 a2 9d 4b"
+      },
+      {
+        "offset": "0x510e",
+        "length": 54,
+        "description": "IBM pattern selection",
+        "hex": "b8 00 00 e8 ea 03 72 3f b8 55 aa e8 e2 03 72 37 b8 aa 55 e8 da 03 72 2f b8 00 ff e8 d2 03 72 27 b8 ff 00 e8 ca 03 72 1f b8 ff ff e8 c2 03 72 17 b8 02 01 e8 ba 03"
+      },
+      {
+        "offset": "0x54fe",
+        "length": 147,
+        "description": "Buffer fill, write, prefill, read, compare",
+        "hex": "60 a3 84 4b 33 c9 8a 0e 9d 4b c1 e1 08 89 0e 82 4b 8d 3e 70 09 3d 02 01 75 0b b0 01 d1 e1 aa fe c0 74 fc e2 f9 f3 ab c7 05 ea 5c c6 06 90 4b 01 a0 9d 4b fe c8 a2 96 4b 8d 1e 70 09 c6 06 93 4b 0f b1 00 e8 bb f8 72 48 8d 3e 80 09 8b 0e 82 4b b8 34 12 f3 ab c7 05 10 ce 8d 1e 80 09 c6 06 93 4b 0e e8 9c f8 72 29 a1 84 4b 8b 0e 82 4b 8d 3e 80 09 3d 02 01 75 0f b0 01 d1 e1 ae 75 12 fe c0 74 fc e2 f7 eb 04 f3 af 75 06 81 3d 10 ce 74 01 f9 61 c3"
+      }
+    ]
+  },
+  {
+    "filename": "90X8969-bios.bin",
+    "sha256": "64365dc13d66cf80ed7131457b2f4e2b308716a9143e31ceb52d008dc2cbafb8",
+    "length": 32768,
+    "evidence": [
+      {
+        "offset": "0x6e4",
+        "length": 26,
+        "description": "Read/write buffer command selection",
+        "hex": "c7 46 00 f1 06 b9 01 00 b6 00 e9 bb fe c7 46 00 f0 06 b9 01 00 b6 00 e9 c4 fe"
+      },
+      {
+        "offset": "0x865",
+        "length": 32,
+        "description": "Block count command construction",
+        "hex": "e8 32 00 2a e4 89 46 02 8a d1 c0 e9 06 86 e9 8b c1 c1 e9 05 89 4e 06 c1 e0 06 80 fe 3f 77 df 0a"
+      }
+    ]
+  },
+  {
+    "filename": "15F6587.BIN",
+    "sha256": "ef9a537b6abd13d3dbc9cb9fe71e31c709a915a29563265b204329e6736ac6ec",
+    "length": 16384,
+    "evidence": [
+      {
+        "offset": "0x16b5",
+        "length": 75,
+        "description": "DMA buffer count programming",
+        "hex": "f5 f0 90 40 53 74 90 f0 12 1a e1 90 40 5e 74 ff f0 a3 e5 f0 14 f0 90 40 53 74 d8 f0 12 19 34 40 03 12 1a ab 22 f5 f0 90 40 53 74 90 f0 12 1a e1 90 40 5e 74 ff f0 a3 e5 f0 14 f0 90 40 53 74 44 f0 12 19 34 40 07 90 40 53 74 00"
+      },
+      {
+        "offset": "0x1ae1",
+        "length": 30,
+        "description": "Buffer pointer reset",
+        "hex": "90 40 7a 74 00 f0 e4 90 40 59 f0 90 40 5b e5 4e f0 f0 90 40 5d f0 f0 74 20 fd 22 d2 3a 90"
+      },
+      {
+        "offset": "0x228e",
+        "length": 40,
+        "description": "Buffer command handlers",
+        "hex": "12 24 49 e5 2f 12 16 da 80 08 12 24 49 e5 2f 12 16 b5 40 04 74 01 21 c9 21 ad 02 23 2e 78 08 79 00 e3 f2 78 09 74 07 f2"
+      },
+      {
+        "offset": "0x2398",
+        "length": 66,
+        "description": "Command block count extraction",
+        "hex": "78 33 e2 f5 39 78 28 e2 f5 3a 78 36 e2 f5 36 08 e2 f5 37 78 38 e2 f5 38 78 3d e2 a2 e1 92 27 7f 06 78 2f 79 02 e3 f6 08 09 df fa 85 4c 3d 75 d0 08 c2 2f c2 2a c2 2d c2 25 c2 23 c2 26 75 4e 00 75 3b"
+      }
+    ]
+  }
+]

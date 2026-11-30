@@ -60,7 +60,7 @@ def receive(fd, length=None, timeout=10):
                 return bytes(result)
             if length is None and byte == b"\n":
                 return bytes(result)
-            if len(result) > 2048:
+            if len(result) > (length if length is not None else 2048):
                 raise ValueError("Unexpected diagnostic response")
     raise TimeoutError(
         f"Diagnostic response incomplete: {bytes(result)!r}; no automatic retry"

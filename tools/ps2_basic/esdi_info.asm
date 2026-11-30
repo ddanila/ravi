@@ -5,11 +5,23 @@
 ; QUERY=1 selects information commands, one-block Read Verify, or read probes.
 ; Readiness probes keep DMA off; qualified buffer transfers use DMA channel 5.
 ; WAIT_PENDING extends polling of an already outstanding command.
+%ifndef BUFFER_BLOCKS
+%define BUFFER_BLOCKS 1
+%endif
+%if BUFFER_BLOCKS < 1 || BUFFER_BLOCKS > 32
+%error Buffer extent outside IBM diagnostic maximum
+%endif
+%ifndef BUFFER_OUTPUT
+%define BUFFER_OUTPUT 1
+%endif
 %ifndef BUFFER_DMA
 %define BUFFER_DMA 0
 %endif
 %if BUFFER_DMA < 0 || BUFFER_DMA > 2
 %error Invalid DMA buffer mode
+%endif
+%ifndef READ_PROBE
+%define READ_PROBE 0
 %endif
 %if BUFFER_DMA && READ_PROBE != 3
 %error DMA is restricted to the adapter buffer
@@ -22,9 +34,6 @@
 %endif
 %ifndef ADAPTER_ONLY
 %define ADAPTER_ONLY 0
-%endif
-%ifndef READ_PROBE
-%define READ_PROBE 0
 %endif
 %if READ_PROBE < 0 || READ_PROBE > 3
 %error Invalid read probe
@@ -242,7 +251,7 @@ mov al, 0x45
 out 0x18, al
 mov al, 0xff
 out 0x1a, al
-xor al, al
+mov al, BUFFER_BLOCKS-1
 out 0x1a, al
 mov al, 0x75
 out 0x18, al
@@ -367,11 +376,11 @@ lodsb
 call tx
 jc done
 loop block
-%if BUFFER_DMA
+%if BUFFER_DMA && BUFFER_OUTPUT
 mov ax, 0x2000
 mov ds, ax
 xor si, si
-mov cx, 512
+mov cx, BUFFER_BLOCKS*512
 send_sector:
 lodsb
 call tx
@@ -638,7 +647,7 @@ verify_command: dw 0x4201, 1, 0, 0
 %elif READ_PROBE == 2
 verify_command: dw 0x0615, 1
 %elif READ_PROBE == 3
-verify_command: dw 0x06f0 | (BUFFER_DMA != 2), 1
+verify_command: dw 0x06f0 | (BUFFER_DMA != 2), BUFFER_BLOCKS
 %elif READ_VERIFY
 verify_command: dw 0x4600 | NONDATA_CMD, (NONDATA_CMD = 3), 0, 0
 %endif

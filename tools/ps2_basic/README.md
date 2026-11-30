@@ -746,3 +746,17 @@ The follow-up report records raw captures, pattern comparisons, and cleanup.
 The complete PS/2 emulator suite currently has 108 passing tests, including
 positioning, failed seeks/restoration, buffer DMA completion/timeout/refusal,
 register preservation, scratch bounds, and original-buffer restoration copying.
+
+### Full ESDI adapter-buffer pattern test
+
+`run_esdi_buffer_test.py --port PORT --output NEW_DIRECTORY` qualifies and tests
+IBM's 16 KiB buffer range for PC004. It saves a local original and a verified
+backup at physical 24000h–27FFFh, tests nine patterns using scratch at
+20000h–23FFFh, then restores and reads back the original. Each operation checks
+return to BASIC. Writes target volatile adapter RAM only.
+
+The [full-buffer report](../../reports/pc004-2026-11-30-esdi-buffer-full/README.md)
+explains the IBM diagnostic size lookup, captures, recovery behavior and limits.
+The runner stops blind uploads if serial framing is uncertain; preserve its
+`original.bin` and the machine's RAM backup in that case. The PS/2 automated
+suite now has 118 passing tests.

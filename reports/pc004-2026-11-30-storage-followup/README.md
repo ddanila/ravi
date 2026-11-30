@@ -150,3 +150,7 @@ to its original disabled POS 14h/27h with DMA disabled; its saved buffer was
 verified restored before the final status queries. The final status call returned
 a fresh `OK` from BASIC. The existing serial receiver remains usable without
 retyping. No disk media was written during this follow-up.
+
+A subsequent [16 KiB buffer test](../pc004-2026-11-30-esdi-buffer-full/README.md)
+expanded the original 512-byte coverage to IBM's full diagnostic range. All nine
+patterns passed, and the original buffer was restored and verified.

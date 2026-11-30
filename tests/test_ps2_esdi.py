@@ -29,6 +29,8 @@ class EsdiTests(unittest.TestCase):
         adapter=False,
         nondata_cmd=3,
         buffer_dma=0,
+        blocks=1,
+        buffer_output=True,
     ):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "code.bin"
@@ -39,6 +41,8 @@ class EsdiTests(unittest.TestCase):
                     "bin",
                     f"-DQUERY={int(query)}",
                     f"-DBUFFER_DMA={buffer_dma}",
+                    f"-DBUFFER_BLOCKS={blocks}",
+                    f"-DBUFFER_OUTPUT={int(buffer_output)}",
                     f"-DREAD_VERIFY={int(verify)}",
                     f"-DNONDATA_CMD={nondata_cmd}",
                     f"-DREAD_PROBE={read_probe}",
@@ -105,8 +109,8 @@ class EsdiTests(unittest.TestCase):
         dma_original = {k: bytes(v) for k, v in dma_regs.items()}
         dma_masked = [True]
         dma_transfers = []
-        sector = bytes(range(256)) * 2
-        m.mem_write(0x20000, sector if buffer_dma == 2 else b"X" * 512)
+        sector = b"".join(struct.pack("<H", i) for i in range(blocks * 256))
+        m.mem_write(0x20000, sector if buffer_dma == 2 else b"X" * (blocks * 512))
 
         def pin(em, port, size, data):
             if port == 0x1A:
@@ -201,7 +205,7 @@ class EsdiTests(unittest.TestCase):
                 if val == 2:
                     self.assertFalse(dma_masked[0])
                     self.assertEqual(bytes(dma_regs[0x35]), b"\0\0\2")
-                    self.assertEqual(bytes(dma_regs[0x55]), b"\xff\0")
+                    self.assertEqual(bytes(dma_regs[0x55]), bytes([0xFF, blocks - 1]))
                     self.assertEqual(
                         dma_regs[0x75][0], 0x4C if buffer_dma == 1 else 0x44
                     )
@@ -210,8 +214,12 @@ class EsdiTests(unittest.TestCase):
                         if buffer_dma == 1:
                             em.mem_write(0x20000, sector)
                         else:
-                            self.assertEqual(bytes(em.mem_read(0x20000, 512)), sector)
-                        dma_regs[0x35][:] = b"\0\2\2"
+                            self.assertEqual(
+                                bytes(em.mem_read(0x20000, blocks * 512)), sector
+                            )
+                        dma_regs[0x35][:] = (0x20000 + blocks * 512).to_bytes(
+                            3, "little"
+                        )
                         dma_regs[0x55][:] = b"\xff\xff"
                         isr[0] = 0xE1
                         pending[0] = True
@@ -266,7 +274,7 @@ class EsdiTests(unittest.TestCase):
                         command,
                         [0x4201, 1, 0, 0]
                         if read_probe == 1
-                        else [0x06F0 if buffer_dma == 2 else 0x06F1, 1]
+                        else [0x06F0 if buffer_dma == 2 else 0x06F1, blocks]
                         if read_probe == 3
                         else [0x0615, 1],
                     )
@@ -315,17 +323,21 @@ class EsdiTests(unittest.TestCase):
         if fault == "uart":
             self.assertEqual(output, b"")
             return
-        self.assertEqual(len(output), 714 if buffer_dma else 194)
+        self.assertEqual(
+            len(output), (202 + blocks * 512 * buffer_output) if buffer_dma else 194
+        )
         if buffer_dma:
             if fault not in ("inventory", "buffer_reject"):
                 self.assertEqual(output[194:200], b"\x50\x34\x12\x34\x12\x40")
                 self.assertEqual(
                     output[200:202],
-                    b"\xff\0" if fault == "dma_timeout" else b"\xff\xff",
+                    bytes([0xFF, blocks - 1])
+                    if fault == "dma_timeout"
+                    else b"\xff\xff",
                 )
                 self.assertEqual(dma_transfers, [2])
             if fault not in ("dma_timeout", "inventory", "buffer_reject"):
-                self.assertEqual(output[202:], sector)
+                self.assertEqual(output[202:], sector if buffer_output else b"")
             if fault == "buffer_reject":
                 self.assertEqual(dma_transfers, [])
             del output[194:]
@@ -350,7 +362,7 @@ class EsdiTests(unittest.TestCase):
                 cmds,
                 [(0x4201, 1, 0, 0)]
                 if read_probe == 1
-                else [(0x06F0 if buffer_dma == 2 else 0x06F1, 1)]
+                else [(0x06F0 if buffer_dma == 2 else 0x06F1, blocks)]
                 if read_probe == 3
                 else [(0x0615, 1)],
             )
@@ -550,3 +562,16 @@ class EsdiTests(unittest.TestCase):
 
     def test_buffer_dma_rejection_never_enables_dma(self):
         self.emulate(query=True, read_probe=3, buffer_dma=1, fault="buffer_reject")
+
+    def test_full_buffer_read(self):
+        self.emulate(query=True, read_probe=3, buffer_dma=1, blocks=32)
+
+    def test_full_buffer_write_no_serial_dump(self):
+        self.emulate(
+            query=True, read_probe=3, buffer_dma=2, blocks=32, buffer_output=False
+        )
+
+    def test_full_buffer_timeout_cleanup(self):
+        self.emulate(
+            query=True, read_probe=3, buffer_dma=1, blocks=32, fault="dma_timeout"
+        )

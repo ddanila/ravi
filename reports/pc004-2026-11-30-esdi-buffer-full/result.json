@@ -1,0 +1,462 @@
+{
+  "started_utc": "2026-11-30T15:18:24.781709+00:00",
+  "size": 16384,
+  "success": true,
+  "original_restored": true,
+  "operations": [
+    {
+      "label": "initial-map",
+      "bytes": 1296,
+      "payload_sha256": "0bdaf0fb4f39e91216c4251078918e57c6cea2c69e3fecd3971998ec1ff6bbf4",
+      "return_probe": "OK"
+    },
+    {
+      "label": "adapter-info",
+      "bytes": 194,
+      "payload_sha256": "3335c377ea024723c4f7d7caef069bc9acca79046708d7068a2f32efb57a0236",
+      "return_probe": "OK"
+    },
+    {
+      "label": "original-prefill",
+      "bytes": 6,
+      "payload_sha256": "4dfca77fa5bbea93ce9c89718aa9f6787a36769f08c0d58260aedd2e098715f9",
+      "return_probe": "OK"
+    },
+    {
+      "label": "original-read",
+      "bytes": 16586,
+      "payload_sha256": "ef069a53388e0b9a818ede82350c6cf8ab3584be043b90574503245d18816e63",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "save-backup",
+      "bytes": 6,
+      "payload_sha256": "7271e9f23ad08e100985e79255efcb87d2d1ef9ba9f35e607f02a38c4e644fe7",
+      "return_probe": "OK"
+    },
+    {
+      "label": "zero-prepare",
+      "bytes": 6,
+      "payload_sha256": "e12591e13dfed4ad6ec16e6cf1c8d9257803dc93855b1306afec4c5b2501f0fb",
+      "return_probe": "OK"
+    },
+    {
+      "label": "zero-write",
+      "bytes": 202,
+      "payload_sha256": "764b25a2828a3c30f77a7997b913d0340d557e679b852bda0dd1f3c0b1b18a01",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "zero-prefill",
+      "bytes": 6,
+      "payload_sha256": "5879742ea1199ae70df8d8201be7062f9b6858dd4df3e7a4cea37ab0904d1c7e",
+      "return_probe": "OK"
+    },
+    {
+      "label": "zero-read",
+      "bytes": 16586,
+      "payload_sha256": "ef069a53388e0b9a818ede82350c6cf8ab3584be043b90574503245d18816e63",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "aa55-prepare",
+      "bytes": 6,
+      "payload_sha256": "190d74a376f168f35f7aef319e5d1d240e81e292b19683e294383ff6ab751b69",
+      "return_probe": "OK"
+    },
+    {
+      "label": "aa55-write",
+      "bytes": 202,
+      "payload_sha256": "764b25a2828a3c30f77a7997b913d0340d557e679b852bda0dd1f3c0b1b18a01",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "aa55-prefill",
+      "bytes": 6,
+      "payload_sha256": "9bed9486a980ef1cfab548b29013686a22557034822c9fa157df46bd1d2623b7",
+      "return_probe": "OK"
+    },
+    {
+      "label": "aa55-read",
+      "bytes": 16586,
+      "payload_sha256": "ef069a53388e0b9a818ede82350c6cf8ab3584be043b90574503245d18816e63",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "55aa-prepare",
+      "bytes": 6,
+      "payload_sha256": "9bed9486a980ef1cfab548b29013686a22557034822c9fa157df46bd1d2623b7",
+      "return_probe": "OK"
+    },
+    {
+      "label": "55aa-write",
+      "bytes": 202,
+      "payload_sha256": "764b25a2828a3c30f77a7997b913d0340d557e679b852bda0dd1f3c0b1b18a01",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "55aa-prefill",
+      "bytes": 6,
+      "payload_sha256": "190d74a376f168f35f7aef319e5d1d240e81e292b19683e294383ff6ab751b69",
+      "return_probe": "OK"
+    },
+    {
+      "label": "55aa-read",
+      "bytes": 16586,
+      "payload_sha256": "ef069a53388e0b9a818ede82350c6cf8ab3584be043b90574503245d18816e63",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "ff00-prepare",
+      "bytes": 6,
+      "payload_sha256": "bcb78897eeb98795c1bf55c5b5e4cdbdcdd24a6257291b0779821c0a8377228e",
+      "return_probe": "OK"
+    },
+    {
+      "label": "ff00-write",
+      "bytes": 202,
+      "payload_sha256": "764b25a2828a3c30f77a7997b913d0340d557e679b852bda0dd1f3c0b1b18a01",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "ff00-prefill",
+      "bytes": 6,
+      "payload_sha256": "4464edb0270a7bcfc5d4339bd0a2239eec43697993ab6b099a09f1499c4ac8a1",
+      "return_probe": "OK"
+    },
+    {
+      "label": "ff00-read",
+      "bytes": 16586,
+      "payload_sha256": "ef069a53388e0b9a818ede82350c6cf8ab3584be043b90574503245d18816e63",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "00ff-prepare",
+      "bytes": 6,
+      "payload_sha256": "4464edb0270a7bcfc5d4339bd0a2239eec43697993ab6b099a09f1499c4ac8a1",
+      "return_probe": "OK"
+    },
+    {
+      "label": "00ff-write",
+      "bytes": 202,
+      "payload_sha256": "764b25a2828a3c30f77a7997b913d0340d557e679b852bda0dd1f3c0b1b18a01",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "00ff-prefill",
+      "bytes": 6,
+      "payload_sha256": "bcb78897eeb98795c1bf55c5b5e4cdbdcdd24a6257291b0779821c0a8377228e",
+      "return_probe": "OK"
+    },
+    {
+      "label": "00ff-read",
+      "bytes": 16586,
+      "payload_sha256": "ef069a53388e0b9a818ede82350c6cf8ab3584be043b90574503245d18816e63",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "ones-prepare",
+      "bytes": 6,
+      "payload_sha256": "5879742ea1199ae70df8d8201be7062f9b6858dd4df3e7a4cea37ab0904d1c7e",
+      "return_probe": "OK"
+    },
+    {
+      "label": "ones-write",
+      "bytes": 202,
+      "payload_sha256": "764b25a2828a3c30f77a7997b913d0340d557e679b852bda0dd1f3c0b1b18a01",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "ones-prefill",
+      "bytes": 6,
+      "payload_sha256": "e12591e13dfed4ad6ec16e6cf1c8d9257803dc93855b1306afec4c5b2501f0fb",
+      "return_probe": "OK"
+    },
+    {
+      "label": "ones-read",
+      "bytes": 16586,
+      "payload_sha256": "ef069a53388e0b9a818ede82350c6cf8ab3584be043b90574503245d18816e63",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "byte-cycle-prepare",
+      "bytes": 6,
+      "payload_sha256": "07253e38b6dad69203d33971857ddb54b7dc998b091db2624b942b3b9632e45d",
+      "return_probe": "OK"
+    },
+    {
+      "label": "byte-cycle-write",
+      "bytes": 202,
+      "payload_sha256": "764b25a2828a3c30f77a7997b913d0340d557e679b852bda0dd1f3c0b1b18a01",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "byte-cycle-prefill",
+      "bytes": 6,
+      "payload_sha256": "5879742ea1199ae70df8d8201be7062f9b6858dd4df3e7a4cea37ab0904d1c7e",
+      "return_probe": "OK"
+    },
+    {
+      "label": "byte-cycle-read",
+      "bytes": 16586,
+      "payload_sha256": "ef069a53388e0b9a818ede82350c6cf8ab3584be043b90574503245d18816e63",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "word-address-prepare",
+      "bytes": 6,
+      "payload_sha256": "5879a03fd0ad2e7cc444a1ed9a62154515d329f6e5dfd1271f83050f49265567",
+      "return_probe": "OK"
+    },
+    {
+      "label": "word-address-write",
+      "bytes": 202,
+      "payload_sha256": "764b25a2828a3c30f77a7997b913d0340d557e679b852bda0dd1f3c0b1b18a01",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "word-address-prefill",
+      "bytes": 6,
+      "payload_sha256": "5879742ea1199ae70df8d8201be7062f9b6858dd4df3e7a4cea37ab0904d1c7e",
+      "return_probe": "OK"
+    },
+    {
+      "label": "word-address-read",
+      "bytes": 16586,
+      "payload_sha256": "ef069a53388e0b9a818ede82350c6cf8ab3584be043b90574503245d18816e63",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "inverse-word-address-prepare",
+      "bytes": 6,
+      "payload_sha256": "805690a3ae17bc66ed1899b4bcb7b53f4060897ee899ca6ff20d655a4d9b6d19",
+      "return_probe": "OK"
+    },
+    {
+      "label": "inverse-word-address-write",
+      "bytes": 202,
+      "payload_sha256": "764b25a2828a3c30f77a7997b913d0340d557e679b852bda0dd1f3c0b1b18a01",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "inverse-word-address-prefill",
+      "bytes": 6,
+      "payload_sha256": "5879742ea1199ae70df8d8201be7062f9b6858dd4df3e7a4cea37ab0904d1c7e",
+      "return_probe": "OK"
+    },
+    {
+      "label": "inverse-word-address-read",
+      "bytes": 16586,
+      "payload_sha256": "ef069a53388e0b9a818ede82350c6cf8ab3584be043b90574503245d18816e63",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "restore-copy",
+      "bytes": 6,
+      "payload_sha256": "0771a1a4380d8ad3896dd0a682b0ee74705f082bb00f5c547bc3259509ecae9e",
+      "return_probe": "OK"
+    },
+    {
+      "label": "restore-write",
+      "bytes": 202,
+      "payload_sha256": "764b25a2828a3c30f77a7997b913d0340d557e679b852bda0dd1f3c0b1b18a01",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "restore-read-prefill",
+      "bytes": 6,
+      "payload_sha256": "4dfca77fa5bbea93ce9c89718aa9f6787a36769f08c0d58260aedd2e098715f9",
+      "return_probe": "OK"
+    },
+    {
+      "label": "restore-read",
+      "bytes": 16586,
+      "payload_sha256": "ef069a53388e0b9a818ede82350c6cf8ab3584be043b90574503245d18816e63",
+      "return_probe": "OK",
+      "transfer_success": true,
+      "dma_saved": "aa aa 5c aa aa 40",
+      "dma_final_count": "ff ff",
+      "ready_isr": 235,
+      "completion_isr": 225
+    },
+    {
+      "label": "final-map",
+      "bytes": 1296,
+      "payload_sha256": "0bdaf0fb4f39e91216c4251078918e57c6cea2c69e3fecd3971998ec1ff6bbf4",
+      "return_probe": "OK"
+    }
+  ],
+  "patterns": [
+    {
+      "name": "zero",
+      "mismatches": 0,
+      "first_mismatch": null,
+      "sha256": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe"
+    },
+    {
+      "name": "aa55",
+      "mismatches": 0,
+      "first_mismatch": null,
+      "sha256": "53a31bbd7abb95a3bc7313283cd8259b7445a65a9a7e91d9abab6beafc604f1f"
+    },
+    {
+      "name": "55aa",
+      "mismatches": 0,
+      "first_mismatch": null,
+      "sha256": "7481ba23ec9133b5718c281f75a118e803f2c5be294d75ed77f5e42a18675a97"
+    },
+    {
+      "name": "ff00",
+      "mismatches": 0,
+      "first_mismatch": null,
+      "sha256": "3d558540e8c59a9e6915aaa700c8d714c8927167920bf0bcf84c4ece2589f368"
+    },
+    {
+      "name": "00ff",
+      "mismatches": 0,
+      "first_mismatch": null,
+      "sha256": "db87ce9a1c59d89b3970fdad29cca72b39a612e3812c4ba34ef78fe796103b9b"
+    },
+    {
+      "name": "ones",
+      "mismatches": 0,
+      "first_mismatch": null,
+      "sha256": "0fbba07a833d4dcfc7024eaf313661a0ba8f80a05c6d29b8801c612e10e60dee"
+    },
+    {
+      "name": "byte-cycle",
+      "mismatches": 0,
+      "first_mismatch": null,
+      "sha256": "2fab2e1bffa68388e83c1ec5438d8c23c436ec973c4830371276200cf1a02c7a"
+    },
+    {
+      "name": "word-address",
+      "mismatches": 0,
+      "first_mismatch": null,
+      "sha256": "a546be36c81eec891ae01480ccd76a6fbd22b2a4639d2d2458f90276d43d03b6"
+    },
+    {
+      "name": "inverse-word-address",
+      "mismatches": 0,
+      "first_mismatch": null,
+      "sha256": "b88a92d3ab908946278cc02618a0a632d62b897d8387ed859885220ef4dd38cf"
+    }
+  ],
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "adapter_info": "e9 06 00 00 34 30 30 30 00 00 00 00",
+  "ibm_diagnostic_blocks": 32,
+  "original_sha256": "52a2a781d8258bf920cbc098cba2d4b9153998b2ff3c69ebe77d3fd5f6158770",
+  "restored_sha256": "52a2a781d8258bf920cbc098cba2d4b9153998b2ff3c69ebe77d3fd5f6158770",
+  "finished_utc": "2026-11-30T15:29:22.759586+00:00"
+}
