@@ -776,3 +776,17 @@ passed and all 94 saved state bytes matched after restoration. The chip accepts
 reduced-precision control bits but retains extended precision in the tested
 calculations, matching historically reported ULSI behavior. This compatibility
 result is recorded separately from basic functionality.
+
+### CPU clock estimate
+
+`run_cpu_clock.py --division --port PORT --output NEW_DIRECTORY` times three
+alternating pairs of bounded DIV r16/r32 streams against the existing BIOS
+clock. No timer or interrupt configuration is changed; registers, map and IVT
+are checked and every payload returns to the resident BASIC receiver.
+
+The [PC004 measurements](../../reports/pc004-2026-11-30-cpu-clock-division/README.md)
+support a nominal **16 MHz** operating clock: approximately 15.4–15.8 MHz from
+software instruction timing, including overhead. The photographed `-20` is a
+CPU rating. These are not direct oscillator measurements. The initial AAD model
+disagreed and is excluded; the decoder refuses to average inconsistent streams.
+The complete PS/2 automated suite has 131 passing tests.

@@ -1,0 +1,119 @@
+{
+  "started_utc": "2026-11-30T15:42:40.789998+00:00",
+  "success": false,
+  "operations": [
+    {
+      "label": "initial-map",
+      "payload_sha256": "0bdaf0fb4f39e91216c4251078918e57c6cea2c69e3fecd3971998ec1ff6bbf4",
+      "return_probe": "OK"
+    },
+    {
+      "label": "timing",
+      "payload_sha256": "8ff4dcfa86a68f96894ce777c82beb8f37ace005e9f94b3f58dbf3230f5a95bd",
+      "return_probe": "OK"
+    },
+    {
+      "label": "final-map",
+      "payload_sha256": "0bdaf0fb4f39e91216c4251078918e57c6cea2c69e3fecd3971998ec1ff6bbf4",
+      "return_probe": "OK"
+    }
+  ],
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "timing": {
+    "samples": [
+      {
+        "instruction": "AAM",
+        "start_tick": 406845,
+        "end_tick": 406907,
+        "elapsed_ticks": 62,
+        "nominal_cpu_cycles": 54328515,
+        "estimated_mhz": 15.82612013555298,
+        "tick_quantization_mhz_bounds": [
+          15.700516007493036,
+          15.95375013664615
+        ]
+      },
+      {
+        "instruction": "AAD",
+        "start_tick": 406908,
+        "end_tick": 406962,
+        "elapsed_ticks": 54,
+        "nominal_cpu_cycles": 60619875,
+        "estimated_mhz": 20.25093946141934,
+        "tick_quantization_mhz_bounds": [
+          20.066840011770072,
+          20.43844816013619
+        ]
+      },
+      {
+        "instruction": "AAM",
+        "start_tick": 406963,
+        "end_tick": 407025,
+        "elapsed_ticks": 62,
+        "nominal_cpu_cycles": 54328515,
+        "estimated_mhz": 15.82612013555298,
+        "tick_quantization_mhz_bounds": [
+          15.700516007493036,
+          15.95375013664615
+        ]
+      },
+      {
+        "instruction": "AAD",
+        "start_tick": 407026,
+        "end_tick": 407080,
+        "elapsed_ticks": 54,
+        "nominal_cpu_cycles": 60619875,
+        "estimated_mhz": 20.25093946141934,
+        "tick_quantization_mhz_bounds": [
+          20.066840011770072,
+          20.43844816013619
+        ]
+      },
+      {
+        "instruction": "AAM",
+        "start_tick": 407081,
+        "end_tick": 407143,
+        "elapsed_ticks": 62,
+        "nominal_cpu_cycles": 54328515,
+        "estimated_mhz": 15.82612013555298,
+        "tick_quantization_mhz_bounds": [
+          15.700516007493036,
+          15.95375013664615
+        ]
+      },
+      {
+        "instruction": "AAD",
+        "start_tick": 407144,
+        "end_tick": 407198,
+        "elapsed_ticks": 54,
+        "nominal_cpu_cycles": 60619875,
+        "estimated_mhz": 20.25093946141934,
+        "tick_quantization_mhz_bounds": [
+          20.066840011770072,
+          20.43844816013619
+        ]
+      }
+    ],
+    "estimated_mhz": null,
+    "first_stream_mhz": 15.82612013555298,
+    "second_stream_mhz": 20.25093946141934,
+    "streams_agree": false,
+    "timer_hz": 18.206507364908855,
+    "caveat": "Instruction timing estimate, not direct oscillator measurement. Bounds cover tick quantization only; BIOS interrupts, memory wait states and timer tolerance add systematic uncertainty."
+  },
+  "ivt_unchanged": true,
+  "finished_utc": "2026-11-30T15:43:32.263192+00:00",
+  "capture_success": true,
+  "analysis_note": "Decoder revised to reject the inconsistent AAM/AAD estimates instead of averaging them. Raw captures unchanged."
+}

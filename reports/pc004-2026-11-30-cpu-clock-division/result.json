@@ -1,0 +1,119 @@
+{
+  "started_utc": "2026-11-30T15:45:00.070888+00:00",
+  "success": true,
+  "operations": [
+    {
+      "label": "initial-map",
+      "payload_sha256": "0bdaf0fb4f39e91216c4251078918e57c6cea2c69e3fecd3971998ec1ff6bbf4",
+      "return_probe": "OK"
+    },
+    {
+      "label": "timing",
+      "payload_sha256": "e19011b5f03a2f49e44bf24d78b8f9bdb576a4eaa745bcae98c7d9d5c0913dc4",
+      "return_probe": "OK"
+    },
+    {
+      "label": "final-map",
+      "payload_sha256": "0bdaf0fb4f39e91216c4251078918e57c6cea2c69e3fecd3971998ec1ff6bbf4",
+      "return_probe": "OK"
+    }
+  ],
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "timing": {
+    "samples": [
+      {
+        "instruction": "DIV16",
+        "start_tick": 409392,
+        "end_tick": 409447,
+        "elapsed_ticks": 55,
+        "nominal_cpu_cycles": 46988595,
+        "estimated_mhz": 15.414381998814763,
+        "tick_quantization_mhz_bounds": [
+          15.27675358811106,
+          15.554512744258535
+        ]
+      },
+      {
+        "instruction": "DIV32",
+        "start_tick": 409448,
+        "end_tick": 409542,
+        "elapsed_ticks": 94,
+        "nominal_cpu_cycles": 80608050,
+        "estimated_mhz": 15.530064084613134,
+        "tick_quantization_mhz_bounds": [
+          15.448326905220434,
+          15.61267080846746
+        ]
+      },
+      {
+        "instruction": "DIV16",
+        "start_tick": 409543,
+        "end_tick": 409598,
+        "elapsed_ticks": 55,
+        "nominal_cpu_cycles": 46988595,
+        "estimated_mhz": 15.414381998814763,
+        "tick_quantization_mhz_bounds": [
+          15.27675358811106,
+          15.554512744258535
+        ]
+      },
+      {
+        "instruction": "DIV32",
+        "start_tick": 409599,
+        "end_tick": 409693,
+        "elapsed_ticks": 94,
+        "nominal_cpu_cycles": 80608050,
+        "estimated_mhz": 15.530064084613134,
+        "tick_quantization_mhz_bounds": [
+          15.448326905220434,
+          15.61267080846746
+        ]
+      },
+      {
+        "instruction": "DIV16",
+        "start_tick": 409694,
+        "end_tick": 409749,
+        "elapsed_ticks": 55,
+        "nominal_cpu_cycles": 46988595,
+        "estimated_mhz": 15.414381998814763,
+        "tick_quantization_mhz_bounds": [
+          15.27675358811106,
+          15.554512744258535
+        ]
+      },
+      {
+        "instruction": "DIV32",
+        "start_tick": 409750,
+        "end_tick": 409844,
+        "elapsed_ticks": 94,
+        "nominal_cpu_cycles": 80608050,
+        "estimated_mhz": 15.530064084613134,
+        "tick_quantization_mhz_bounds": [
+          15.448326905220434,
+          15.61267080846746
+        ]
+      }
+    ],
+    "estimated_mhz": 15.47222304171395,
+    "first_stream_mhz": 15.414381998814763,
+    "second_stream_mhz": 15.530064084613134,
+    "streams_agree": true,
+    "timer_hz": 18.206507364908855,
+    "caveat": "Instruction timing estimate, not direct oscillator measurement. Bounds cover tick quantization only; BIOS interrupts, memory wait states and timer tolerance add systematic uncertainty."
+  },
+  "ivt_unchanged": true,
+  "finished_utc": "2026-11-30T15:45:56.823444+00:00",
+  "capture_success": true,
+  "interpretation": "Strongly consistent with nominal 16 MHz operation; software instruction timing is not an exact oscillator-frequency measurement."
+}
