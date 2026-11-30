@@ -1,0 +1,14 @@
+{
+  "idtr_limit": 65535,
+  "idtr_base": 0,
+  "ports_61_92_08_d0": [
+    48,
+    36,
+    0,
+    0
+  ],
+  "runner_state": {
+    "nmi_seen": 0,
+    "failed": 0
+  }
+}

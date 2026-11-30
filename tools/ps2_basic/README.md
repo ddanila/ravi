@@ -139,3 +139,102 @@ Hardware run on 2026-11-30: all 16 sections returned `REGION PASS\r\n`, covering
 The [saved result](../../reports/pc004-2026-11-30-conventional/result.json)
 contains range boundaries, payload hashes, responses, and timestamps; the
 adjacent `map.bin` preserves the read-only snapshot used for qualification.
+
+## Relocating to test BASIC's low-memory workspace
+
+`relocate.asm` is a PC004-specific 386 real-mode diagnostic that fits the same
+1024-byte upload. It reserves these previously tested upper-memory regions:
+
+| Physical range | Purpose |
+| --- | --- |
+| 20000h..3FFFFh | Primary copy of low 128 KiB |
+| 40000h..5FFFFh | Independent second copy |
+| 60000h..603FFh | Verified relocated runner and its state |
+| 60400h..607FFh | Private copy of the interrupt vector table |
+| Below 62000h, within this reserved upper workspace | Separate downward-growing stack |
+
+These are scratch regions outside BASIC's workspace; their prior contents are
+replaced by the diagnostic and backups. No RAM above 1 MiB, disks, CMOS settings,
+memory mapping, DMA programming, or parity-mask configuration is changed.
+
+The entry saves BASIC's registers, stack pointer and return location, disables
+maskable interrupts, copies and verifies the runner, and jumps to it. The upper
+runner switches stacks before taking either low-memory snapshot. It accepts a
+real-mode IDTR at base zero with limit at least 03FFh and saves the exact original
+IDTR. A private upper IVT retains the original vectors except NMI: the temporary
+NMI handler records an event in upper memory and returns without using BASIC.
+The physical IVT and BDA at 00000h..004FFh are never overwritten.
+
+Both snapshots copy the full low 128 KiB. Every restorable byte (00500h..1FFFFh)
+is compared against each snapshot before pattern writes are allowed. The
+snapshot copies are compared again before restoration. The pattern test uses
+14 passes per 256-byte block. All original contents in the target range are
+restored and compared against the selected snapshot before the old IDTR, stack,
+registers, flags and BASIC return address are reinstated. A bounded serial
+report is emitted from upper memory.
+
+The DMA status-history registers are read and cleared before staging, checked
+again before destructive work, and polled between tested blocks. Newly observed
+DMA activity prevents testing or stops further patterns and triggers restoration.
+These are activity checks, not a bus-master interlock: use only this idle ROM
+BASIC bench setup, with no concurrent peripheral transfers. Interrupt masking
+can delay or lose timer ticks. The test avoids writes to the Model 80's
+asymmetric/write-only NMI and arbitration controls. If its temporary handler
+observes an NMI, it restores memory and reports the event; only after restoration
+does it read the arbiter to clear the NMI arbitration hold. Repeated NMIs or a
+physical failure in executing code/stack still cannot be made recoverable by
+software alone.
+
+Hardware behavior comes from IBM's [Model 80 Technical Reference, May 1988](https://www.ardent-tool.com/docs/pdf/PS2_Model_80_Technical_Reference_May88.pdf),
+system-board pages 3-13 through 3-15 and 3-48 through 3-50, and its
+[Hardware Interface Technical Reference, October 1990](https://www.ardent-tool.com/docs/pdf/84F9735_PS2_Hardware_Interface_Technical_Reference_Common_Interfaces_Oct90.pdf),
+DMA chapter pages 6 and 8. In particular, masking port 70h does not mask every
+NMI source, and DMA status reads clear the recorded history.
+
+If backup copies disagree or restoration cannot be verified, the runner stays
+in its upper-memory recovery loop instead of returning to BASIC. It reports
+`LOW BACKUP FAIL: R/S` or `LOW RESTORE FAIL: R/S`. A deliberate serial `R` requests
+restoration from the primary snapshot; `S` selects the secondary. Do not send
+another 1024-byte upload in this state. Recovery commands are not sent
+automatically: the failure must be investigated before choosing a snapshot.
+
+`run_relocation.py` defaults to the non-destructive rehearsal. With
+`--test-after-dry`, it requires `LOW DRY PASS`, a separate `OK` probe, and an
+unchanged map before uploading the destructive variant. It then requires
+`LOW TEST PASS`, another `OK` probe, and an unchanged map. Use a new output
+directory for every invocation:
+
+```sh
+python3 tools/ps2_basic/run_relocation.py --port /dev/cu.usbserial-2110 \
+  --output reports/pc004-2026-11-30-low-relocation-02 --test-after-dry
+```
+
+Ten relocation emulator tests cover complete pattern coverage, return-state
+preservation, write boundaries, dry relocation, a pattern mismatch, bad initial
+copy, disagreeing backups, restoration failure plus explicit recovery, new DMA
+activity, an injected NMI through the private IVT, UART timeout and short-IDT
+refusal. They verify the original interrupt-table limit is restored exactly.
+
+### PC004 hardware result, 2026-11-30
+
+The first rehearsal safely returned `LOW REFUSED`, followed by a successful
+standalone `OK` probe. Read-only inspection identified the original IDTR as base
+00000000h, limit FFFFh; the initial guard had required exactly 03FFh. The guard
+was corrected to accept limits at least 03FFh, and the emulator tests rerun.
+That refused run and its inspection are retained under
+`reports/pc004-2026-11-30-low-relocation/`.
+
+The [successful second run](../../reports/pc004-2026-11-30-low-relocation-02/result.json)
+returned `LOW DRY PASS`, `OK`, `LOW TEST PASS`, and `OK`. The maps before, after
+rehearsal, and after testing agree. Subsequent read-only inspection confirmed
+IDTR base zero/limit FFFFh and zero NMI/failure flags in the relocated runner.
+`inspect_relocation.asm` emits `RDI1`, six IDTR bytes, port 61h/92h/08h/D0h bytes,
+then the 1024-byte upper runner; raw inspection evidence is saved alongside
+the result. Inspection itself was emulated before hardware use.
+
+This adds 129792 bytes (126.75 KiB) of tested/restored low memory. Together with
+the earlier 496-KiB test, pattern coverage is continuous from 00500h through
+9BFFFh: 637696 bytes (622.75 KiB). The first 1.25 KiB, upper 15 KiB of reported
+conventional RAM, EBDA, and extended RAM remain outside pattern coverage.
+The per-block patterns do not establish absence of aliases between blocks,
+retention faults, or every coupling fault.
