@@ -790,3 +790,12 @@ software instruction timing, including overhead. The photographed `-20` is a
 CPU rating. These are not direct oscillator measurements. The initial AAD model
 disagreed and is excluded; the decoder refuses to average inconsistent streams.
 The complete PS/2 automated suite has 131 passing tests.
+
+`run_fpu.py --clock --port PORT --output NEW_DIRECTORY` adds a ULSI-specific
+clock cross-check. It times paired FSQRT streams on zero and one and uses their
+latency difference to reduce shared overhead. The existing state-preserving
+NPX wrapper is reused, with a 240-tick watchdog per sample and the separate
+36-tick restoration deadline. The [live report](../../reports/pc004-2026-11-30-fpu-clock/README.md)
+records approximately 16.17 MHz in all three pairs, consistent with the Model
+80's nominal synchronous 16 MHz CPU/NPX clocks. This is not an exact oscillator
+measurement. Original state, IVT and BASIC return passed; 134 PS/2 tests pass.

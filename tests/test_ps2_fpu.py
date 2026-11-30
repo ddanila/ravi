@@ -18,7 +18,7 @@ except ImportError:
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "tools/ps2_basic"))
-from run_fpu import decode_test  # noqa: E402
+from run_fpu import decode_clock, decode_test  # noqa: E402
 
 
 class DecodeTests(unittest.TestCase):
@@ -46,10 +46,39 @@ class DecodeTests(unittest.TestCase):
         data[218] ^= 1
         self.assertFalse(decode_test(bytes(data))["full_state_identical"])
 
+    def test_differential_clock_decode(self):
+        from run_cpu_clock import TICK_HZ
+
+        data = bytearray(302)
+        data[:8] = b"FPC1" + bytes([0, 1, 1, 0])
+        struct.pack_into("<3H", data, 8, 0x037F, 0, 0)
+        struct.pack_into("<6d", data, 14, 0, 1, 0, 1, 0, 1)
+        struct.pack_into("<HH", data, 250, 32768, 48)
+        n = 32768 * 48
+        for i in range(6):
+            elapsed = int(n * (19 if i % 2 == 0 else 89) * TICK_HZ / 16e6)
+            struct.pack_into("<II", data, 254 + i * 8, 1000, 1000 + elapsed)
+        result = decode_clock(bytes(data))
+        self.assertTrue(result["basic_tests_passed"])
+        self.assertTrue(result["full_state_identical"])
+        self.assertLess(abs(result["estimated_mhz"] - 16), 0.2)
+        for pair in result["pairs"]:
+            low, high = pair["quantization_mhz_bounds"]
+            self.assertLess(low, 16)
+            self.assertGreater(high, 16)
+
 
 @unittest.skipUnless(uc and shutil.which("nasm"), "requires unicorn and NASM")
 class FpuTests(unittest.TestCase):
-    def execute(self, timeout=False, restore_timeout=False, cr0=0x10, masked=False):
+    def execute(
+        self,
+        timeout=False,
+        restore_timeout=False,
+        cr0=0x10,
+        masked=False,
+        clock=False,
+        stalled=False,
+    ):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "p.bin"
             listing = Path(d) / "p.lst"
@@ -58,6 +87,11 @@ class FpuTests(unittest.TestCase):
                     "nasm",
                     "-f",
                     "bin",
+                    *(
+                        ["-DCLOCK_TEST=1", "-DCLOCK_LOOPS=7", "-DCLOCK_WAIT=200"]
+                        if clock
+                        else []
+                    ),
                     str(ROOT / "tools/ps2_basic/fpu_test.asm"),
                     "-o",
                     str(out),
@@ -106,6 +140,7 @@ class FpuTests(unittest.TestCase):
         m.reg_write(x86.UC_X86_REG_CR0, cr0)
         output = bytearray()
         injections = []
+        instructions = 0
 
         def pin(em, port, size, data):
             self.assertEqual(size, 1)
@@ -128,11 +163,19 @@ class FpuTests(unittest.TestCase):
             )
 
         def code(em, address, size, data):
+            nonlocal instructions
+            instructions += 1
+            if clock and not stalled:
+                em.mem_write(0x46C, struct.pack("<I", instructions // 50))
             if address == 0xF0100:
                 em.emu_stop()
                 return
             opcode = bytes(em.mem_read(address, min(size, 2)))
-            inject = timeout and not injections and opcode == b"\xd9\xfe"
+            inject = (
+                timeout
+                and not injections
+                and opcode == (b"\xd9\xfa" if clock else b"\xd9\xfe")
+            )
             inject |= restore_timeout and len(injections) == 1 and opcode == b"\xdd\xa7"
             if inject:
                 self.assertTrue(em.reg_read(x86.UC_X86_REG_EFLAGS) & 0x200)
@@ -153,8 +196,8 @@ class FpuTests(unittest.TestCase):
         m.hook_add(uc.UC_HOOK_MEM_WRITE, write)
         m.hook_add(uc.UC_HOOK_CODE, code)
         m.emu_start(0x31800, 0, count=100000)
-        self.assertEqual(len(output), 352)
-        self.assertEqual(output[:4], b"FPU1")
+        self.assertEqual(len(output), 302 if clock else 352)
+        self.assertEqual(output[:4], b"FPC1" if clock else b"FPU1")
         self.assertEqual(bytes(m.mem_read(0x20, 4)), original_vector)
         self.assertEqual(m.reg_read(x86.UC_X86_REG_CR0), cr0)
         for k, v in regs.items():
@@ -205,3 +248,20 @@ class FpuTests(unittest.TestCase):
                 self.assertEqual(
                     self.execute(cr0=cr0, masked=masked)[4:7], bytes([1, 0, 0])
                 )
+
+    def test_clock_variant_preserves_state_and_returns_correct_roots(self):
+        data = self.execute(clock=True)
+        self.assertEqual(data[4:7], bytes([0, 1, 1]))
+        self.assertEqual(struct.unpack_from("<6d", data, 14), (0, 1, 0, 1, 0, 1))
+        self.assertEqual(data[62:68], data[156:162])
+        self.assertEqual(data[76:156], data[170:250])
+        for i in range(6):
+            start, end = struct.unpack_from("<II", data, 254 + 8 * i)
+            self.assertGreater(end, start)
+
+    def test_clock_variant_watchdog_and_stopped_timer_restore(self):
+        for timeout, stalled, outcome in ((True, False, 2), (False, True, 4)):
+            data = self.execute(clock=True, timeout=timeout, stalled=stalled)
+            self.assertEqual(data[4:7], bytes([outcome, 0, 1]))
+            self.assertEqual(data[62:68], data[156:162])
+            self.assertEqual(data[76:156], data[170:250])

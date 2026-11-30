@@ -2,6 +2,12 @@
 ; IRQ0 remains chained to BIOS; two-second watchdog redirects stalled execution.
 ; No CR0/PIC/PIT writes. All numeric exceptions masked during calculations.
 bits 16
+%ifndef CLOCK_LOOPS
+%define CLOCK_LOOPS 32768
+%endif
+%ifndef CLOCK_WAIT
+%define CLOCK_WAIT 1000000
+%endif
 pushf
 pushad
 push ds
@@ -39,6 +45,45 @@ fnstsw ax                     ; synchronized completion of previous ESC
 mov byte [bx+saved],1
 fnstcw [bx+init_cw]
 mov [bx+init_sw],ax
+%ifdef CLOCK_TEST
+mov ax,0x40
+mov es,ax
+lea di,[bx+clock_samples]
+lea si,[bx+results]
+mov bp,3
+clock_round:
+%macro measure_sqrt 1
+mov byte [bx+ticks],240
+%1
+fnstsw ax
+mov edx,[es:0x6c]
+mov ecx,CLOCK_WAIT
+%%align:
+mov eax,[es:0x6c]
+cmp eax,edx
+jne %%start
+dec ecx
+jnz %%align
+mov byte [bx+outcome],4
+jmp restore
+%%start:
+mov [di],eax
+mov cx,CLOCK_LOOPS
+%%body:
+times 48 fsqrt
+loop %%body
+fnstsw ax
+mov eax,[es:0x6c]
+mov [di+4],eax
+fstp qword [si]
+add di,8
+add si,8
+%endmacro
+measure_sqrt fldz
+measure_sqrt fld1
+dec bp
+jnz clock_round
+%else
 %macro calc 2
 fild word [bx+seven]
 %1 word [bx+three]
@@ -96,6 +141,7 @@ fstp qword [bx+precision_results+di+8]
 add si,2
 add di,16
 loop precision
+%endif
 fnstsw ax
 mov [bx+final_sw],ax
 mov byte [bx+completed],1
@@ -206,6 +252,7 @@ old8: dd 0
 ticks: db 36
 saved: db 0
 restoring: db 0
+%ifndef CLOCK_TEST
 seven: dw 7
 three: dw 3
 twentyone: dw 21
@@ -218,7 +265,13 @@ precision_modes: dw 0x007f,0x027f,0x037f
 epsilon24: dd 0x33800000
 epsilon53: dq 0x3ca0000000000000
 one: dd 1.0
-packet: db 'FPU1'
+%endif
+packet:
+%ifdef CLOCK_TEST
+db 'FPC1'
+%else
+db 'FPU1'
+%endif
 outcome: db 0
 completed: db 0
 restored: db 0
@@ -227,11 +280,19 @@ init_cw: dw 0xffff
 init_sw: dw 0xffff
 final_sw: dw 0xffff
 results: times 6 dq 0
+%ifndef CLOCK_TEST
 stack_results: times 8 dd 0
 round_results: times 4 dd 0
+%endif
 original: times 94 db 0xa5
 verified: times 94 db 0x5a
+%ifndef CLOCK_TEST
 precision_controls: times 3 dw 0
 precision_results: times 6 dq 0
+%endif
+%ifdef CLOCK_TEST
+dw CLOCK_LOOPS,48
+clock_samples: times 6 dd 0,0
+%endif
 packet_end:
 times 1024-($-$$) db 0

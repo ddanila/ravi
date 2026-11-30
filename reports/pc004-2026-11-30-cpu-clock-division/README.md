@@ -55,3 +55,9 @@ clock estimates. Emulation validates implementation, not physical clock timing.
 python3 tools/ps2_basic/run_cpu_clock.py --division \
   --port /dev/cu.usbserial-2110 --output reports/NEW-UNIQUE-DIRECTORY
 ```
+
+A subsequent [ULSI FSQRT differential measurement](../pc004-2026-11-30-fpu-clock/README.md)
+returned approximately 16.17 MHz in all three pairs. IBM specifies synchronous
+CPU/NPX clocks on this Model 80, so this independently exercises the coprocessor
+execution engine and supports the nominal 16 MHz conclusion. It uses the same
+BIOS time reference and remains an instruction-timing estimate.

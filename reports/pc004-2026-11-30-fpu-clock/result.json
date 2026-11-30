@@ -1,0 +1,138 @@
+{
+  "started_utc": "2026-11-30T15:49:59.636587+00:00",
+  "success": true,
+  "operations": [
+    {
+      "label": "initial-map",
+      "payload_sha256": "0bdaf0fb4f39e91216c4251078918e57c6cea2c69e3fecd3971998ec1ff6bbf4",
+      "return_probe": "OK"
+    },
+    {
+      "label": "probe",
+      "payload_sha256": "b7c8ee970ad6f5e5263647f2c6c20921a37c620f92863906a28b7ed3fbc2ab88",
+      "return_probe": "OK"
+    },
+    {
+      "label": "clock",
+      "payload_sha256": "43a25f250174ead4e8e80e3578d49a90f6f9c8d58a61af91cab627fb6492e39b",
+      "return_probe": "OK"
+    },
+    {
+      "label": "post-probe",
+      "payload_sha256": "b7c8ee970ad6f5e5263647f2c6c20921a37c620f92863906a28b7ed3fbc2ab88",
+      "return_probe": "OK"
+    },
+    {
+      "label": "final-map",
+      "payload_sha256": "0bdaf0fb4f39e91216c4251078918e57c6cea2c69e3fecd3971998ec1ff6bbf4",
+      "return_probe": "OK"
+    }
+  ],
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "probe": {
+    "cr0": 2147483632,
+    "equipment": 16931,
+    "status": 0,
+    "control": 895
+  },
+  "test": {
+    "outcome": 0,
+    "completed": true,
+    "restore_executed": true,
+    "initial_control": 895,
+    "final_status": 0,
+    "basic_tests_passed": true,
+    "full_state_identical": true,
+    "samples": [
+      {
+        "input": 0,
+        "start_tick": 415024,
+        "end_tick": 415066,
+        "elapsed_ticks": 42,
+        "result": 0.0
+      },
+      {
+        "input": 1,
+        "start_tick": 415067,
+        "end_tick": 415233,
+        "elapsed_ticks": 166,
+        "result": 1.0
+      },
+      {
+        "input": 0,
+        "start_tick": 415234,
+        "end_tick": 415276,
+        "elapsed_ticks": 42,
+        "result": 0.0
+      },
+      {
+        "input": 1,
+        "start_tick": 415277,
+        "end_tick": 415443,
+        "elapsed_ticks": 166,
+        "result": 1.0
+      },
+      {
+        "input": 0,
+        "start_tick": 415444,
+        "end_tick": 415486,
+        "elapsed_ticks": 42,
+        "result": 0.0
+      },
+      {
+        "input": 1,
+        "start_tick": 415487,
+        "end_tick": 415653,
+        "elapsed_ticks": 166,
+        "result": 1.0
+      }
+    ],
+    "pairs": [
+      {
+        "difference_ticks": 124,
+        "estimated_mhz": 16.165687096774196,
+        "quantization_mhz_bounds": [
+          16.036361600000003,
+          16.297115447154475
+        ]
+      },
+      {
+        "difference_ticks": 124,
+        "estimated_mhz": 16.165687096774196,
+        "quantization_mhz_bounds": [
+          16.036361600000003,
+          16.297115447154475
+        ]
+      },
+      {
+        "difference_ticks": 124,
+        "estimated_mhz": 16.165687096774196,
+        "quantization_mhz_bounds": [
+          16.036361600000003,
+          16.297115447154475
+        ]
+      }
+    ],
+    "estimated_mhz": 16.165687096774196,
+    "model": "ULSI 83C87 measured FSQRT(1)=89 and FSQRT(0)=19 clocks, Norbert Juffa 87TIMES. Difference cancels shared overhead approximately; chip revisions and interface timing can affect accuracy."
+  },
+  "post_probe": {
+    "cr0": 2147483632,
+    "equipment": 16931,
+    "status": 0,
+    "control": 895
+  },
+  "ivt_unchanged": true,
+  "finished_utc": "2026-11-30T15:51:25.444838+00:00"
+}
