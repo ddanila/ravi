@@ -704,3 +704,10 @@ mark while index pulses were observed during execution; head 1 returned a valid
 ID and 512 bytes without CRC/overrun errors. Actual head-select signals matched
 both commands. Nothing was written, and all three calls returned to BASIC with
 motors off. The third diskette's independent known-good status is unconfirmed.
+
+A [fourth diskette from another batch](../../reports/pc004-2026-11-30-floppy-disk4-head0-id/README.md)
+also failed Read ID on side 0 with index pulses present. Side 1 returned sectors
+successfully, including a coherent, checksum-verified VFAT `System Volume
+Information` directory entry at the conventional FAT12 root location. The boot
+sector/BPB remains unavailable, so the filesystem layout is still an assumption.
+No media writes occurred; all four calls returned to BASIC with motors off.

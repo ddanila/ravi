@@ -1,0 +1,15 @@
+{
+  "interpretation": "Candidate FAT12 root directory at assumed standard 1.44MB LBA19; boot sector unavailable",
+  "entries": [
+    {
+      "offset": 64,
+      "name_raw": "SYSTEM~1   ",
+      "attributes": "16",
+      "first_cluster": 2,
+      "size": 0,
+      "long_name": "System Volume Information",
+      "long_name_checksum_verified": true
+    }
+  ],
+  "first_64_hex": "42 20 00 49 00 6e 00 66 00 6f 00 0f 00 72 72 00 6d 00 61 00 74 00 69 00 6f 00 00 00 6e 00 00 00 01 53 00 79 00 73 00 74 00 65 00 0f 00 72 6d 00 20 00 56 00 6f 00 6c 00 75 00 00 00 6d 00 65 00"
+}
