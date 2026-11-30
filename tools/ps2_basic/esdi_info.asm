@@ -4,6 +4,12 @@
 ; QUERY=1 selects information commands, one-block Read Verify, or read probes.
 ; Read probes never enable DMA; data-ready gets a bounded wait then Abort.
 ; WAIT_PENDING extends polling of an already outstanding command.
+%ifndef NONDATA_CMD
+%define NONDATA_CMD 3
+%endif
+%if NONDATA_CMD != 3 && NONDATA_CMD != 5 && NONDATA_CMD != 11
+%error Only Read Verify, Seek, and Translate RBA permitted
+%endif
 %ifndef ADAPTER_ONLY
 %define ADAPTER_ONLY 0
 %endif
@@ -441,7 +447,7 @@ verify_command: dw 0x4201, 1, 0, 0
 %elif READ_PROBE == 2
 verify_command: dw 0x0615, 1
 %elif READ_VERIFY
-verify_command: dw 0x4603, 1, 0, 0
+verify_command: dw 0x4600 | NONDATA_CMD, (NONDATA_CMD = 3), 0, 0
 %endif
 expected:
 db 0xff,0xfc,0xfe,0xff,0xfe,0xff,0xff,0xff

@@ -57,6 +57,14 @@ def main():
         action="store_true",
         help="Query controller microcode revision (device 7)",
     )
+    parser.add_argument(
+        "--seek-zero", action="store_true", help="Seek to RBA zero without media writes"
+    )
+    parser.add_argument(
+        "--translate-zero",
+        action="store_true",
+        help="Translate RBA zero without media writes",
+    )
     args = parser.parse_args()
     if (
         sum(
@@ -64,6 +72,8 @@ def main():
                 args.soft_reset,
                 args.device_status,
                 args.read_verify,
+                args.seek_zero,
+                args.translate_zero,
                 args.read_probe,
                 args.header_probe,
                 args.adapter,
@@ -77,6 +87,8 @@ def main():
     if (
         args.device_status
         or args.read_verify
+        or args.seek_zero
+        or args.translate_zero
         or args.read_probe
         or args.header_probe
         or args.adapter
@@ -91,6 +103,8 @@ def main():
         "soft_reset": args.soft_reset,
         "wait_pending": args.wait_pending,
         "read_verify": args.read_verify,
+        "seek_zero": args.seek_zero,
+        "translate_zero": args.translate_zero,
         "read_probe": args.read_probe,
         "header_probe": args.header_probe,
         "adapter": args.adapter,
@@ -109,7 +123,8 @@ def main():
                         [
                             "-DQUERY=1",
                             f"-DINFO_CMD={8 if args.device_status else 9}",
-                            f"-DREAD_VERIFY={int(args.read_verify)}",
+                            f"-DREAD_VERIFY={int(args.read_verify or args.seek_zero or args.translate_zero)}",
+                            f"-DNONDATA_CMD={5 if args.seek_zero else 11 if args.translate_zero else 3}",
                             f"-DREAD_PROBE={2 if args.header_probe else int(args.read_probe)}",
                             f"-DADAPTER_ONLY={int(args.adapter)}",
                         ]
@@ -193,6 +208,8 @@ def main():
                         data[111] == 0
                         and (
                             args.read_verify
+                            or args.seek_zero
+                            or args.translate_zero
                             or args.read_probe
                             or args.header_probe
                             or args.adapter

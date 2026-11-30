@@ -26,6 +26,7 @@ class EsdiTests(unittest.TestCase):
         verify=False,
         read_probe=0,
         adapter=False,
+        nondata_cmd=3,
     ):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "code.bin"
@@ -36,6 +37,7 @@ class EsdiTests(unittest.TestCase):
                     "bin",
                     f"-DQUERY={int(query)}",
                     f"-DREAD_VERIFY={int(verify)}",
+                    f"-DNONDATA_CMD={nondata_cmd}",
                     f"-DREAD_PROBE={read_probe}",
                     f"-DINFO_CMD={info_cmd}",
                     f"-DADAPTER_ONLY={int(adapter)}",
@@ -185,7 +187,9 @@ class EsdiTests(unittest.TestCase):
                         command, [0x4201, 1, 0, 0] if read_probe == 1 else [0x0615, 1]
                     )
                 elif verify:
-                    self.assertEqual(command, [0x4603, 1, 0, 0])
+                    self.assertEqual(
+                        command, [0x4600 | nondata_cmd, int(nondata_cmd == 3), 0, 0]
+                    )
                 else:
                     self.assertIn(
                         command[0], (0x0600 | info_cmd, 0x0620 | info_cmd, 0x06E9)
@@ -271,7 +275,7 @@ class EsdiTests(unittest.TestCase):
             )
             self.assertEqual(
                 cmds,
-                [(0x4603, 1, 0, 0)]
+                [(0x4600 | nondata_cmd, int(nondata_cmd == 3), 0, 0)]
                 if verify
                 else [(0x0600 | info_cmd, 0), (0x0620 | info_cmd, 0)]
                 if query
@@ -337,3 +341,9 @@ class EsdiTests(unittest.TestCase):
 
     def test_adapter_configuration(self):
         self.emulate(query=True, adapter=True)
+
+    def test_seek_zero_command(self):
+        self.emulate(query=True, verify=True, nondata_cmd=5)
+
+    def test_translate_zero_command(self):
+        self.emulate(query=True, verify=True, nondata_cmd=11)

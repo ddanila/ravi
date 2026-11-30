@@ -502,3 +502,47 @@ installed drive's switch/terminator area, without disconnecting or changing
 anything live. No new software-only workaround has been established by the
 model suggestion. In particular, guessing geometry from nominal model capacity
 does not resolve the controller's failure to obtain device information.
+
+### Additional software-only positioning and translation probes
+
+Physical inspection is not a prerequisite for every remaining diagnostic. Two
+more documented, non-writing commands were qualified and executed through the
+same bounded receiver:
+
+- `--seek-zero` sends `4605 0000 0000 0000` (Seek to RBA zero). IBM documents
+  that this positions the heads but does not verify final position. The command
+  failed here, so it does not establish that any physical movement occurred.
+- `--translate-zero` sends `460B 0000 0000 0000` (Translate RBA zero). Although
+  IBM documents its use during defect-management workflows, this command alone
+  performs address translation, not formatting or defect-map modification.
+
+The assembler allows only 3 (Read Verify), 5 (Seek), and 11 (Translate RBA) for
+this four-word no-DMA command path. The reserved word is zero for Seek/Translate;
+Read Verify retains its one-block count. Twenty-one emulator tests now cover the
+exact streams and restoration paths, including these two additions.
+
+Live [Seek](../../reports/pc004-2026-11-30-esdi-seek-zero/result.json) returned
+`0705 0C00 1A16 0D40 0000 0000 0000`, and
+[Translate](../../reports/pc004-2026-11-30-esdi-translate-zero/result.json) returned
+`070B 0C00 1A16 0D40 0000 0000 0000`. Both are failure status blocks with the
+same missing-device-configuration error, not a successful seek or a valid
+translated address. All other error fields are preserved without inferring
+geometry or a physical position.
+
+A [second soft reset](../../reports/pc004-2026-11-30-esdi-second-soft-reset/result.json)
+returned EAh/0100h, no self-test error. IBM's printed page 47 distinguishes the
+first soft reset after a successful hardware reset (which may bypass onboard
+diagnostics) from later soft resets (processed normally). This second reset
+therefore exercises the documented normal diagnostic sequence; it is still not
+a hardware reset of the adapter or a reset of the PS/2 itself.
+
+All three operations restored POS and passed a fresh `OK` return probe. These
+results do not prove every software avenue is exhausted, nor do they prove the
+drive itself is mechanically faulty. The additional command descriptions are
+in the IBM ESDI reference, printed pages 29 and 31–32.
+
+The [configuration retry after the second reset](../../reports/pc004-2026-11-30-esdi-configuration-after-second-reset/result.json)
+also completed within the longer polling budget. Device 0 again reported
+`0709 0C00 1A16 000A 0000 0000 0000`; device 1 reported
+`0729 0C00 0310 000A 0000 0000 0000`. No usable geometry was returned.
+POS was restored and the follow-up probe returned `OK`.
