@@ -1,8 +1,13 @@
 # PC004 ROM BASIC serial bootstrap
 
-Experimental receiver for the IBM PS/2 Model 80 (8580-071). Hardware evidence
-so far: BIOS reports COM1 at 03F8h, and BASIC received decimal 65 from the Mac
-at 9600 8N1. Upload and execution are not yet hardware qualified.
+Experimental receiver for the IBM PS/2 Model 80 (8580-071). On 2026-11-30,
+BIOS reported COM1 at 03F8h and BASIC received decimal 65 from the Mac at
+9600 8N1. The receiver then completed two consecutive uploads of probe.asm
+through /dev/cu.usbserial-2110. Each upload echoed and verified all 1024 RAM
+bytes, received a single G command, and returned exactly `OK\r\n` to the host.
+No user intervention occurred between uploads. This qualifies the probe's
+execution, return to BASIC, and subsequent reload on PC004. Interrupted-transfer
+recovery and arbitrary payloads have not been hardware qualified.
 
 The receiver uses a 1024-byte integer array in BASIC's default data segment.
 All scalar variables are created before the array to avoid relocating it when
