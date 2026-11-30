@@ -677,3 +677,11 @@ reported successful formatting on both sides. Side 1 read back the new F6 patter
 side 0 still failed with missing address marks. Work stopped at cylinder zero,
 and the owner elected to try another diskette. All four operations passed fresh
 BASIC return probes. Eight new format tests bring the floppy emulator total to 20.
+
+The [replacement-diskette comparison](../../reports/pc004-2026-11-30-floppy-disk2-boot-sector/README.md)
+also found side-0 failure: the initial boot-sector read and three owner-authorized
+retries timed out. Side 1 returned a valid sector ID and 512 data bytes without
+CRC/overrun errors. The replacement was never written or formatted. Every call
+returned to BASIC with motors off. Zero index transitions in the pre-command
+sampling window also occurred on successful reads, so that observation alone
+must not be interpreted as proof of a stopped spindle.
