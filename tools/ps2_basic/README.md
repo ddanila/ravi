@@ -238,3 +238,67 @@ the earlier 496-KiB test, pattern coverage is continuous from 00500h through
 conventional RAM, EBDA, and extended RAM remain outside pattern coverage.
 The per-block patterns do not establish absence of aliases between blocks,
 retention faults, or every coupling fault.
+
+## ESDI investigation: MCA inventory and status
+
+`run_inventory.py` uses the existing BASIC receiver to capture the memory map,
+read all eight slots' POS bytes, and run a return probe. `pos.asm` masks CPU
+interrupts only during setup access, refuses unexpected board/adapter setup or
+channel-reset state, uses byte I/O, and deselects each slot before serial output.
+Default inventory does not write any adapter POS register.
+
+```sh
+python3 tools/ps2_basic/run_inventory.py --port /dev/cu.usbserial-2110 \
+  --output reports/new-pos-inventory
+```
+
+The optional `--esdi-status` is specific to PC004's exact captured inventory.
+It refuses any difference in the 64 POS bytes, including another adapter being
+enabled. It temporarily changes slot 8 POS3 from 27h to 2Fh (ROM disabled), then
+POS2 from 14h to 15h (adapter enabled), samples only Basic Status at 3512h sixteen
+times, disables the adapter again, restores POS3, and reads back both bytes.
+It issues no controller commands, no CMOS writes, and no disk writes. CPU
+interrupts stay masked during this brief operation; all setup access is cleared
+before flags are restored. No BIOS ROM entry point is called. Interrupt Status
+and the Status Interface FIFO are deliberately left unread at this stage.
+
+The response is `POS1`, initial ports 94h/96h, scan status, and 64 POS bytes;
+the status variant appends 16 samples, restored POS2/POS3, and stage status.
+Eight emulator tests verify slot selection, setup/reset refusal, exact inventory
+qualification, permitted port writes, configuration restoration, register/flag
+preservation, and bounded UART failure after cleanup.
+
+### PC004 results, 2026-11-30
+
+[Inventory](../../reports/pc004-2026-11-30-esdi-inventory/result.json) found:
+
+- Slot 1: ID FCFF, POS `FF FC FE FF FE FF FF FF`; enable bit clear.
+  Exact adapter identity has not been established here.
+- Slots 2–7: all FF (no responding adapter detected).
+- Slot 8: IBM ESDI Fixed Disk Drive Adapter/A, ID DDFF,
+  POS `FF DD 14 27 FF FF FF FF`. Adapter disabled; primary I/O 3510h–3517h,
+  arbitration level 5, fairness enabled; configured ROM DC000h–DFFFFh,
+  16-word burst setting. The disabled adapter does not currently map that ROM.
+- BIOS hard disk count remains zero. Both setup controls are in normal state
+  (94h=FFh, 96h reads70h, whose reserved bits read as ones).
+
+The [temporary status probe](../../reports/pc004-2026-11-30-esdi-status/result.json)
+returned 59h in all sixteen samples: interrupt-pending, busy, status-out-full,
+and interrupt bits set; DMA-enable, command-in-progress and transfer-request
+bits clear. The samples are immediate observations, not evidence of a persistent
+hang. The pending completion has not yet been decoded. Original POS2=14h and
+POS3=27h were read back after restoration. Both live runs ended with `OK` from a
+new payload, confirming return to the BASIC receiver.
+
+This establishes controller identification and register access, not drive health,
+capacity, or sector readability. Next work is to decode/acknowledge the pending
+controller response with bounded waits and then query device configuration before
+attempting a sector read. Avoid blind BIOS calls while the disk BIOS is absent.
+
+Register meanings and command protocol are from IBM's
+[ESDI Fixed Disk Drive Adapter/A Technical Reference, April 1987](https://www.ardent-tool.com/docs/pdf/ibm_esdi_trm.pdf),
+printed pages 9–20. Setup selection follows the
+[Model 80 Technical Reference](https://www.ardent-tool.com/docs/pdf/PS2_Model_80_Technical_Reference_May88.pdf),
+printed pages 2-3, 2-4, 2-7, and 2-12. IBM warns against resource conflicts when
+changing POS settings; the status probe keeps ROM disabled and requires the
+known inventory in which every detected adapter is disabled.
