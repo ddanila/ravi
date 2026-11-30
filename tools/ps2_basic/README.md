@@ -663,3 +663,17 @@ at 500 kbps: 512 zero bytes without CRC/overrun errors. Head 0 ID and boot-secto
 reads returned missing-address-mark errors. No media writes or boot occurred.
 The report documents end-of-track termination, scratch memory, volatile FDC
 settings, IRQ behavior and the twelve passing floppy emulator tests.
+
+### Authorized cylinder-zero format trial
+
+`run_floppy_format.py --format-track --head 0|1 --port PORT --output NEW_DIRECTORY`
+is destructive: it formats one cylinder-zero track as 18 MFM sectors of 512 bytes
+at 500 kbps, filled with F6h. It requires an explicit format flag, checks the PC004
+map, refuses a busy controller/running motor/nonzero track, and returns with
+motors off. It does not perform a full-disk or FAT12 filesystem format.
+
+The owner-authorized [trial](../../reports/pc004-2026-11-30-floppy-format-c0-h0/README.md)
+reported successful formatting on both sides. Side 1 read back the new F6 pattern;
+side 0 still failed with missing address marks. Work stopped at cylinder zero,
+and the owner elected to try another diskette. All four operations passed fresh
+BASIC return probes. Eight new format tests bring the floppy emulator total to 20.
