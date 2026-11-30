@@ -469,3 +469,36 @@ cables. A hardware power cycle would also lose the resident BASIC receiver.
 Sources: IBM ESDI reference printed pages 14–15, 19–20, 24–25, 37–38, 41–42,
 45–47. Page 14 explicitly says reset rereads device configuration and may signal
 completion before drive recalibration finishes.
+
+### Tentative drive identification and post-read status
+
+The owner subsequently reported that the drive is most likely IBM 90X8528,
+Type 0667; its label is not clearly visible, so this is **tentative**, not a
+verified inventory identification. They may hear the spindle spinning, but are
+not certain; there are definitely no repetitive clicks reported.
+
+A further [detailed-status capture](../../reports/pc004-2026-11-30-esdi-status-after-read-attempts/result.json)
+after recalibration and the read attempts returned successful Get Device Status
+commands. Device 0 returned `0908 0000 1A16 0000 0000 0000 0000 0000 0000`:
+the same configuration-information error, with ready/selected/track-zero bits
+and no additional interface-error bits or standard/vendor status. Device 1
+returned `0928 0000 0100 0000 0000 0000 0000 0000 0000`; ready remains clear,
+but its previous error byte is now zero. This does not establish physical
+presence or absence of the second device. POS was restored and the separate
+return probe answered `OK`. No new read/reset/write command was issued in this
+capture.
+
+The [0667-85 installation guide hosted by its author](https://www.franken-online.de/ymmv/files/IBM0667-85.pdf)
+identifies a 34-pin control connection, 20-pin data connection, termination pack,
+and SW1 options for motor start, sector size and drive selection. This is a
+third-party installation guide, not an IBM-issued manual; do not apply settings
+until the installed model and existing switch positions are verified. The
+controller's original IBM technical reference independently documents the
+separate control and data interfaces on printed pages 50–51. Ready/selected
+status alone cannot prove continuity/function of every read-path signal.
+
+The next useful evidence is a non-invasive view of both cable ends and the
+installed drive's switch/terminator area, without disconnecting or changing
+anything live. No new software-only workaround has been established by the
+model suggestion. In particular, guessing geometry from nominal model capacity
+does not resolve the controller's failure to obtain device information.
