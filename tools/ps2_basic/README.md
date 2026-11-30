@@ -634,3 +634,15 @@ BASIC; all four live calls restored POS and passed fresh OK probes.
 
 `inspect_esdi_firmware.py` reproduces the static byte evidence and dispatch tables
 from separately downloaded archive binaries. It has no serial or hardware access.
+
+### Read-only floppy status
+
+`run_floppy_status.py --port /dev/cu.usbserial-2110 --output NEW_DIRECTORY`
+uses the existing map guard, uploads `floppy_status.asm`, captures sixteen samples
+of the PS/2 floppy status/control-read ports, then verifies a fresh `OK` return.
+It never accesses the command/data FIFO or writes floppy, DMA, POS or CMOS ports.
+The [initial empty-drive capture](../../reports/pc004-2026-11-30-floppy-empty-status/README.md)
+found MSR 80h (idle, ready for a command). DOR readback FFh is not qualified for
+restoring control settings on this machine. This probe does not read media or
+establish that a diskette is formatted. Two emulator tests cover read-only access,
+CPU-state restoration and bounded UART timeout.
