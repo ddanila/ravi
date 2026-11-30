@@ -1,0 +1,222 @@
+"""Qualify ESDI information-only commands and cleanup against simulated I/O."""
+
+import shutil
+import struct
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+try:
+    import unicorn as uc
+    from unicorn import x86_const as x86
+except ImportError:
+    uc = None
+
+
+@unittest.skipUnless(uc and shutil.which("nasm"), "requires unicorn and NASM")
+class EsdiTests(unittest.TestCase):
+    def emulate(self, query=False, fault=None, info_cmd=9):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "code.bin"
+            subprocess.run(
+                [
+                    "nasm",
+                    "-f",
+                    "bin",
+                    f"-DQUERY={int(query)}",
+                    f"-DINFO_CMD={info_cmd}",
+                    "tools/ps2_basic/esdi_info.asm",
+                    "-o",
+                    str(path),
+                ],
+                check=True,
+            )
+            payload = path.read_bytes()
+        self.assertEqual(len(payload), 1024)
+        m = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_16)
+        m.mem_map(0, 0x100000)
+        m.mem_write(0xF49, payload)
+        m.mem_write(0x105F4, struct.pack("<HH", 0x100, 0xF000))
+        regs = dict(
+            CS=0x60,
+            DS=0x60,
+            ES=0x60,
+            SS=0x60,
+            ESP=0xFFF4,
+            EAX=0x12345678,
+            EBX=0x23456789,
+            ECX=0x3456789A,
+            EDX=0x456789AB,
+            ESI=0x56789ABC,
+            EDI=0x6789ABCD,
+            EBP=0x789ABCDE,
+            EFLAGS=0x602,
+        )
+        for k, v in regs.items():
+            m.reg_write(getattr(x86, "UC_X86_REG_" + k), v)
+        pos = bytearray.fromhex(
+            "ff fc fe ff fe ff ff ff" + " ff" * 48 + " ff dd 14 27 ff ff ff ff"
+        )
+        if fault == "inventory":
+            pos[2] = 0xFF
+        original = bytes(pos)
+        current = [0]
+        pending = [True]
+        isr = [0xEA]
+        words = [0x01E0]
+        if fault == "bad_count":
+            words[0] = 0x20E0
+        output = bytearray()
+        port_writes, cmds, acks = [], [], []
+        command = []
+        interrupted = [False]
+
+        def pin(em, port, size, data):
+            if port == 0x94:
+                return 0xFF
+            if port == 0x96:
+                return 0x70
+            if 0x100 <= port <= 0x107:
+                self.assertTrue(8 <= current[0] <= 15)
+                return pos[(current[0] - 8) * 8 + port - 0x100]
+            if port == 0x3FD:
+                self.assertEqual(bytes(pos), original)
+                self.assertEqual(current[0], 0)
+                return 0 if fault == "uart" else 0x20
+            self.assertEqual(pos[58:60], bytes([0x15, 0x2F]))
+            self.assertEqual(em.reg_read(x86.UC_X86_REG_EFLAGS) & 0x200, 0)
+            if port == 0x3512:
+                if fault == "no_word" and interrupted[0]:
+                    return 0x10
+                if fault == "command_full" and command:
+                    return 4
+                if fault == "no_irq" and len(cmds):
+                    return 0x20
+                if pending[0]:
+                    return (
+                        (0x41 if not interrupted[0] else 0)
+                        | (8 if words else 0)
+                        | (0x10 if isr[0] == 0xEA else 0)
+                    )
+                return 0
+            if port == 0x3513:
+                self.assertTrue(pending[0])
+                interrupted[0] = True
+                return 0xEB if fault == "transfer" else isr[0]
+            if port == 0x3510:
+                self.assertEqual(size, 2)
+                self.assertTrue(words)
+                return words.pop(0)
+            self.fail(f"unexpected read {port:x}")
+
+        def pout(em, port, size, val, data):
+            if port == 0x3F8:
+                output.append(val)
+                return
+            port_writes.append((port, val))
+            self.assertEqual(em.reg_read(x86.UC_X86_REG_EFLAGS) & 0x200, 0)
+            if port == 0x96:
+                current[0] = val
+                return
+            if port in (0x102, 0x103):
+                self.assertEqual(current[0], 15)
+                pos[56 + port - 0x100] = val
+                return
+            self.assertEqual(current[0], 0)
+            if port == 0x3513:
+                if val & 15 == 2:
+                    self.assertEqual(val, (isr[0] & 0xE0) | 2)
+                    self.assertFalse(words)
+                    acks.append(val)
+                    pending[0] = False
+                    interrupted[0] = False
+                else:
+                    self.assertIn(val, (1, 0x21))
+                    self.assertFalse(pending[0])
+                    command.clear()
+                return
+            self.assertEqual(port, 0x3510)
+            self.assertEqual(size, 2)
+            command.append(val)
+            if len(command) == 2:
+                self.assertIn(command[0], (0x0600 | info_cmd, 0x0620 | info_cmd))
+                self.assertEqual(command[1], 0)
+                cmds.append(tuple(command))
+                dev = command[0] & 0x20
+                isr[0] = dev | 1
+                pending[0] = True
+                interrupted[0] = False
+                words.extend([0x0609 | dev, 0, 0x1234, 1, 1000, 0x2008])
+
+        m.hook_add(uc.UC_HOOK_INSN, pin, None, 1, 0, x86.UC_X86_INS_IN)
+        m.hook_add(uc.UC_HOOK_INSN, pout, None, 1, 0, x86.UC_X86_INS_OUT)
+        m.hook_add(
+            uc.UC_HOOK_CODE, lambda em, a, s, d: em.emu_stop() if a == 0xF0100 else None
+        )
+        m.emu_start(0xF49, 0, count=12000000)
+        for k, v in regs.items():
+            self.assertEqual(
+                m.reg_read(getattr(x86, "UC_X86_REG_" + k)),
+                0xF000 if k == "CS" else v + 4 if k == "ESP" else v,
+                k,
+            )
+        self.assertEqual(m.reg_read(x86.UC_X86_REG_IP), 0x100)
+        self.assertEqual(bytes(pos), original)
+        self.assertEqual(current[0], 0)
+        if fault == "uart":
+            self.assertEqual(output, b"")
+            return
+        self.assertEqual(len(output), 194)
+        self.assertEqual(output[:4], b"ESI1")
+        if fault == "inventory":
+            self.assertTrue(all(p == 0x96 for p, v in port_writes))
+            return
+        self.assertEqual(output[191:], bytes([0x14, 0x27, 0]))
+        if fault in ("no_word", "bad_count", "transfer"):
+            self.assertEqual(
+                output[71], {"no_word": 7, "bad_count": 6, "transfer": 5}[fault]
+            )
+            self.assertEqual(acks, [])
+        elif fault in ("command_full", "no_irq"):
+            self.assertEqual(output[111], 3 if fault == "command_full" else 4)
+            self.assertEqual(acks, [0xE2])
+        else:
+            self.assertEqual(output[71], 0)
+            self.assertEqual(acks, [0xE2, 2, 0x22] if query else [0xE2])
+            self.assertEqual(
+                cmds, [(0x0600 | info_cmd, 0), (0x0620 | info_cmd, 0)] if query else []
+            )
+            if query:
+                self.assertEqual(output[111], 0)
+                self.assertEqual(output[151], 0)
+
+    def test_reset_completion(self):
+        self.emulate()
+
+    def test_configuration_commands(self):
+        self.emulate(query=True)
+
+    def test_inventory_guard(self):
+        self.emulate(query=True, fault="inventory")
+
+    def test_status_timeout(self):
+        self.emulate(fault="no_word")
+
+    def test_bad_word_count(self):
+        self.emulate(fault="bad_count")
+
+    def test_transfer_ready_no_eoi(self):
+        self.emulate(fault="transfer")
+
+    def test_command_timeout(self):
+        self.emulate(query=True, fault="command_full")
+
+    def test_completion_timeout(self):
+        self.emulate(query=True, fault="no_irq")
+
+    def test_uart_timeout(self):
+        self.emulate(fault="uart")
+
+    def test_device_status_commands(self):
+        self.emulate(query=True, info_cmd=8)

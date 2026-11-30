@@ -1,0 +1,119 @@
+{
+  "started_utc": "2026-11-30T11:46:52.909271+00:00",
+  "success": true,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "bios_disk_count": 0,
+  "payload_sha256": "608e25fde389768162458e3324d2028db32425874c8f08fbc4f5e6ef313290c2",
+  "port94": 255,
+  "port96": 112,
+  "status": 0,
+  "slots": [
+    {
+      "slot": 1,
+      "id": "FCFF",
+      "pos": "ff fc fe ff fe ff ff ff"
+    },
+    {
+      "slot": 2,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 3,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 4,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 5,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 6,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 7,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 8,
+      "id": "DDFF",
+      "pos": "ff dd 14 27 ff ff ff ff"
+    }
+  ],
+  "records": [
+    {
+      "stage": 1,
+      "initial_bsr": 0,
+      "isr": 255,
+      "pre_eoi_bsr": 255,
+      "word_count": 255,
+      "words": [],
+      "eoi": 255
+    },
+    {
+      "stage": 0,
+      "initial_bsr": 105,
+      "isr": 1,
+      "pre_eoi_bsr": 32,
+      "word_count": 9,
+      "words": [
+        "0908",
+        "0000",
+        "1816",
+        "0000",
+        "0000",
+        "0000",
+        "0000",
+        "0000",
+        "0000"
+      ],
+      "eoi": 2
+    },
+    {
+      "stage": 0,
+      "initial_bsr": 105,
+      "isr": 33,
+      "pre_eoi_bsr": 32,
+      "word_count": 9,
+      "words": [
+        "0928",
+        "0000",
+        "0110",
+        "0000",
+        "0000",
+        "0000",
+        "0000",
+        "0000",
+        "0000"
+      ],
+      "eoi": 34
+    }
+  ],
+  "restoration": [
+    20,
+    39,
+    0
+  ],
+  "return_probe": "OK\r\n",
+  "finished_utc": "2026-11-30T11:47:09.945191+00:00"
+}

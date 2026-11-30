@@ -302,3 +302,83 @@ printed pages 9–20. Setup selection follows the
 printed pages 2-3, 2-4, 2-7, and 2-12. IBM warns against resource conflicts when
 changing POS settings; the status probe keeps ROM disabled and requires the
 known inventory in which every detected adapter is disabled.
+
+## ESDI completion and information commands
+
+`run_esdi_info.py` / `esdi_info.asm` extend the qualified POS guard with bounded,
+polled controller status handling. The default captures and acknowledges an
+existing completion. `--query` adds Get Device Configuration for devices 0/1;
+`--device-status` uses Get Device Status instead. The assembly permits only
+information opcodes 0608h/0609h (plus device-select bits), followed by a zero
+reserved word. It never enables DMA or issues a media write, format, seek, reset,
+or data-transfer command. Original POS2/POS3 and all general registers, segments,
+and flags are restored before UART output. CPU interrupts remain masked during
+controller access; long error waits can lose timer ticks in this bench setup.
+
+```sh
+python3 tools/ps2_basic/run_esdi_info.py --port /dev/cu.usbserial-2110 \
+  --output reports/new-esdi-completion
+python3 tools/ps2_basic/run_esdi_info.py --port /dev/cu.usbserial-2110 \
+  --output reports/new-esdi-configuration --query
+python3 tools/ps2_basic/run_esdi_info.py --port /dev/cu.usbserial-2110 \
+  --output reports/new-esdi-device-status --device-status
+```
+
+Response `ESI1` contains the same 71-byte inventory prefix, then three 40-byte
+records (existing completion, device 0, device 1), and three restoration bytes.
+Each record has stage, initial Basic Status, interrupt status, pre-EOI Basic
+Status, number of captured words, device scratch byte, up to 16 little-endian
+status words, EOI byte, and one reserved byte. FF-filled records/fields are
+unvisited. Stages: 0 completed; 1 no existing interrupt; 2 controller-ready
+wait expired; 3 command-word wait expired; 4 completion wait expired;
+5 unexpected data-transfer-ready or attention-error; 6 invalid status count;
+7 status-word/EOI-ready wait expired. Counts outside 1..16 are not decoded as
+words. Older initial reports show FF padding as words for unvisited records;
+the raw files remain authoritative. A report's `success` means the transaction
+and return completed, **not** that the drive command succeeded: examine ISR
+and returned error fields separately.
+
+Every wait is bounded at one million status polls. Status blocks are limited to
+16 words. Data-transfer-ready and attention-error responses are never sent EOI.
+Reset completion is special: IBM's printed page 47 says Busy remains set until
+EOI, so reset acknowledgment waits only for interrupt-pending to clear. Other
+completions wait for both Busy and interrupt-pending to clear. A timeout stops
+further queries and disables the adapter; it does not claim to cancel an
+outstanding controller operation. A later run must inspect pending state again.
+
+Ten emulator tests cover reset acknowledgment, both information opcodes,
+inventory mismatch, missing status words, malformed count, unexpected transfer
+request, stalled command acceptance/completion, UART timeout, and restoration
+of configuration and CPU state. The pending completion was qualified on hardware
+before queries were sent.
+
+### PC004 information results, 2026-11-30
+
+- [Pending completion](../../reports/pc004-2026-11-30-esdi-completion/result.json):
+  ISR EAh (adapter reset complete), one status word 0100h (no self-test error).
+  Busy was still set before EOI E2h, exactly as documented. The next run found
+  Basic Status zero with no pending interrupt.
+- [Configuration queries](../../reports/pc004-2026-11-30-esdi-configuration/result.json):
+  device 0 ISR 0Ch, words `0709 0C00 1816 0141 0000 0000 C3C4`;
+  device 1 ISR 2Ch, words `0729 0C00 0110 0141 0000 0000 C3C4`.
+  Both are failure status blocks, not geometry. Device 0 status 18h says ready
+  and selected; error 16h is **No Device Configuration Information (Error Reading
+  Information)**. Device 1 error 10h is **Device Not Ready**, consistent with no
+  second drive but not by itself proof of physical absence. Other failure-block
+  fields are preserved without interpreting them as valid geometry or capacity.
+- [Detailed device status](../../reports/pc004-2026-11-30-esdi-device-status/result.json):
+  both status queries completed successfully (ISR 01h/21h, nine-word blocks).
+  Device 0 retained status/error 1816h; device 1 retained 0110h. Interface error
+  bits and standard/vendor status words were all zero, adding no more specific
+  cause for the configuration-read failure.
+
+All three runs restored POS2=14h, POS3=27h and ended with a fresh `OK` probe.
+No sector data has been read, and no disk contents or CMOS settings were written.
+Controller self-test passes, but usable disk geometry is still unavailable. The
+results do not distinguish unreadable drive metadata, incompatible disk format,
+or a lower-level drive/interface problem. A bounded documented soft reset and
+configuration retry is a possible next diagnostic step; neither was performed
+in these runs. Further media-reading work must account for this failure rather
+than treating the seven-word error response as a successful six-word geometry
+response. Protocol/error definitions: IBM ESDI reference, printed pages 19–23,
+35–38, and 44–47.
