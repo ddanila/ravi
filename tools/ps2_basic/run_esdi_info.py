@@ -65,11 +65,17 @@ def main():
         action="store_true",
         help="Translate RBA zero without media writes",
     )
+    parser.add_argument(
+        "--hard-reset",
+        action="store_true",
+        help="Pulse adapter hardware reset with DMA/IRQ disabled",
+    )
     args = parser.parse_args()
     if (
         sum(
             (
                 args.soft_reset,
+                args.hard_reset,
                 args.device_status,
                 args.read_verify,
                 args.seek_zero,
@@ -82,7 +88,7 @@ def main():
         > 1
     ):
         parser.error("Choose only one controller operation")
-    if args.soft_reset and (args.query or args.device_status):
+    if (args.soft_reset or args.hard_reset) and args.query:
         parser.error("Run reset separately from queries")
     if (
         args.device_status
@@ -101,6 +107,7 @@ def main():
         "query": args.query,
         "device_status": args.device_status,
         "soft_reset": args.soft_reset,
+        "hard_reset": args.hard_reset,
         "wait_pending": args.wait_pending,
         "read_verify": args.read_verify,
         "seek_zero": args.seek_zero,
@@ -130,8 +137,12 @@ def main():
                         ]
                         if name == "esdi_info.asm" and args.query
                         else (
-                            ["-DSOFT_RESET=1"]
-                            if name == "esdi_info.asm" and args.soft_reset
+                            [
+                                f"-DSOFT_RESET={int(args.soft_reset)}",
+                                f"-DHARD_RESET={int(args.hard_reset)}",
+                            ]
+                            if name == "esdi_info.asm"
+                            and (args.soft_reset or args.hard_reset)
                             else []
                         )
                     ),
@@ -159,7 +170,7 @@ def main():
             payload = build("esdi_info.asm")
             report["payload_sha256"] = hashlib.sha256(payload).hexdigest()
             send.transfer(fd, payload, execute=True)
-            data = receive(fd, length=194, timeout=45)
+            data = receive(fd, length=194, timeout=180)
             (args.output / "info.bin").write_bytes(data)
             if data[:4] != b"ESI1":
                 raise ValueError("Invalid POS response")
@@ -217,7 +228,7 @@ def main():
                         )
                     )
                 )
-                and (not args.soft_reset or data[111] == 0)
+                and (not (args.soft_reset or args.hard_reset) or data[111] == 0)
             )
             print(f"Return probe: {response!r}", flush=True)
         except Exception as error:

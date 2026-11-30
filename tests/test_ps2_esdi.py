@@ -22,6 +22,7 @@ class EsdiTests(unittest.TestCase):
         fault=None,
         info_cmd=9,
         reset=False,
+        hard_reset=False,
         wait=False,
         verify=False,
         read_probe=0,
@@ -42,6 +43,7 @@ class EsdiTests(unittest.TestCase):
                     f"-DINFO_CMD={info_cmd}",
                     f"-DADAPTER_ONLY={int(adapter)}",
                     f"-DSOFT_RESET={int(reset)}",
+                    f"-DHARD_RESET={int(hard_reset)}",
                     f"-DWAIT_PENDING={int(wait)}",
                     "-DPOLL_LIMIT=200",
                     "tools/ps2_basic/esdi_info.asm",
@@ -107,6 +109,8 @@ class EsdiTests(unittest.TestCase):
             self.assertEqual(pos[58:60], bytes([0x15, 0x2F]))
             self.assertEqual(em.reg_read(x86.UC_X86_REG_EFLAGS) & 0x200, 0)
             if port == 0x3512:
+                if fault == "reset_in_progress" and not pending[0] and not resets:
+                    return 0x20
                 if fault == "abort_timeout" and aborts:
                     return 0x20
                 if fault == "pending_timeout":
@@ -150,6 +154,17 @@ class EsdiTests(unittest.TestCase):
                 pos[56 + port - 0x100] = val
                 return
             self.assertEqual(current[0], 0)
+            if port == 0x3512:
+                self.assertTrue(hard_reset)
+                self.assertEqual(size, 1)
+                self.assertEqual(val, 0x80 if not resets else 0)
+                resets.append(val)
+                if val == 0:
+                    pending[0] = True
+                    interrupted[0] = False
+                    isr[0] = 0xEA
+                    words.append(0x0100)
+                return
             if port == 0x3513:
                 if val == 0xE4:
                     self.assertTrue(reset)
@@ -229,6 +244,8 @@ class EsdiTests(unittest.TestCase):
             self.assertTrue(all(p == 0x96 for p, v in port_writes))
             return
         self.assertEqual(output[191:], bytes([0x14, 0x27, 0]))
+        if hard_reset and fault != "inventory":
+            self.assertEqual(resets, [0x80, 0])
         if adapter:
             self.assertEqual(cmds, [(0x06E9, 0)])
             self.assertEqual(acks, [0xE2, 0xE2])
@@ -270,7 +287,7 @@ class EsdiTests(unittest.TestCase):
                 else [0xE2, 2, 0x22]
                 if query
                 else [0xE2, 0xE2]
-                if reset
+                if reset or hard_reset
                 else [0xE2],
             )
             self.assertEqual(
@@ -347,3 +364,15 @@ class EsdiTests(unittest.TestCase):
 
     def test_translate_zero_command(self):
         self.emulate(query=True, verify=True, nondata_cmd=11)
+
+    def test_hardware_reset(self):
+        self.emulate(hard_reset=True)
+
+    def test_hardware_reset_timeout(self):
+        self.emulate(hard_reset=True, fault="reset_timeout")
+
+    def test_hardware_reset_inventory_guard(self):
+        self.emulate(hard_reset=True, fault="inventory")
+
+    def test_soft_reset_cancels_pending_command(self):
+        self.emulate(reset=True, fault="reset_in_progress")

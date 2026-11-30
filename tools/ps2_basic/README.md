@@ -546,3 +546,66 @@ also completed within the longer polling budget. Device 0 again reported
 `0709 0C00 1A16 000A 0000 0000 0000`; device 1 reported
 `0729 0C00 0310 000A 0000 0000 0000`. No usable geometry was returned.
 POS was restored and the follow-up probe returned `OK`.
+
+
+### Hardware reset and offline firmware inspection (2026-11-30)
+
+`--hard-reset` now writes 80h to Basic Control (3512h), holds it for five
+million IN/LOOP iterations, then writes 00h to release reset with DMA and
+adapter IRQ disabled. The delay is specific to this 16/20 MHz 386, not a
+portable calibrated timer. Reset completion polling is bounded at twenty
+million iterations. All exits retain the existing POS and CPU-state cleanup.
+Reset can cancel a command-in-progress (BSR bit 5); it still refuses DMA,
+interrupt-pending, Busy, or CIR-full states. No host reset or media write occurs.
+
+This follows the hardware/soft-reset distinction in IBM's ESDI reference,
+printed pages 15 and 47. The historical Linux [ps2esdi driver](https://kernel.googlesource.com/pub/scm/linux/kernel/git/ralf/linux/+/refs/tags/linux-2.5.30/drivers/block/ps2esdi.c)
+also asserts 80h, waits two seconds, then releases reset (with IRQ enabled in
+that interrupt-driven implementation). Our bounded polling implementation
+keeps adapter IRQ disabled. Twenty-five emulator tests cover the resulting
+port writes, success, reset timeout, inventory refusal, cancellation of an
+outstanding command, and register/POS restoration.
+
+The [live hardware reset](../../reports/pc004-2026-11-30-esdi-hardware-reset/result.json)
+returned EA/0100 with no self-test error, restored POS 14/27, and returned OK.
+The subsequent [device-status query](../../reports/pc004-2026-11-30-esdi-status-after-hardware-reset/result.json)
+returned device 0 status 1800 (ready/selected, error zero), versus the earlier
+1A16. This cleared error did not establish usable configuration.
+
+The [configuration retry](../../reports/pc004-2026-11-30-esdi-config-after-hardware-reset/result.json)
+exceeded the original host's 45-second response timeout. Its late ESI1 report
+was recovered without flushing the input or resending: stage 4 (bounded
+controller completion timeout), POS restored, and a fresh OK return probe.
+See late-info.bin and late-return.json in that directory. The original failure
+report is retained. The host response allowance is now 180 seconds, because
+CPU polling bounds are not wall-clock seconds. The payload bounds are unchanged.
+
+A separate [pending-completion wait](../../reports/pc004-2026-11-30-esdi-pending-after-hardware-reset/result.json)
+also timed out with BSR 20h (command in progress), restored POS and returned OK.
+Thus neither the ready indication nor a longer wait recovered geometry.
+
+[Offline firmware notes](../../reports/pc004-2026-11-30-esdi-firmware-inspection/README.md)
+record archive-image hashes and a small manual 8051 trace: one 16h path tests a
+cached validity bit before returning the error. This is evidence against
+counting every failed command as an independent physical read attempt. It is
+not proof of the initial failure's cause or of a safe firmware workaround.
+No ROM image was written to the controller.
+
+The subsequent [soft-reset recovery call](../../reports/pc004-2026-11-30-esdi-soft-reset-recover-pending/result.json)
+first captured the delayed configuration completion: ISR 0Ch and status
+`0709 0C00 1A16 0D40 0000 0000 0000`. Therefore the command eventually failed
+with the original error; it was no longer pending when the reset was issued.
+The soft reset then returned EA/0100, with restored POS and a fresh OK.
+
+The [configuration retry after hardware plus soft reset](../../reports/pc004-2026-11-30-esdi-config-after-hardware-and-soft-reset/result.json)
+also reached the payload's bounded completion timeout. With the extended host
+allowance, its complete report and fresh OK were received normally. A final
+soft reset was issued to clean up the outstanding command before leaving the
+adapter disabled; its result is recorded in
+[final cleanup](../../reports/pc004-2026-11-30-esdi-final-cleanup-reset/result.json).
+No geometry or sector contents were recovered in this sequence.
+
+Final cleanup captured that retry's late failure before resetting:
+`0709 0C00 1A16 000A 0000 0000 0000`. The reset returned EA/0100, restored POS
+14/27, and passed OK. Thus both post-hardware-reset configuration attempts
+ultimately returned 16h; the receiver remained usable throughout.

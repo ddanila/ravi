@@ -34,13 +34,16 @@
 %ifndef WAIT_PENDING
 %define WAIT_PENDING 0
 %endif
+%ifndef HARD_RESET
+%define HARD_RESET 0
+%endif
 %ifndef SOFT_RESET
 %define SOFT_RESET 0
 %endif
 %ifndef POLL_LIMIT
 %define POLL_LIMIT 1000000
 %endif
-%if SOFT_RESET && QUERY
+%if (SOFT_RESET || HARD_RESET) && QUERY
 %error Run reset and queries in separate calls
 %endif
 bits 16
@@ -110,23 +113,38 @@ out 0x96, al
 lea di, [bx+buffer+71]
 call completion
 jc restore
-%if SOFT_RESET
+%if SOFT_RESET || HARD_RESET
 lea di, [bx+buffer+111]
 mov dx, 0x3512
 mov ecx, POLL_LIMIT
 reset_idle:
 in al, dx
-test al, 0xf5
+; Reset may cancel an outstanding command; still refuse Busy/CIR/IRQ/DMA.
+test al, 0xd5
 jz reset_issue
 a32 loop reset_idle
 mov byte [di], 2
 jmp restore
 reset_issue:
+%if HARD_RESET
+; PC004 16/20 MHz 386: five million IN/LOOP iterations hold reset >2 s.
+; Unlike Attention reset, this activates the adapter hardware reset circuit.
+; DMA and adapter IRQ stay disabled; never reset the system itself.
+mov al, 0x80
+out dx, al
+mov ecx, 5 * POLL_LIMIT
+hold_reset:
+in al, dx
+a32 loop hold_reset
+xor al, al
+out dx, al
+%else
 inc dx
 mov al, 0xe4
 out dx, al
+%endif
 mov dx, 0x3512
-mov ecx, 5 * POLL_LIMIT
+mov ecx, 20 * POLL_LIMIT
 reset_wait:
 in al, dx
 test al, 1

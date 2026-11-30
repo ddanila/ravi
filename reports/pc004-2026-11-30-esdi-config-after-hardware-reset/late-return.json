@@ -1,0 +1,76 @@
+{
+  "return_probe": "OK\r\n",
+  "restoration": [
+    20,
+    39,
+    0
+  ],
+  "records": [
+    {
+      "stage": 1,
+      "isr": 255,
+      "words": [
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff"
+      ]
+    },
+    {
+      "stage": 4,
+      "isr": 255,
+      "words": [
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff"
+      ]
+    },
+    {
+      "stage": 255,
+      "isr": 255,
+      "words": [
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff",
+        "ffff"
+      ]
+    }
+  ]
+}
