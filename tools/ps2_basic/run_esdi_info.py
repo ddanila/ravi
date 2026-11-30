@@ -80,7 +80,37 @@ def main():
         action="store_true",
         help="Read adapter diagnostic status",
     )
+    parser.add_argument(
+        "--buffer-probe",
+        action="store_true",
+        help="Read adapter buffer readiness, then abort without DMA",
+    )
+    parser.add_argument(
+        "--buffer-read",
+        action="store_true",
+        help="Read 512 bytes of volatile adapter RAM via DMA",
+    )
+    parser.add_argument(
+        "--buffer-write",
+        action="store_true",
+        help="Write a test pattern only to volatile adapter RAM via DMA",
+    )
+    parser.add_argument(
+        "--pattern", type=lambda v: int(v, 0), choices=(0xA500, 0x5A00), default=0xA500
+    )
+    parser.add_argument(
+        "--restore-buffer",
+        type=Path,
+        help="With --buffer-write, restore a saved 512-byte adapter RAM buffer",
+    )
     args = parser.parse_args()
+    if args.restore_buffer and (
+        not args.buffer_write or len(args.restore_buffer.read_bytes()) != 512
+    ):
+        parser.error(
+            "Restoring adapter RAM requires --buffer-write and exactly 512 saved bytes"
+        )
+    buffer_dma = 2 if args.buffer_write else int(args.buffer_read)
     if (
         sum(
             (
@@ -92,6 +122,9 @@ def main():
                 args.translate_zero,
                 args.read_probe,
                 args.header_probe,
+                args.buffer_probe,
+                args.buffer_read,
+                args.buffer_write,
                 args.adapter,
                 args.adapter_wrap,
                 args.adapter_diag_status,
@@ -109,6 +142,8 @@ def main():
         or args.translate_zero
         or args.read_probe
         or args.header_probe
+        or args.buffer_probe
+        or buffer_dma
         or args.adapter
         or args.adapter_wrap
         or args.adapter_diag_status
@@ -128,6 +163,10 @@ def main():
         "translate_zero": args.translate_zero,
         "read_probe": args.read_probe,
         "header_probe": args.header_probe,
+        "buffer_probe": args.buffer_probe,
+        "buffer_dma": buffer_dma,
+        "pattern": args.pattern,
+        "restore_buffer": str(args.restore_buffer) if args.restore_buffer else None,
         "adapter": args.adapter,
         "adapter_wrap": args.adapter_wrap,
         "adapter_diag_status": args.adapter_diag_status,
@@ -145,10 +184,11 @@ def main():
                     *(
                         [
                             "-DQUERY=1",
+                            f"-DBUFFER_DMA={buffer_dma}",
                             f"-DINFO_CMD={18 if args.adapter_wrap else 20 if args.adapter_diag_status else 8 if args.device_status else 9}",
                             f"-DREAD_VERIFY={int(args.read_verify or args.seek_zero or args.translate_zero)}",
                             f"-DNONDATA_CMD={5 if args.seek_zero else 11 if args.translate_zero else 3}",
-                            f"-DREAD_PROBE={2 if args.header_probe else int(args.read_probe)}",
+                            f"-DREAD_PROBE={3 if args.buffer_probe or buffer_dma else 2 if args.header_probe else int(args.read_probe)}",
                             f"-DADAPTER_ONLY={int(args.adapter or args.adapter_wrap or args.adapter_diag_status)}",
                         ]
                         if name == "esdi_info.asm" and args.query
@@ -167,6 +207,12 @@ def main():
                         if name == "esdi_info.asm" and args.wait_pending
                         else []
                     ),
+                    f"-DPATTERN={args.pattern ^ (0xFF00 if args.buffer_read else 0)}",
+                    *(
+                        [f'-DRESTORE_BUFFER="{args.restore_buffer.resolve()}"']
+                        if args.restore_buffer and name == "buffer_prepare.asm"
+                        else []
+                    ),
                     str(source / name),
                     "-o",
                     str(binary),
@@ -183,10 +229,15 @@ def main():
             (args.output / "map.bin").write_bytes(snapshot)
             report["map"] = validate_map(snapshot)
             report["bios_disk_count"] = snapshot[16 + 0x75]
+            if buffer_dma:
+                send.transfer(fd, build("buffer_prepare.asm"), execute=True)
+                if receive(fd) != b"PREP\r\n":
+                    raise ValueError("Scratch preparation did not return")
             payload = build("esdi_info.asm")
+            (args.output / "payload.bin").write_bytes(payload)
             report["payload_sha256"] = hashlib.sha256(payload).hexdigest()
             send.transfer(fd, payload, execute=True)
-            data = receive(fd, length=194, timeout=180)
+            data = receive(fd, length=714 if buffer_dma else 194, timeout=180)
             (args.output / "info.bin").write_bytes(data)
             if data[:4] != b"ESI1":
                 raise ValueError("Invalid POS response")
@@ -218,7 +269,19 @@ def main():
                         "eoi": record[38],
                     }
                 )
-            report["restoration"] = list(data[191:])
+            report["restoration"] = list(data[191:194])
+            if buffer_dma:
+                report["dma_saved_address_count_mode"] = data[194:200].hex(" ")
+                report["dma_final_count"] = data[200:202].hex(" ")
+                report["buffer_transfer_success"] = (
+                    data[111] == 5
+                    and data[113] == 0xEB
+                    and data[151] == 0
+                    and data[153] == 0xE1
+                    and data[200:202] == b"\xff\xff"
+                )
+                (args.output / "buffer-candidate.bin").write_bytes(data[202:])
+                report["buffer_sha256"] = hashlib.sha256(data[202:]).hexdigest()
             print(json.dumps(report, indent=2), flush=True)
             send.transfer(fd, build("probe.asm"), execute=True)
             response = receive(fd)
@@ -227,18 +290,25 @@ def main():
                 raise ValueError("Return probe failed")
             report["success"] = (
                 data[6] == 0
-                and data[191:] == bytes([0x14, 0x27, 0])
+                and data[191:194] == bytes([0x14, 0x27, 0])
                 and data[71] in (0, 1)
+                and (not buffer_dma or report["buffer_transfer_success"])
                 and (
                     not args.query
                     or (
-                        data[111] == 0
+                        (
+                            data[111] == 0
+                            or buffer_dma
+                            and report["buffer_transfer_success"]
+                        )
                         and (
                             args.read_verify
                             or args.seek_zero
                             or args.translate_zero
                             or args.read_probe
                             or args.header_probe
+                            or args.buffer_probe
+                            or buffer_dma
                             or args.adapter
                             or args.adapter_wrap
                             or args.adapter_diag_status

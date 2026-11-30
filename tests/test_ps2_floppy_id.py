@@ -23,6 +23,9 @@ class FloppyIdTests(unittest.TestCase):
         head=0,
         extra=False,
         audit=False,
+        position=False,
+        cylinder=0,
+        seek_failure=None,
     ):
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / "ram.bin"
@@ -37,6 +40,8 @@ class FloppyIdTests(unittest.TestCase):
                     f"-DREAD_DATA={int(read)}",
                     f"-DHEAD={head}",
                     f"-DAUDIT={int(audit)}",
+                    f"-DPOSITION={int(position)}",
+                    f"-DCYLINDER={cylinder}",
                     str(source),
                     "-o",
                     str(binary),
@@ -80,6 +85,8 @@ class FloppyIdTests(unittest.TestCase):
         sector = bytes(range(256)) * 2
         data_fifo = []
         settling = 0
+        pending_seek = []
+        recal_count = 0
 
         def port_read(emulator, port, size, data):
             nonlocal settling
@@ -107,7 +114,7 @@ class FloppyIdTests(unittest.TestCase):
             return (0x46 | head * 8) if port == 0x3F0 else 0
 
         def port_write(emulator, port, size, value, data):
-            nonlocal reset, stalled
+            nonlocal reset, stalled, recal_count
             self.assertEqual(size, 1)
             if port == 0x3F8:
                 output.append(value)
@@ -127,7 +134,7 @@ class FloppyIdTests(unittest.TestCase):
                 return
             self.assertEqual(port, 0x3F5)
             command.append(value)
-            length = {3: 3, 4: 2, 0x4A: 2, 0x46: 9, 8: 1}.get(command[0])
+            length = {3: 3, 4: 2, 0x4A: 2, 0x46: 9, 8: 1, 7: 2, 15: 3}.get(command[0])
             self.assertIsNotNone(length, "Unexpected controller opcode")
             if len(command) == length:
                 commands.append(command[:])
@@ -140,8 +147,27 @@ class FloppyIdTests(unittest.TestCase):
                             data_fifo.extend(sector + (b"X" if extra else b""))
                 elif command[0] == 4:
                     fifo.extend([0x10 | head * 4])
+                elif command[0] in (7, 15):
+                    if command[0] == 7:
+                        recal_count += 1
+                    target = 0 if command[0] == 7 else command[2]
+                    st0 = 0x20
+                    if seek_failure == "restore" and recal_count >= 3:
+                        st0 = 0x70
+                    if seek_failure == "77steps" and recal_count == 1:
+                        st0 = 0x70
+                    if command[0] == 15 and seek_failure == "wrong_pcn":
+                        target = 9
+                    if command[0] == 15 and seek_failure == "error":
+                        st0 = 0x70
+                    pending_seek[:] = (
+                        [0x80]
+                        if command[0] == 15 and seek_failure == "timeout"
+                        else [st0, target]
+                    )
                 elif command[0] == 8:
-                    fifo.extend([0xC0, 0])
+                    fifo.extend(pending_seek or [0x80])
+                    pending_seek.clear()
                 command.clear()
 
         machine.hook_add(
@@ -190,12 +216,35 @@ class FloppyIdTests(unittest.TestCase):
                 and 0x20000 <= address
                 and address + size <= 0x20200
             )
-        expected_stage = 1 if failure == "busy" else 2 if failure or extra else 0
+        expected_stage = (
+            3
+            if seek_failure in ("wrong_pcn", "error", "timeout")
+            else 1
+            if failure == "busy"
+            else 2
+            if failure or extra
+            else 0
+        )
         if uart_ready:
-            self.assertEqual(len(output), 536 if read else 30 if audit else 22)
+            self.assertEqual(
+                len(output),
+                (536 if read else 30 if audit else 22) + (7 if position else 0),
+            )
+            if position:
+                offset = 24 if read else 30 if audit else 22
+                if failure != "busy":
+                    self.assertEqual(
+                        output[offset + 4 : offset + 7],
+                        b"\x70\0\1" if seek_failure == "restore" else b"\x20\0\0",
+                    )
+                del output[offset : offset + 7]
             self.assertEqual(output[:5], b"FDR1\x00" if read else b"FDI1\x00")
             self.assertEqual(output[5], expected_stage)
-            if not failure and not extra:
+            if (
+                not failure
+                and not extra
+                and seek_failure not in ("wrong_pcn", "error", "timeout")
+            ):
                 self.assertEqual(output[8], 7)
                 self.assertEqual(list(output[9:16]), media_result)
                 if read:
@@ -209,21 +258,39 @@ class FloppyIdTests(unittest.TestCase):
         else:
             self.assertEqual(controls[0], 28)
             self.assertEqual(controls[-1], 12)
-            expected_commands = [[3, 0xDF, 0xFE if audit else 0x11 if read else 0x10]]
+            expected_commands = [
+                [
+                    3,
+                    0x8F if position else 0xDF,
+                    0xFE if audit else 0x11 if read else 0x10,
+                ]
+            ]
+            if position:
+                expected_commands.extend(
+                    [[7, 0], [8], [7, 0], [8], [15, 0, cylinder], [8]]
+                )
             if audit:
                 expected_commands.append([4, head * 4])
             expected_commands.append(
-                [0x46, head * 4, 0, head, 5, 2, 5, 0x1B, 0xFF]
+                [0x46, head * 4, cylinder, head, 5, 2, 5, 0x1B, 0xFF]
                 if read
                 else [0x4A, head * 4]
             )
-            self.assertEqual(commands[: len(expected_commands)], expected_commands)
+            if seek_failure in ("wrong_pcn", "error", "timeout"):
+                self.assertFalse(any(c[0] in (0x46, 0x4A) for c in commands))
+            else:
+                self.assertEqual(commands[: len(expected_commands)], expected_commands)
             if audit and uart_ready:
                 self.assertEqual(output[22], 0x10 | head * 4)
                 self.assertEqual(output[24], 0x46 | head * 8)
                 if not failure:
                     self.assertEqual(output[25:27], bytes([0x46 | head * 8]) * 2)
-            self.assertEqual(reset, failure == "timeout" or extra)
+            self.assertEqual(
+                reset,
+                failure == "timeout"
+                or extra
+                or seek_failure in ("wrong_pcn", "error", "timeout"),
+            )
 
     def test_id_and_return(self):
         self.emulate()
@@ -263,3 +330,33 @@ class FloppyIdTests(unittest.TestCase):
 
     def test_audit_timeout_returns(self):
         self.emulate(audit=True, failure="timeout")
+
+    def test_position_outer_cylinder(self):
+        self.emulate(position=True, cylinder=79)
+
+    def test_position_sector_head_one(self):
+        self.emulate(position=True, cylinder=40, read=True, head=1)
+
+    def test_position_read_timeout_restores(self):
+        self.emulate(position=True, cylinder=79, failure="timeout")
+
+    def test_position_wrong_pcn_aborts(self):
+        self.emulate(position=True, cylinder=40, seek_failure="wrong_pcn")
+
+    def test_position_seek_error_aborts(self):
+        self.emulate(position=True, cylinder=40, seek_failure="error")
+
+    def test_position_seek_timeout_aborts(self):
+        self.emulate(position=True, cylinder=40, seek_failure="timeout")
+
+    def test_position_second_recalibration_covers_77_steps(self):
+        self.emulate(position=True, cylinder=79, seek_failure="77steps")
+
+    def test_position_busy_refusal(self):
+        self.emulate(position=True, failure="busy")
+
+    def test_position_audit(self):
+        self.emulate(position=True, cylinder=40, audit=True)
+
+    def test_position_restore_failure_is_reported(self):
+        self.emulate(position=True, cylinder=79, seek_failure="restore")

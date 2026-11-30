@@ -1,0 +1,128 @@
+{
+  "started_utc": "2026-11-30T14:48:24.399389+00:00",
+  "success": true,
+  "query": true,
+  "device_status": false,
+  "soft_reset": false,
+  "hard_reset": false,
+  "wait_pending": false,
+  "read_verify": false,
+  "seek_zero": false,
+  "translate_zero": false,
+  "read_probe": false,
+  "header_probe": false,
+  "buffer_probe": false,
+  "buffer_dma": 2,
+  "pattern": 42240,
+  "restore_buffer": "reports/pc004-2026-11-30-esdi-buffer-original/buffer-candidate.bin",
+  "adapter": false,
+  "adapter_wrap": false,
+  "adapter_diag_status": false,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "bios_disk_count": 0,
+  "payload_sha256": "97e73f23e91cc8dccd6f20f9f509bc4054b3b40724db98c6d481a524d15fb3d7",
+  "port94": 255,
+  "port96": 112,
+  "status": 0,
+  "slots": [
+    {
+      "slot": 1,
+      "id": "FCFF",
+      "pos": "ff fc fe ff fe ff ff ff"
+    },
+    {
+      "slot": 2,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 3,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 4,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 5,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 6,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 7,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 8,
+      "id": "DDFF",
+      "pos": "ff dd 14 27 ff ff ff ff"
+    }
+  ],
+  "records": [
+    {
+      "stage": 1,
+      "initial_bsr": 0,
+      "isr": 255,
+      "pre_eoi_bsr": 255,
+      "word_count": 255,
+      "words": [],
+      "eoi": 255
+    },
+    {
+      "stage": 5,
+      "initial_bsr": 97,
+      "isr": 235,
+      "pre_eoi_bsr": 255,
+      "word_count": 255,
+      "words": [],
+      "eoi": 255
+    },
+    {
+      "stage": 0,
+      "initial_bsr": 105,
+      "isr": 225,
+      "pre_eoi_bsr": 32,
+      "word_count": 7,
+      "words": [
+        "07F0",
+        "0100",
+        "0000",
+        "0000",
+        "0000",
+        "0000",
+        "0000"
+      ],
+      "eoi": 226
+    }
+  ],
+  "restoration": [
+    20,
+    39,
+    0
+  ],
+  "dma_saved_address_count_mode": "aa aa 5c aa aa 40",
+  "dma_final_count": "ff ff",
+  "buffer_transfer_success": true,
+  "buffer_sha256": "954adf4b627fe14f6738e1a9d42d6545b3b45792d3c85af9e6f9646680019830",
+  "return_probe": "OK\r\n",
+  "finished_utc": "2026-11-30T14:48:46.874293+00:00"
+}

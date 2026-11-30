@@ -1,9 +1,19 @@
 ; PC004 bounded ESDI completion, information, reset, and read-path probes.
-; Exact disabled inventory guard; ROM stays unmapped; POS restored on all exits.
+; Guard disabled inventory; DMA variant requires other installed cards disabled.
+; ROM stays unmapped; POS restored on all exits.
 ; QUERY=0 consumes/acknowledges pending status; SOFT_RESET adds an E4 reset.
 ; QUERY=1 selects information commands, one-block Read Verify, or read probes.
-; Read probes never enable DMA; data-ready gets a bounded wait then Abort.
+; Readiness probes keep DMA off; qualified buffer transfers use DMA channel 5.
 ; WAIT_PENDING extends polling of an already outstanding command.
+%ifndef BUFFER_DMA
+%define BUFFER_DMA 0
+%endif
+%if BUFFER_DMA < 0 || BUFFER_DMA > 2
+%error Invalid DMA buffer mode
+%endif
+%if BUFFER_DMA && READ_PROBE != 3
+%error DMA is restricted to the adapter buffer
+%endif
 %ifndef NONDATA_CMD
 %define NONDATA_CMD 3
 %endif
@@ -16,7 +26,7 @@
 %ifndef READ_PROBE
 %define READ_PROBE 0
 %endif
-%if READ_PROBE < 0 || READ_PROBE > 2
+%if READ_PROBE < 0 || READ_PROBE > 3
 %error Invalid read probe
 %endif
 %ifndef READ_VERIFY
@@ -98,9 +108,25 @@ cmp ah, 16
 jb slot
 mov byte [bx+buffer+6], 0
 ; Only the exact inventoried, disabled configuration is qualified.
+%if BUFFER_DMA
+; No other installed adapter may be enabled while taking DMA channel 5.
+lea si, [bx+buffer+7]
+mov cx, 7
+other_slots:
+cmp word [si], 0xffff
+je slot_disabled
+test byte [si+2], 1
+jnz captured
+slot_disabled:
+add si, 8
+loop other_slots
+lea di, [bx+expected]
+mov cx, 8
+%else
 lea si, [bx+buffer+7]
 lea di, [bx+expected]
 mov cx, 64
+%endif
 repe cmpsb
 jne captured
 mov al, 15
@@ -123,7 +149,12 @@ mov ecx, POLL_LIMIT
 reset_idle:
 in al, dx
 ; Reset may cancel an outstanding command; still refuse Busy/CIR/IRQ/DMA.
+%if HARD_RESET
+; Hardware reset can clear a stalled command/Busy latch. DMA must be off.
+test al, 0x80
+%else
 test al, 0xd5
+%endif
 jz reset_issue
 a32 loop reset_idle
 mov byte [di], 2
@@ -160,7 +191,7 @@ call completion
 %endif
 %if QUERY
 mov ah, 0
-%if ADAPTER_ONLY
+%if ADAPTER_ONLY || READ_PROBE == 3
 mov ah, 0xe0
 %endif
 lea di, [bx+buffer+111]
@@ -168,24 +199,122 @@ call query
 %if READ_PROBE
 cmp byte [di], 5
 jne restore
+%if BUFFER_DMA
+cmp byte [di+2], 0xeb
+%else
 mov al, [di+2]
 and al, 15
 cmp al, 11
+%endif
 jne restore
-; Data ready but DMA is deliberately never enabled. Wait boundedly for a
+%if BUFFER_DMA
+; Channel 5 belongs to the exactly guarded, otherwise disabled adapter.
+; Preserve address/count/mode. Leave this unused channel masked on exit.
+lea di, [bx+dma_saved]
+mov al, 0x35
+out 0x18, al
+in al, 0x1a
+stosb
+in al, 0x1a
+stosb
+in al, 0x1a
+stosb
+mov al, 0x55
+out 0x18, al
+in al, 0x1a
+stosb
+in al, 0x1a
+stosb
+mov al, 0x75
+out 0x18, al
+in al, 0x1a
+stosb
+mov al, 0x95
+out 0x18, al
+mov al, 0x25
+out 0x18, al
+xor al, al
+out 0x1a, al
+out 0x1a, al
+mov al, 2
+out 0x1a, al
+mov al, 0x45
+out 0x18, al
+mov al, 0xff
+out 0x1a, al
+xor al, al
+out 0x1a, al
+mov al, 0x75
+out 0x18, al
+mov al, 0x44 | (8 * (BUFFER_DMA = 1))
+out 0x1a, al
+mov al, 0xa5
+out 0x18, al
+mov dx, 0x3512
+mov al, 2
+out dx, al
+mov ecx, 5 * POLL_LIMIT
+dma_wait:
+in al, dx
+test al, 1
+jnz dma_stop
+a32 loop dma_wait
+dma_stop:
+xor al, al
+out dx, al
+mov al, 0x95
+out 0x18, al
+mov al, 0x55
+out 0x18, al
+in al, 0x1a
+mov [bx+dma_count], al
+in al, 0x1a
+mov [bx+dma_count+1], al
+lea si, [bx+dma_saved]
+mov al, 0x25
+out 0x18, al
+lodsb
+out 0x1a, al
+lodsb
+out 0x1a, al
+lodsb
+out 0x1a, al
+mov al, 0x45
+out 0x18, al
+lodsb
+out 0x1a, al
+lodsb
+out 0x1a, al
+mov al, 0x75
+out 0x18, al
+lodsb
+out 0x1a, al
+
+%endif
+; In probe-only mode DMA stays disabled. Wait boundedly for a
 ; completion, then abort the outstanding read if it cannot complete.
 lea di, [bx+buffer+151]
 mov dx, 0x3512
+%if !BUFFER_DMA
 mov ecx, POLL_LIMIT
 read_completion_wait:
 in al, dx
 test al, 1
 jnz read_completion_arrived
 a32 loop read_completion_wait
+%else
+in al, dx
+test al, 1
+jnz read_completion_arrived
+%endif
 test al, 0x50
 jnz read_abort_refused
 inc dx
+%if READ_PROBE == 3
+mov al, 0xe3
+%else
 mov al, 3
+%endif
 out dx, al
 mov dx, 0x3512
 mov ecx, 5 * POLL_LIMIT
@@ -232,12 +361,24 @@ mov byte [bx+buffer+6], 1
 captured:
 popf
 lea si, [bx+buffer]
-mov cx, 194
+mov cx, 194 + 8 * (BUFFER_DMA != 0)
 block:
 lodsb
 call tx
 jc done
 loop block
+%if BUFFER_DMA
+mov ax, 0x2000
+mov ds, ax
+xor si, si
+mov cx, 512
+send_sector:
+lodsb
+call tx
+jc sector_sent
+loop send_sector
+sector_sent:
+%endif
 done:
 pop es
 pop ds
@@ -245,6 +386,28 @@ popad
 popf
 retf
 
+%if BUFFER_DMA
+tx:
+mov ah, al
+mov dx, 0x3fd
+push cx
+xor cx, cx
+tx_poll:
+in al, dx
+test al, 0x20
+jnz tx_send
+loop tx_poll
+pop cx
+stc
+ret
+tx_send:
+mov al, ah
+mov dx, 0x3f8
+out dx, al
+pop cx
+clc
+ret
+%else
 tx:
 push ax
 push cx
@@ -271,6 +434,7 @@ out dx, al
 pop dx
 clc
 ret
+%endif
 %if QUERY
 ; AH selects device 0, 1, or adapter 7; all command words are compile-time fixed.
 query:
@@ -294,7 +458,7 @@ out dx, al
 %if READ_VERIFY || READ_PROBE
 lea si, [bx+verify_command]
 mov bp, 4
-%if READ_PROBE == 2
+%if READ_PROBE >= 2
 mov bp, 2
 %endif
 verify_word:
@@ -473,13 +637,21 @@ ret
 verify_command: dw 0x4201, 1, 0, 0
 %elif READ_PROBE == 2
 verify_command: dw 0x0615, 1
+%elif READ_PROBE == 3
+verify_command: dw 0x06f0 | (BUFFER_DMA != 2), 1
 %elif READ_VERIFY
 verify_command: dw 0x4600 | NONDATA_CMD, (NONDATA_CMD = 3), 0, 0
 %endif
 expected:
+%if !BUFFER_DMA
 db 0xff,0xfc,0xfe,0xff,0xfe,0xff,0xff,0xff
 times 48 db 0xff
+%endif
 db 0xff,0xdd,0x14,0x27,0xff,0xff,0xff,0xff
 buffer:
 times 194 db 0
+%if BUFFER_DMA
+dma_saved: times 6 db 0
+dma_count: dw 0
+%endif
 times 1024-($-$$) db 0

@@ -1,0 +1,43 @@
+{
+  "started_utc": "2026-11-30T14:31:21.675927+00:00",
+  "success": true,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "bda": {
+    "equipment_word": "4223",
+    "floppy_state_3e_42": "81 00 4e 80 20",
+    "floppy_state_8b_95": "e4 00 00 00 01 07 00 00 00 00 00"
+  },
+  "payload_sha256": "a95441afb7d6d6b62d0add247da05ee417a6ade832ab57c5ee119e47bd83967b",
+  "rate_kbps": 500,
+  "stage": 0,
+  "initial_msr": "80",
+  "signals": "46",
+  "result_count": 7,
+  "result": "40 01 00 01 01 01 02",
+  "final_msr": "80",
+  "final_srb": "C8",
+  "index_edges": 98,
+  "running_srb": "C9",
+  "head": 0,
+  "position": {
+    "requested_cylinder": 1,
+    "recalibrate_st0_pcn": "20 00",
+    "seek_st0_pcn": "20 01",
+    "restore_st0_pcn": "20 00",
+    "restore_failed": 0
+  },
+  "id_read_success": false,
+  "return_probe": "OK\r\n",
+  "finished_utc": "2026-11-30T14:32:30.923907+00:00"
+}

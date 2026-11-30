@@ -1,9 +1,22 @@
-; PC004 386 real-mode: bounded MFM Read ID or one cylinder-zero sector.
+; PC004 386 real-mode: bounded MFM Read ID or one sector.
+; Optional verified positioning always attempts return to track zero.
 ; No DMA transfer or media write. Sector data uses scratch 20000..201FF.
 ; Success leaves controller idle; timeout resets it. Always stops both motors.
 ; IRQ6 remains routed to original BIOS; pending completion IRQ is delivered
 ; after POPF, as for a normal diskette completion. No PIC/IVT changes.
 bits 16
+%ifndef POSITION
+%define POSITION 0
+%endif
+%ifndef CYLINDER
+%define CYLINDER 0
+%endif
+%if CYLINDER < 0 || CYLINDER > 79
+%error Cylinder outside 80-track disk
+%endif
+%if CYLINDER && !POSITION
+%error Nonzero cylinder requires verified positioning
+%endif
 %ifndef AUDIT
 %define AUDIT 0
 %endif
@@ -99,7 +112,11 @@ mov [bx+running_srb], al
 mov al, 3
 call put
 jc failed
+%if POSITION
+mov al, 0x8f ; conservative stepping for positioning
+%else
 mov al, 0xdf
+%endif
 call put
 jc failed
 %if AUDIT
@@ -109,6 +126,28 @@ mov al, 0x10 | READ_DATA
 %endif
 call put
 jc failed
+%if POSITION
+; Recalibrate twice: an 8272 can stop after 77 steps, short of cylinder 79.
+; Both commands are bounded; the second must confirm track zero.
+call recalibrate
+call recalibrate
+mov [bx+position_result], ax
+jc failed
+mov al, 0x0f
+call put
+jc failed
+xor al, al
+call put
+jc failed
+mov al, CYLINDER
+call put
+jc failed
+call seek_completion
+mov [bx+position_result+2], ax
+jc failed
+cmp ah, CYLINDER
+jne failed
+%endif
 %if AUDIT
 ; Read instantaneous drive status using the independently documented command.
 mov al, 4
@@ -224,6 +263,22 @@ jc cleanup
 dec si
 jnz sense
 cleanup:
+%if POSITION
+mov dx, 0x3f2
+mov al, 0x1c
+out dx, al
+mov ecx, SPIN
+restore_spin:
+in al, dx
+dec ecx
+jnz restore_spin
+; Also recover physical position after a reset (which loses the FDC PCN).
+; A pair of recalibrations covers all 80 tracks without trusting that PCN.
+call recalibrate
+call recalibrate
+mov [bx+position_result+4], ax
+setc byte [bx+restore_failed]
+%endif
 mov dx, 0x3f2
 mov al, 0x0c
 out dx, al
@@ -265,6 +320,63 @@ pop ds
 popad
 popf
 retf
+
+%if POSITION
+recalibrate:
+mov al, 7
+call put
+jc position_bad
+xor al, al
+call put
+jc position_bad
+call seek_completion
+jc position_bad
+test ah, ah
+jnz position_bad
+clc
+ret
+position_bad:
+stc
+ret
+
+seek_completion:
+; Wait well beyond 79 conservative steps, then ask SIS for ST0/PCN.
+; No dependence on IRQ delivery (interrupts remain disabled).
+mov bp, 8
+seek_retry:
+mov dx, 0x3f4
+mov ecx, SPIN
+seek_settle:
+in al, dx
+dec ecx
+jnz seek_settle
+mov al, 8
+call put
+jc position_bad
+call get
+jc position_bad
+cmp al, 0x80
+je seek_again
+mov [bx+seek_st0], al
+call get
+jc position_bad
+mov ah, al
+mov al, [bx+seek_st0]
+; Ignore queued reset/ready-change events, but reject seek errors.
+test al, 0x20
+jz seek_again
+push ax
+and al, 0xfc
+cmp al, 0x20
+pop ax
+jne position_bad
+clc
+ret
+seek_again:
+dec bp
+jnz seek_retry
+jmp position_bad
+%endif
 
 idle:
 mov dx, 0x3f4
@@ -377,7 +489,7 @@ mov al, ah
 out dx, al
 clc
 ret
-read_command: db 0x46, HEAD*4, 0, HEAD, SECTOR, 2, SECTOR, 0x1b, 0xff
+read_command: db 0x46, HEAD*4, CYLINDER, HEAD, SECTOR, 2, SECTOR, 0x1b, 0xff
 packet:
 %if READ_DATA
 db 'FDR1', RATE
@@ -406,7 +518,14 @@ audit_and: db 0xff
 audit_msr: db 0
 audit_edges: dw 0
 %endif
+%if POSITION
+position_result: times 6 db 0xff
+restore_failed: db 0xff
+%endif
 packet_end:
+%if POSITION
+seek_st0: db 0
+%endif
 %if AUDIT
 audit_active: db 0
 audit_previous: db 0

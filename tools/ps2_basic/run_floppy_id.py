@@ -22,7 +22,11 @@ def main():
     parser.add_argument("--read-sector", action="store_true")
     parser.add_argument("--sector", type=int, choices=range(1, 19), default=5)
     parser.add_argument("--audit-id", action="store_true")
+    parser.add_argument("--position", action="store_true")
+    parser.add_argument("--cylinder", type=int, choices=range(80), default=0)
     args = parser.parse_args()
+    if args.cylinder and not args.position:
+        parser.error("Nonzero cylinder requires --position")
     if args.audit_id and args.read_sector:
         parser.error("Audit is restricted to Read ID")
     args.output.mkdir(parents=True, exist_ok=False)
@@ -38,6 +42,8 @@ def main():
                     "-f",
                     "bin",
                     f"-DRATE={args.rate}",
+                    f"-DPOSITION={int(args.position)}",
+                    f"-DCYLINDER={args.cylinder}",
                     f"-DHEAD={args.head}",
                     f"-DAUDIT={int(args.audit_id)}",
                     f"-DREAD_DATA={int(args.read_sector)}",
@@ -69,8 +75,9 @@ def main():
             send.transfer(fd, payload, execute=True)
             data = receive(
                 fd,
-                length=536 if args.read_sector else 30 if args.audit_id else 22,
-                timeout=120,
+                length=(536 if args.read_sector else 30 if args.audit_id else 22)
+                + (7 if args.position else 0),
+                timeout=300 if args.position else 120,
             )
             (args.output / "status.bin").write_bytes(data)
             if data[:4] != (b"FDR1" if args.read_sector else b"FDI1"):
@@ -90,6 +97,17 @@ def main():
                 running_srb=f"{data[20]:02X}",
                 head=data[21],
             )
+            if args.position:
+                offset = 24 if args.read_sector else 30 if args.audit_id else 22
+                position = data[offset : offset + 7]
+                report["position"] = {
+                    "requested_cylinder": args.cylinder,
+                    "recalibrate_st0_pcn": position[:2].hex(" "),
+                    "seek_st0_pcn": position[2:4].hex(" "),
+                    "restore_st0_pcn": position[4:6].hex(" "),
+                    "restore_failed": position[6],
+                }
+                data = data[:offset] + data[offset + 7 :]
             if args.audit_id:
                 report["audit"] = dict(
                     zip(

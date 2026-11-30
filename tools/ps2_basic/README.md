@@ -650,7 +650,7 @@ CPU-state restoration and bounded UART timeout.
 ### Floppy media reads
 
 `run_floppy_id.py` adds bounded MFM Read ID and one-sector non-DMA reads on
-cylinder zero. Use `--head 0|1`, `--rate 0|2` (500/250 kbps), and optionally
+cylinder zero by default. Use `--head 0|1`, `--rate 0|2` (500/250 kbps), and optionally
 `--read-sector --sector 1..18`, with the usual `--port` and new `--output` directory.
 It checks the PC004 map, refuses a busy controller/running motor, stops motors
 on completion, resets on timeout, and requires a fresh BASIC `OK` probe.
@@ -711,3 +711,38 @@ successfully, including a coherent, checksum-verified VFAT `System Volume
 Information` directory entry at the conventional FAT12 root location. The boot
 sector/BPB remains unavailable, so the filesystem layout is still an assumption.
 No media writes occurred; all four calls returned to BASIC with motors off.
+
+
+### Positioned floppy reads and adapter-buffer DMA follow-up
+
+The [storage follow-up](../../reports/pc004-2026-11-30-storage-followup/README.md)
+adds `--position --cylinder 0..79` to `run_floppy_id.py`. It verifies recalibration
+and seek completion, then attempts two recalibrations before every return.
+Stop a sequence on `position.restore_failed != 0`, failed return, non-idle MSR,
+or a motor left enabled. The seven positioning bytes extend the existing
+header; sector data still follows the entire header. No media writes are added.
+The current disk failed Read ID on side 0 at cylinders 0, 1, 40 and 79; side 1
+returned valid IDs and complete sectors at the three additional cylinders.
+
+`run_esdi_info.py --buffer-probe` tests adapter-only Read Buffer readiness without
+DMA. `--buffer-read` and `--buffer-write` transfer exactly 512 bytes of volatile
+adapter RAM through DMA channel 5; these are not HDD read/write commands.
+`--pattern 0xa500|0x5a00` selects 256 consecutive test words. Read scratch is
+prefilled with the opposite pattern. `--buffer-write --restore-buffer FILE`
+restores an exactly 512-byte saved buffer. Each operation still requires a fresh
+map guard and BASIC return probe. Always inspect `buffer_transfer_success`,
+`success`, and the saved bytes before declaring a pattern test passed.
+
+The DMA header is the existing 194-byte ESI1 report, followed by six saved DMA
+address/count/mode bytes, two final-count bytes, then 512 scratch bytes. Address,
+count and mode are restored, adapter DMA disabled, channel 5 left masked, and
+adapter POS restored. Other installed adapters must be disabled. The original
+mask bit is not recoverable through this interface, so this preserves BASIC's
+usable session rather than every volatile hardware bit. Timeout handling may
+need the bounded adapter-only hardware reset; that reset now allows a Busy
+latch only while DMA is disabled. Never reset the computer to recover the runner.
+
+The follow-up report records raw captures, pattern comparisons, and cleanup.
+The complete PS/2 emulator suite currently has 108 passing tests, including
+positioning, failed seeks/restoration, buffer DMA completion/timeout/refusal,
+register preservation, scratch bounds, and original-buffer restoration copying.

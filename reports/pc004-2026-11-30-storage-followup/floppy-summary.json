@@ -1,0 +1,172 @@
+[
+  {
+    "report": "pc004-2026-11-30-floppy-position-c0-h0",
+    "head": 0,
+    "result": "40 01 00 00 01 01 02",
+    "position": {
+      "requested_cylinder": 0,
+      "recalibrate_st0_pcn": "20 00",
+      "seek_st0_pcn": "20 00",
+      "restore_st0_pcn": "20 00",
+      "restore_failed": 0
+    },
+    "return_probe": "OK\r\n",
+    "final_msr": "80",
+    "final_srb": "C8",
+    "sector_read_success": null,
+    "data_count": null
+  },
+  {
+    "report": "pc004-2026-11-30-floppy-position-c1-h0",
+    "head": 0,
+    "result": "40 01 00 01 01 01 02",
+    "position": {
+      "requested_cylinder": 1,
+      "recalibrate_st0_pcn": "20 00",
+      "seek_st0_pcn": "20 01",
+      "restore_st0_pcn": "20 00",
+      "restore_failed": 0
+    },
+    "return_probe": "OK\r\n",
+    "final_msr": "80",
+    "final_srb": "C8",
+    "sector_read_success": null,
+    "data_count": null
+  },
+  {
+    "report": "pc004-2026-11-30-floppy-position-c1-h1",
+    "head": 1,
+    "result": "04 00 00 01 01 01 02",
+    "position": {
+      "requested_cylinder": 1,
+      "recalibrate_st0_pcn": "20 00",
+      "seek_st0_pcn": "20 01",
+      "restore_st0_pcn": "20 00",
+      "restore_failed": 0
+    },
+    "return_probe": "OK\r\n",
+    "final_msr": "80",
+    "final_srb": "C0",
+    "sector_read_success": null,
+    "data_count": null
+  },
+  {
+    "report": "pc004-2026-11-30-floppy-position-c1-h1-sector1",
+    "head": 1,
+    "result": "44 80 00 01 01 01 02",
+    "position": {
+      "requested_cylinder": 1,
+      "recalibrate_st0_pcn": "20 00",
+      "seek_st0_pcn": "20 01",
+      "restore_st0_pcn": "20 00",
+      "restore_failed": 0
+    },
+    "return_probe": "OK\r\n",
+    "final_msr": "80",
+    "final_srb": "C0",
+    "sector_read_success": true,
+    "data_count": 512
+  },
+  {
+    "report": "pc004-2026-11-30-floppy-position-c40-h0",
+    "head": 0,
+    "result": "40 01 00 28 01 01 02",
+    "position": {
+      "requested_cylinder": 40,
+      "recalibrate_st0_pcn": "20 00",
+      "seek_st0_pcn": "20 28",
+      "restore_st0_pcn": "20 00",
+      "restore_failed": 0
+    },
+    "return_probe": "OK\r\n",
+    "final_msr": "80",
+    "final_srb": "D8",
+    "sector_read_success": null,
+    "data_count": null
+  },
+  {
+    "report": "pc004-2026-11-30-floppy-position-c40-h1",
+    "head": 1,
+    "result": "04 00 00 28 01 01 02",
+    "position": {
+      "requested_cylinder": 40,
+      "recalibrate_st0_pcn": "20 00",
+      "seek_st0_pcn": "20 28",
+      "restore_st0_pcn": "20 00",
+      "restore_failed": 0
+    },
+    "return_probe": "OK\r\n",
+    "final_msr": "80",
+    "final_srb": "C8",
+    "sector_read_success": null,
+    "data_count": null
+  },
+  {
+    "report": "pc004-2026-11-30-floppy-position-c40-h1-sector1",
+    "head": 1,
+    "result": "44 80 00 28 01 01 02",
+    "position": {
+      "requested_cylinder": 40,
+      "recalibrate_st0_pcn": "20 00",
+      "seek_st0_pcn": "20 28",
+      "restore_st0_pcn": "20 00",
+      "restore_failed": 0
+    },
+    "return_probe": "OK\r\n",
+    "final_msr": "80",
+    "final_srb": "C8",
+    "sector_read_success": true,
+    "data_count": 512
+  },
+  {
+    "report": "pc004-2026-11-30-floppy-position-c79-h0",
+    "head": 0,
+    "result": "40 01 00 4f 01 01 02",
+    "position": {
+      "requested_cylinder": 79,
+      "recalibrate_st0_pcn": "20 00",
+      "seek_st0_pcn": "20 4f",
+      "restore_st0_pcn": "20 00",
+      "restore_failed": 0
+    },
+    "return_probe": "OK\r\n",
+    "final_msr": "80",
+    "final_srb": "C8",
+    "sector_read_success": null,
+    "data_count": null
+  },
+  {
+    "report": "pc004-2026-11-30-floppy-position-c79-h1",
+    "head": 1,
+    "result": "04 00 00 4f 01 01 02",
+    "position": {
+      "requested_cylinder": 79,
+      "recalibrate_st0_pcn": "20 00",
+      "seek_st0_pcn": "20 4f",
+      "restore_st0_pcn": "20 00",
+      "restore_failed": 0
+    },
+    "return_probe": "OK\r\n",
+    "final_msr": "80",
+    "final_srb": "C0",
+    "sector_read_success": null,
+    "data_count": null
+  },
+  {
+    "report": "pc004-2026-11-30-floppy-position-c79-h1-sector1",
+    "head": 1,
+    "result": "44 80 00 4f 01 01 02",
+    "position": {
+      "requested_cylinder": 79,
+      "recalibrate_st0_pcn": "20 00",
+      "seek_st0_pcn": "20 4f",
+      "restore_st0_pcn": "20 00",
+      "restore_failed": 0
+    },
+    "return_probe": "OK\r\n",
+    "final_msr": "80",
+    "final_srb": "C8",
+    "sector_read_success": true,
+    "data_count": 512
+  }
+]

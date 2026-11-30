@@ -1,0 +1,35 @@
+[
+  {
+    "report": "pc004-2026-11-30-esdi-buffer-a5-write",
+    "sha256": "bce4d5a10b0e6bf0ac4309422d01cfc70b99d7f29cefd54723666b74ef4c5faa",
+    "success": true
+  },
+  {
+    "report": "pc004-2026-11-30-esdi-buffer-a5-read",
+    "sha256": "bce4d5a10b0e6bf0ac4309422d01cfc70b99d7f29cefd54723666b74ef4c5faa",
+    "success": true,
+    "pattern_match": true
+  },
+  {
+    "report": "pc004-2026-11-30-esdi-buffer-5a-write",
+    "sha256": "b02bda2b5fbfec8456ec1908b7c4f839b9496fd540fd7dd1e4a2e50337e5aaff",
+    "success": true
+  },
+  {
+    "report": "pc004-2026-11-30-esdi-buffer-5a-read",
+    "sha256": "b02bda2b5fbfec8456ec1908b7c4f839b9496fd540fd7dd1e4a2e50337e5aaff",
+    "success": true,
+    "pattern_match": true
+  },
+  {
+    "report": "pc004-2026-11-30-esdi-buffer-restore",
+    "sha256": "954adf4b627fe14f6738e1a9d42d6545b3b45792d3c85af9e6f9646680019830",
+    "success": true
+  },
+  {
+    "report": "pc004-2026-11-30-esdi-buffer-restore-verify",
+    "sha256": "954adf4b627fe14f6738e1a9d42d6545b3b45792d3c85af9e6f9646680019830",
+    "success": true,
+    "original_restored": true
+  }
+]

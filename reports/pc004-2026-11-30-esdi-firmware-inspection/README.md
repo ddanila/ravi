@@ -263,3 +263,11 @@ This completes the requested software/firmware investigation to a concrete
 fault boundary. It does not claim every imaginable software experiment has
 been run, or that a failing component has been identified without a physical
 measurement or substitution.
+
+
+## Later buffer-transfer follow-up
+
+The previously unported buffer/DMA path was subsequently implemented and tested
+in the [storage follow-up](../pc004-2026-11-30-storage-followup/README.md).
+The earlier “untested” statements above describe the state at this report's
+original investigation; consult that follow-up for current coverage and results.
