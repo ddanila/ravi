@@ -70,6 +70,16 @@ def main():
         action="store_true",
         help="Pulse adapter hardware reset with DMA/IRQ disabled",
     )
+    parser.add_argument(
+        "--adapter-wrap",
+        action="store_true",
+        help="IBM adapter-only interface wrap diagnostic",
+    )
+    parser.add_argument(
+        "--adapter-diag-status",
+        action="store_true",
+        help="Read adapter diagnostic status",
+    )
     args = parser.parse_args()
     if (
         sum(
@@ -83,6 +93,8 @@ def main():
                 args.read_probe,
                 args.header_probe,
                 args.adapter,
+                args.adapter_wrap,
+                args.adapter_diag_status,
             )
         )
         > 1
@@ -98,6 +110,8 @@ def main():
         or args.read_probe
         or args.header_probe
         or args.adapter
+        or args.adapter_wrap
+        or args.adapter_diag_status
     ):
         args.query = True
     args.output.mkdir(parents=True, exist_ok=False)
@@ -115,6 +129,8 @@ def main():
         "read_probe": args.read_probe,
         "header_probe": args.header_probe,
         "adapter": args.adapter,
+        "adapter_wrap": args.adapter_wrap,
+        "adapter_diag_status": args.adapter_diag_status,
     }
     source = Path(__file__).parent
     with tempfile.TemporaryDirectory() as directory:
@@ -129,11 +145,11 @@ def main():
                     *(
                         [
                             "-DQUERY=1",
-                            f"-DINFO_CMD={8 if args.device_status else 9}",
+                            f"-DINFO_CMD={18 if args.adapter_wrap else 20 if args.adapter_diag_status else 8 if args.device_status else 9}",
                             f"-DREAD_VERIFY={int(args.read_verify or args.seek_zero or args.translate_zero)}",
                             f"-DNONDATA_CMD={5 if args.seek_zero else 11 if args.translate_zero else 3}",
                             f"-DREAD_PROBE={2 if args.header_probe else int(args.read_probe)}",
-                            f"-DADAPTER_ONLY={int(args.adapter)}",
+                            f"-DADAPTER_ONLY={int(args.adapter or args.adapter_wrap or args.adapter_diag_status)}",
                         ]
                         if name == "esdi_info.asm" and args.query
                         else (
@@ -224,6 +240,8 @@ def main():
                             or args.read_probe
                             or args.header_probe
                             or args.adapter
+                            or args.adapter_wrap
+                            or args.adapter_diag_status
                             or data[151] == 0
                         )
                     )

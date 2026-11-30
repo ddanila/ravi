@@ -1,0 +1,326 @@
+{
+  "kind": "offline_archive_audit",
+  "installed_rom_byte_identity_verified": false,
+  "roms": [
+    {
+      "filename": "15F6587.BIN",
+      "length": 16384,
+      "sha256": "ef9a537b6abd13d3dbc9cb9fe71e31c709a915a29563265b204329e6736ac6ec",
+      "byte_sum_mod_256": 0
+    },
+    {
+      "filename": "04G3759.BIN",
+      "length": 16384,
+      "sha256": "b0696fa0fee175caa029896a2df8f9791957afa83ed565dd77ea736f86e22319",
+      "byte_sum_mod_256": 0
+    }
+  ],
+  "revision_0004_evidence": [
+    {
+      "offset_hex": "0179",
+      "bytes": "12 06 30 50 33",
+      "interpretation": "Initialization requires Command Complete before requesting configuration"
+    },
+    {
+      "offset_hex": "01A2",
+      "bytes": "12 0f 25 b3 78 3d e2 92 e4 f2",
+      "interpretation": "Configuration routine carry result becomes cached validity bit 4"
+    },
+    {
+      "offset_hex": "0630",
+      "bytes": "e5 90 20 97 04 a2 e0 80 02 a2 e1 22",
+      "interpretation": "Command Complete reads P1.0 or P1.1 for selected drive"
+    },
+    {
+      "offset_hex": "074A",
+      "bytes": "75 22 00 c0 d0 75 d0 18 7a 03",
+      "interpretation": "Configuration transaction clears interface flags and allows three attempts"
+    },
+    {
+      "offset_hex": "07CC",
+      "bytes": "12 08 3c 40 23 d2 20 12 07 f8",
+      "interpretation": "Serial command transmit, then response receive and parity checking"
+    },
+    {
+      "offset_hex": "0F98",
+      "bytes": "12 07 4a 40 0b 78 28 e6 f3 08 09 e6 f3 09 18 22 d0 e0 d0 e0 22",
+      "interpretation": "Configuration helper propagates transaction failure out of its caller"
+    },
+    {
+      "offset_hex": "2100",
+      "bytes": "78 3d e2 20 e4 03 02 21 a9",
+      "interpretation": "Invalid cached configuration branches to 16h"
+    },
+    {
+      "offset_hex": "21A9",
+      "bytes": "74 16 80 38",
+      "interpretation": "Generate device error 16h"
+    },
+    {
+      "offset_hex": "235F",
+      "bytes": "e5 4c 64 82 60 d0 79 09 74 09 f3 09 78 67 7f 10 e2 f3 08 09 df fa",
+      "interpretation": "Device status copies sixteen cached bytes"
+    },
+    {
+      "offset_hex": "2375",
+      "bytes": "78 0d e2 c0 e0 12 06 30 d0 e0 92 e0",
+      "interpretation": "Device status refreshes Command Complete bit from input"
+    },
+    {
+      "offset_hex": "360C",
+      "bytes": "e5 4c 64 82 60 02 41 44 12 0d 9b 41 67",
+      "interpretation": "Adapter diagnostic subfunction 6 calls interface wrap routine"
+    },
+    {
+      "offset_hex": "0DB9",
+      "bytes": "75 f0 1e 02 0f 15",
+      "interpretation": "Wrap precheck exits with diagnostic code 1Eh"
+    }
+  ],
+  "dispatch_table": [
+    {
+      "command_hex": "00",
+      "flags_hex": "FF",
+      "handler_hex": "0000"
+    },
+    {
+      "command_hex": "01",
+      "flags_hex": "02",
+      "handler_hex": "2229"
+    },
+    {
+      "command_hex": "02",
+      "flags_hex": "02",
+      "handler_hex": "2231"
+    },
+    {
+      "command_hex": "03",
+      "flags_hex": "42",
+      "handler_hex": "2239"
+    },
+    {
+      "command_hex": "04",
+      "flags_hex": "02",
+      "handler_hex": "223E"
+    },
+    {
+      "command_hex": "05",
+      "flags_hex": "02",
+      "handler_hex": "227F"
+    },
+    {
+      "command_hex": "06",
+      "flags_hex": "80",
+      "handler_hex": "2283"
+    },
+    {
+      "command_hex": "07",
+      "flags_hex": "81",
+      "handler_hex": "22A8"
+    },
+    {
+      "command_hex": "08",
+      "flags_hex": "81",
+      "handler_hex": "235F"
+    },
+    {
+      "command_hex": "09",
+      "flags_hex": "80",
+      "handler_hex": "22B9"
+    },
+    {
+      "command_hex": "0A",
+      "flags_hex": "81",
+      "handler_hex": "2307"
+    },
+    {
+      "command_hex": "0B",
+      "flags_hex": "02",
+      "handler_hex": "2255"
+    },
+    {
+      "command_hex": "0C",
+      "flags_hex": "FF",
+      "handler_hex": "0000"
+    },
+    {
+      "command_hex": "0D",
+      "flags_hex": "FF",
+      "handler_hex": "0000"
+    },
+    {
+      "command_hex": "0E",
+      "flags_hex": "FF",
+      "handler_hex": "0000"
+    },
+    {
+      "command_hex": "0F",
+      "flags_hex": "FF",
+      "handler_hex": "0000"
+    },
+    {
+      "command_hex": "10",
+      "flags_hex": "81",
+      "handler_hex": "228E"
+    },
+    {
+      "command_hex": "11",
+      "flags_hex": "81",
+      "handler_hex": "2298"
+    },
+    {
+      "command_hex": "12",
+      "flags_hex": "80",
+      "handler_hex": "3200"
+    },
+    {
+      "command_hex": "13",
+      "flags_hex": "FF",
+      "handler_hex": "0000"
+    },
+    {
+      "command_hex": "14",
+      "flags_hex": "81",
+      "handler_hex": "22AB"
+    },
+    {
+      "command_hex": "15",
+      "flags_hex": "80",
+      "handler_hex": "2339"
+    },
+    {
+      "command_hex": "16",
+      "flags_hex": "C0",
+      "handler_hex": "2D00"
+    },
+    {
+      "command_hex": "17",
+      "flags_hex": "81",
+      "handler_hex": "2268"
+    }
+  ],
+  "configuration_requests_hex": [
+    "3100",
+    "3300",
+    "3600",
+    "3000",
+    "3700",
+    "3800",
+    "3500"
+  ],
+  "revision_comparisons": [
+    {
+      "start_hex": "0120",
+      "end_exclusive_hex": "0227",
+      "identical": true
+    },
+    {
+      "start_hex": "0F25",
+      "end_exclusive_hex": "0FAD",
+      "identical": true
+    },
+    {
+      "start_hex": "235F",
+      "end_exclusive_hex": "2398",
+      "identical": true
+    },
+    {
+      "start_hex": "0D9B",
+      "end_exclusive_hex": "0F25",
+      "identical": true
+    },
+    {
+      "start_hex": "2100",
+      "end_exclusive_hex": "2109",
+      "identical": true
+    }
+  ],
+  "revision_0007_difference": "Additional delay after transfer-acknowledge timeout at 088Fh; Command Complete gate remains",
+  "bios_parts": [
+    {
+      "filename": "90X8969.BIN",
+      "length": 16384,
+      "sha256": "20e2d10c23f6bc011da7b94749da1d9b14f244728454b7806513aea5371bead7",
+      "byte_sum_mod_256": 150
+    },
+    {
+      "filename": "90X8970.BIN",
+      "length": 16384,
+      "sha256": "31f63bbbd3ed8d96383f5700f21ca96fca9105f2b759645a3777eec1778fe51c",
+      "byte_sum_mod_256": 106
+    }
+  ],
+  "bios_interleave": "90X8970 at even byte addresses, 90X8969 at odd addresses",
+  "bios_int13_handlers": [
+    "0530",
+    "059F",
+    "05A7",
+    "05BD",
+    "05C9",
+    "0514",
+    "0514",
+    "0514",
+    "065E",
+    "05A2",
+    "0514",
+    "0514",
+    "06D4",
+    "054D",
+    "06E4",
+    "06F1",
+    "06A7",
+    "06CF",
+    "0514",
+    "0514",
+    "054D",
+    "07B0",
+    "0514",
+    "0514",
+    "0514",
+    "07E7",
+    "05D1",
+    "06FE",
+    "072F"
+  ],
+  "bios_int13_1c_handlers": [
+    "0514",
+    "0744",
+    "0744",
+    "0744",
+    "0744",
+    "0744",
+    "0742",
+    "0514",
+    "0752",
+    "0759",
+    "0760",
+    "0767",
+    "0779",
+    "0772",
+    "0780",
+    "0770",
+    "078D",
+    "0798",
+    "0744"
+  ],
+  "diagnostic": {
+    "filename": "ESDI.DGS",
+    "length": 22606,
+    "sha256": "b4d068c9da5f620b1d72ba414cc49dd07264faa3834dd9621609b11146032fac",
+    "byte_sum_mod_256": 153
+  },
+  "diagnostic_evidence": [
+    {
+      "offset_hex": "5083",
+      "bytes": "b8 06 1c"
+    },
+    {
+      "offset_hex": "5095",
+      "bytes": "3c 1e 74 03"
+    },
+    {
+      "offset_hex": "54C6",
+      "bytes": "b8 0f 1c"
+    }
+  ]
+}

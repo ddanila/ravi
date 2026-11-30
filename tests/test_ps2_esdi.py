@@ -207,15 +207,19 @@ class EsdiTests(unittest.TestCase):
                     )
                 else:
                     self.assertIn(
-                        command[0], (0x0600 | info_cmd, 0x0620 | info_cmd, 0x06E9)
+                        command[0],
+                        (0x0600 | info_cmd, 0x0620 | info_cmd, 0x06E0 | info_cmd),
                     )
-                    self.assertEqual(command[1], 0)
+                    self.assertEqual(command[1], 6 if info_cmd == 18 else 0)
                 cmds.append(tuple(command))
                 dev = command[0] & 0xE0
                 isr[0] = dev | 1
                 pending[0] = True
                 interrupted[0] = False
-                if read_probe and fault in ("data_ready", "abort_timeout"):
+                if adapter and info_cmd == 18 and fault == "wrap_precheck":
+                    isr[0] = 0xEC
+                    words.extend([0x07F2, 0x0C00, 0, 0x001E, 6, 0, 0])
+                elif read_probe and fault in ("data_ready", "abort_timeout"):
                     isr[0] = 0x0B
                 else:
                     words.extend([0x0609 | dev, 0, 0x1234, 1, 1000, 0x2008])
@@ -247,9 +251,12 @@ class EsdiTests(unittest.TestCase):
         if hard_reset and fault != "inventory":
             self.assertEqual(resets, [0x80, 0])
         if adapter:
-            self.assertEqual(cmds, [(0x06E9, 0)])
-            self.assertEqual(acks, [0xE2, 0xE2])
-            self.assertEqual(output[111], 0)
+            self.assertEqual(cmds, [(0x06E0 | info_cmd, 6 if info_cmd == 18 else 0)])
+            self.assertEqual(acks, [0xE2] if fault == "no_irq" else [0xE2, 0xE2])
+            self.assertEqual(output[111], 4 if fault == "no_irq" else 0)
+            if fault == "wrap_precheck":
+                self.assertEqual(output[113], 0xEC)
+                self.assertEqual(output[121:125], bytes.fromhex("00 00 1e 00"))
             self.assertEqual(output[151], 255)
             return
         if read_probe:
@@ -376,3 +383,35 @@ class EsdiTests(unittest.TestCase):
 
     def test_soft_reset_cancels_pending_command(self):
         self.emulate(reset=True, fault="reset_in_progress")
+
+    def test_adapter_wrap(self):
+        self.emulate(query=True, adapter=True, info_cmd=18)
+
+    def test_adapter_diagnostic_status(self):
+        self.emulate(query=True, adapter=True, info_cmd=20)
+
+    def test_adapter_wrap_timeout(self):
+        self.emulate(query=True, adapter=True, info_cmd=18, fault="no_irq")
+
+    def test_adapter_wrap_precheck_is_retained(self):
+        self.emulate(query=True, adapter=True, info_cmd=18, fault="wrap_precheck")
+
+    def test_diagnostic_build_guards(self):
+        with tempfile.TemporaryDirectory() as d:
+            for command, adapter in [(18, 0), (20, 0), (19, 1)]:
+                with self.subTest(command=command, adapter=adapter):
+                    result = subprocess.run(
+                        [
+                            "nasm",
+                            "-f",
+                            "bin",
+                            "-DQUERY=1",
+                            f"-DINFO_CMD={command}",
+                            f"-DADAPTER_ONLY={adapter}",
+                            "tools/ps2_basic/esdi_info.asm",
+                            "-o",
+                            str(Path(d) / "code.bin"),
+                        ],
+                        capture_output=True,
+                    )
+                    self.assertNotEqual(result.returncode, 0)

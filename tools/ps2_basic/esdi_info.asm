@@ -28,8 +28,11 @@
 %ifndef INFO_CMD
 %define INFO_CMD 9
 %endif
-%if INFO_CMD != 8 && INFO_CMD != 9
-%error Only Get Device Status and Get Device Configuration are permitted
+%if INFO_CMD != 8 && INFO_CMD != 9 && INFO_CMD != 18 && INFO_CMD != 20
+%error Unqualified information/diagnostic command
+%endif
+%if (INFO_CMD == 18 || INFO_CMD == 20) && !ADAPTER_ONLY
+%error Diagnostic operations are adapter-only
 %endif
 %ifndef WAIT_PENDING
 %define WAIT_PENDING 0
@@ -329,7 +332,13 @@ stc
 ret
 q_second:
 mov dx, 0x3510
+%if INFO_CMD == 18
+; IBM BIOS AX=1C06 -> adapter command 06F2, subfunction 0006.
+; Only the interface wrap diagnostic is qualified. No drive tests/writes.
+mov ax, 6
+%else
 xor ax, ax
+%endif
 out dx, ax
 %endif
 mov dx, 0x3512

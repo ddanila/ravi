@@ -609,3 +609,28 @@ Final cleanup captured that retry's late failure before resetting:
 `0709 0C00 1A16 000A 0000 0000 0000`. The reset returned EA/0100, restored POS
 14/27, and passed OK. Thus both post-hardware-reset configuration attempts
 ultimately returned 16h; the receiver remained usable throughout.
+
+### Configuration handshake investigation and IBM adapter wrap
+
+The [completed firmware/diagnostic investigation](../../reports/pc004-2026-11-30-esdi-firmware-inspection/README.md)
+traces initialization, serial configuration exchanges, cached status, the host
+command table, and IBM's ESDI.DGS. The immediate lead is drive 0's persistently
+clear Seek/Command Complete input, despite Ready and Selected. That input gates
+configuration acquisition. It is carried on pin 3 of the 20-pin data cable.
+
+Two additional strictly adapter-only operations are now available:
+
+- `--adapter-wrap`: `06F2 0006`, the IBM BIOS AX=1C06 interface-wrap test.
+- `--adapter-diag-status`: `06F4 0000`, retrieve its saved diagnostic status.
+
+Assembler guards reject these diagnostic opcodes unless ADAPTER_ONLY is set;
+subfunction 6 is fixed, so no drive write/verify/seek diagnostics are exposed.
+Thirty emulator tests qualify the streams, timeout, captured precheck result,
+build guards, and existing recovery paths.
+The wrap returned 1Eh at its selection precheck, a result ESDI.DGS explicitly
+accepts. It did not complete the full wrap test and does not establish that the
+adapter is faulty. A cleanup reset and final status query both returned to
+BASIC; all four live calls restored POS and passed fresh OK probes.
+
+`inspect_esdi_firmware.py` reproduces the static byte evidence and dispatch tables
+from separately downloaded archive binaries. It has no serial or hardware access.
