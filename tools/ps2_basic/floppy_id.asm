@@ -4,11 +4,17 @@
 ; IRQ6 remains routed to original BIOS; pending completion IRQ is delivered
 ; after POPF, as for a normal diskette completion. No PIC/IVT changes.
 bits 16
+%ifndef AUDIT
+%define AUDIT 0
+%endif
 %ifndef READ_DATA
 %define READ_DATA 0
 %endif
 %if READ_DATA != 0 && READ_DATA != 1
 %error READ_DATA must be zero or one
+%endif
+%if AUDIT && READ_DATA
+%error Audit is restricted to Read ID
 %endif
 %ifndef SECTOR
 %define SECTOR 5
@@ -96,9 +102,30 @@ jc failed
 mov al, 0xdf
 call put
 jc failed
+%if AUDIT
+mov al, 0xfe ; 254ms head-load time at 500kbps, DMA mode for Read ID
+%else
 mov al, 0x10 | READ_DATA
+%endif
 call put
 jc failed
+%if AUDIT
+; Read instantaneous drive status using the independently documented command.
+mov al, 4
+call put
+jc failed
+mov al, HEAD*4
+call put
+jc failed
+call get
+jc failed
+mov [bx+audit_st3], al
+call idle
+jc failed
+mov dx, 0x3f0
+in al, dx
+mov [bx+audit_sense_sra], al
+%endif
 mov byte [bx+stage], 2
 %if READ_DATA
 lea si, [bx+read_command]
@@ -140,6 +167,13 @@ jc failed
 mov al, HEAD*4
 call put
 jc failed
+%if AUDIT
+mov dx, 0x3f0
+in al, dx
+mov [bx+audit_command_sra], al
+mov [bx+audit_previous], al
+mov byte [bx+audit_active], 1
+%endif
 %endif
 lea di, [bx+result]
 mov si, 7
@@ -153,12 +187,18 @@ dec si
 jnz read_result
 call idle
 jc failed
+%if AUDIT
+mov byte [bx+audit_active], 0
+%endif
 mov byte [bx+stage], 0
 jmp cleanup
 refused:
 mov byte [bx+stage], 1
 jmp report
 failed:
+%if AUDIT
+mov byte [bx+audit_active], 0
+%endif
 ; Abort even an incomplete command by hardware reset, bounded pulse.
 mov dx, 0x3f2
 mov al, 8
@@ -258,13 +298,36 @@ put_ready:
 inc dx
 mov al, ah
 out dx, al
+%if AUDIT
+call audit_delay
+%endif
 clc
 ret
 get:
 mov dx, 0x3f4
 mov ecx, POLLS
 get_wait:
+%if AUDIT
+cmp byte [bx+audit_active], 0
+je audit_skip
+mov dx, 0x3f0
 in al, dx
+or [bx+audit_or], al
+and [bx+audit_and], al
+mov ah, [bx+audit_previous]
+xor ah, al
+test ah, 4
+jz audit_no_edge
+inc word [bx+audit_edges]
+audit_no_edge:
+mov [bx+audit_previous], al
+mov dx, 0x3f4
+audit_skip:
+%endif
+in al, dx
+%if AUDIT
+mov [bx+audit_msr], al
+%endif
 and al, 0xe0
 cmp al, 0xc0
 je get_ready
@@ -275,8 +338,27 @@ ret
 get_ready:
 inc dx
 in al, dx
+%if AUDIT
+call audit_delay
+%endif
 clc
 ret
+
+%if AUDIT
+audit_delay:
+push ax
+push cx
+push dx
+mov dx, 0x3f4
+mov cx, 128
+audit_delay_loop:
+in al, dx
+loop audit_delay_loop
+pop dx
+pop cx
+pop ax
+ret
+%endif
 
 tx:
 mov ah, al
@@ -315,5 +397,18 @@ head: db HEAD
 %if READ_DATA
 data_count: dw 0
 %endif
+%if AUDIT
+audit_st3: db 0
+audit_sense_sra: db 0
+audit_command_sra: db 0
+audit_or: db 0
+audit_and: db 0xff
+audit_msr: db 0
+audit_edges: dw 0
+%endif
 packet_end:
+%if AUDIT
+audit_active: db 0
+audit_previous: db 0
+%endif
 times 1024-($-$$) db 0

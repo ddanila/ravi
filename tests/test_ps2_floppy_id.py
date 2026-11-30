@@ -15,7 +15,15 @@ except ImportError:
 
 @unittest.skipUnless(uc and shutil.which("nasm"), "requires unicorn and NASM")
 class FloppyIdTests(unittest.TestCase):
-    def emulate(self, uart_ready=True, failure=None, read=False, head=0, extra=False):
+    def emulate(
+        self,
+        uart_ready=True,
+        failure=None,
+        read=False,
+        head=0,
+        extra=False,
+        audit=False,
+    ):
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / "ram.bin"
             source = Path(__file__).parents[1] / "tools/ps2_basic/floppy_id.asm"
@@ -28,6 +36,7 @@ class FloppyIdTests(unittest.TestCase):
                     "-DSPIN=20",
                     f"-DREAD_DATA={int(read)}",
                     f"-DHEAD={head}",
+                    f"-DAUDIT={int(audit)}",
                     str(source),
                     "-o",
                     str(binary),
@@ -95,7 +104,7 @@ class FloppyIdTests(unittest.TestCase):
                     settling = 5
                 return value
             self.assertIn(port, (0x3F0, 0x3F1, 0x3F2))
-            return 0x56 if port == 0x3F0 else 0
+            return (0x46 | head * 8) if port == 0x3F0 else 0
 
         def port_write(emulator, port, size, value, data):
             nonlocal reset, stalled
@@ -118,7 +127,7 @@ class FloppyIdTests(unittest.TestCase):
                 return
             self.assertEqual(port, 0x3F5)
             command.append(value)
-            length = {3: 3, 0x4A: 2, 0x46: 9, 8: 1}.get(command[0])
+            length = {3: 3, 4: 2, 0x4A: 2, 0x46: 9, 8: 1}.get(command[0])
             self.assertIsNotNone(length, "Unexpected controller opcode")
             if len(command) == length:
                 commands.append(command[:])
@@ -129,6 +138,8 @@ class FloppyIdTests(unittest.TestCase):
                         fifo.extend(media_result)
                         if command[0] == 0x46:
                             data_fifo.extend(sector + (b"X" if extra else b""))
+                elif command[0] == 4:
+                    fifo.extend([0x10 | head * 4])
                 elif command[0] == 8:
                     fifo.extend([0xC0, 0])
                 command.clear()
@@ -181,7 +192,7 @@ class FloppyIdTests(unittest.TestCase):
             )
         expected_stage = 1 if failure == "busy" else 2 if failure or extra else 0
         if uart_ready:
-            self.assertEqual(len(output), 536 if read else 22)
+            self.assertEqual(len(output), 536 if read else 30 if audit else 22)
             self.assertEqual(output[:5], b"FDR1\x00" if read else b"FDI1\x00")
             self.assertEqual(output[5], expected_stage)
             if not failure and not extra:
@@ -198,15 +209,20 @@ class FloppyIdTests(unittest.TestCase):
         else:
             self.assertEqual(controls[0], 28)
             self.assertEqual(controls[-1], 12)
-            self.assertEqual(
-                commands[:2],
-                [
-                    [3, 0xDF, 0x11 if read else 0x10],
-                    [0x46, head * 4, 0, head, 5, 2, 5, 0x1B, 0xFF]
-                    if read
-                    else [0x4A, head * 4],
-                ],
+            expected_commands = [[3, 0xDF, 0xFE if audit else 0x11 if read else 0x10]]
+            if audit:
+                expected_commands.append([4, head * 4])
+            expected_commands.append(
+                [0x46, head * 4, 0, head, 5, 2, 5, 0x1B, 0xFF]
+                if read
+                else [0x4A, head * 4]
             )
+            self.assertEqual(commands[: len(expected_commands)], expected_commands)
+            if audit and uart_ready:
+                self.assertEqual(output[22], 0x10 | head * 4)
+                self.assertEqual(output[24], 0x46 | head * 8)
+                if not failure:
+                    self.assertEqual(output[25:27], bytes([0x46 | head * 8]) * 2)
             self.assertEqual(reset, failure == "timeout" or extra)
 
     def test_id_and_return(self):
@@ -238,3 +254,12 @@ class FloppyIdTests(unittest.TestCase):
 
     def test_extra_data_aborts_before_buffer_overflow(self):
         self.emulate(read=True, extra=True)
+
+    def test_audit_head_zero(self):
+        self.emulate(audit=True)
+
+    def test_audit_head_one(self):
+        self.emulate(audit=True, head=1)
+
+    def test_audit_timeout_returns(self):
+        self.emulate(audit=True, failure="timeout")

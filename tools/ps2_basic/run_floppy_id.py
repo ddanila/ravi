@@ -21,7 +21,10 @@ def main():
     parser.add_argument("--head", type=int, choices=(0, 1), default=0)
     parser.add_argument("--read-sector", action="store_true")
     parser.add_argument("--sector", type=int, choices=range(1, 19), default=5)
+    parser.add_argument("--audit-id", action="store_true")
     args = parser.parse_args()
+    if args.audit_id and args.read_sector:
+        parser.error("Audit is restricted to Read ID")
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"started_utc": datetime.now(timezone.utc).isoformat(), "success": False}
     source = Path(__file__).parent
@@ -36,6 +39,7 @@ def main():
                     "bin",
                     f"-DRATE={args.rate}",
                     f"-DHEAD={args.head}",
+                    f"-DAUDIT={int(args.audit_id)}",
                     f"-DREAD_DATA={int(args.read_sector)}",
                     f"-DSECTOR={args.sector}",
                     str(source / name),
@@ -63,7 +67,11 @@ def main():
             (args.output / "payload.bin").write_bytes(payload)
             report["payload_sha256"] = hashlib.sha256(payload).hexdigest()
             send.transfer(fd, payload, execute=True)
-            data = receive(fd, length=536 if args.read_sector else 22, timeout=120)
+            data = receive(
+                fd,
+                length=536 if args.read_sector else 30 if args.audit_id else 22,
+                timeout=120,
+            )
             (args.output / "status.bin").write_bytes(data)
             if data[:4] != (b"FDR1" if args.read_sector else b"FDI1"):
                 raise ValueError("Invalid floppy snapshot")
@@ -82,6 +90,23 @@ def main():
                 running_srb=f"{data[20]:02X}",
                 head=data[21],
             )
+            if args.audit_id:
+                report["audit"] = dict(
+                    zip(
+                        (
+                            "st3",
+                            "sense_sra",
+                            "command_sra",
+                            "execution_sra_or",
+                            "execution_sra_and",
+                            "last_get_msr",
+                        ),
+                        (f"{v:02X}" for v in data[22:28]),
+                    )
+                )
+                report["audit"]["execution_index_edges"] = int.from_bytes(
+                    data[28:30], "little"
+                )
             report["id_read_success"] = (
                 data[5] == 0
                 and data[8] == 7

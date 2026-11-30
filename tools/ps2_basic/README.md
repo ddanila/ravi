@@ -685,3 +685,15 @@ CRC/overrun errors. The replacement was never written or formatted. Every call
 returned to BASIC with motors off. Zero index transitions in the pre-command
 sampling window also occurred on successful reads, so that observation alone
 must not be interpreted as proof of a stopped spindle.
+
+### Documentation and live head-selection audit
+
+`run_floppy_id.py --audit-id --head 0|1 ...` adds Sense Drive Status, conservative
+command/result spacing, a 254 ms head-load setting, and live head-select/index
+sampling to Read ID. It cannot be combined with a sector read. The
+[IBM/Intel documentation audit](../../reports/pc004-2026-11-30-floppy-documentation-audit/README.md)
+confirmed the command encodings and observed SRA head-select clear for head 0,
+set for head 1. Head 0 still timed out; head 1 returned a valid ID. Missing index
+transitions during head 0's wait remain unresolved and can affect timeout versus
+missing-address-mark reporting. These findings narrow software hypotheses but
+do not prove a defective head. Twenty-three floppy emulator tests pass.
