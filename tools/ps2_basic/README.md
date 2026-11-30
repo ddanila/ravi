@@ -646,3 +646,20 @@ found MSR 80h (idle, ready for a command). DOR readback FFh is not qualified for
 restoring control settings on this machine. This probe does not read media or
 establish that a diskette is formatted. Two emulator tests cover read-only access,
 CPU-state restoration and bounded UART timeout.
+
+### Floppy media reads
+
+`run_floppy_id.py` adds bounded MFM Read ID and one-sector non-DMA reads on
+cylinder zero. Use `--head 0|1`, `--rate 0|2` (500/250 kbps), and optionally
+`--read-sector --sector 1..18`, with the usual `--port` and new `--output` directory.
+It checks the PC004 map, refuses a busy controller/running motor, stops motors
+on completion, resets on timeout, and requires a fresh BASIC `OK` probe.
+`success` means capture/return; `id_read_success` or `sector_read_success` records
+the media outcome. Sector candidates must be interpreted with `data_count` and
+status: a zero-filled failed candidate is not data recovered from disk.
+
+PC004 [read C0/H1/R5 successfully](../../reports/pc004-2026-11-30-floppy-sector-h1-r5/README.md)
+at 500 kbps: 512 zero bytes without CRC/overrun errors. Head 0 ID and boot-sector
+reads returned missing-address-mark errors. No media writes or boot occurred.
+The report documents end-of-track termination, scratch memory, volatile FDC
+settings, IRQ behavior and the twelve passing floppy emulator tests.
