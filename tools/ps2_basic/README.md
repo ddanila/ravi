@@ -49,3 +49,36 @@ corrupted echoes, and receive timeouts. The probe is also checked in a 16-bit
 CPU emulator for both successful transmission and UART timeout, including the
 far return and register/flag preservation. These do not qualify ROM BASIC or
 the physical machine.
+
+## Bounded scratch RAM test
+
+`ram512.asm` tests only bytes 512..1023 of the receiver's existing array. The
+assembler enforces that code and constant data fit in bytes 0..511. It performs
+12 byte-pattern write/read passes (00, FF, AA, 55 and eight walking-one values),
+then two word-index passes (index and inverse index), and clears the scratch
+area back to the uploaded zeros. Both success and mismatch paths return to
+BASIC; serial transmit polling is bounded. It does not disable interrupts or
+access other RAM except its ordinary stack frame. It is not a whole-memory,
+retention, or comprehensive coupling-fault test, and cannot guarantee recovery
+from physical faults affecting the running code or BASIC itself.
+
+```sh
+nasm -f bin tools/ps2_basic/ram512.asm -o build/ps2-basic-ram512.bin
+python3 tools/ps2_basic/send.py --port /dev/cu.usbserial-2110 \
+  --execute build/ps2-basic-ram512.bin
+```
+
+On 2026-11-30 PC004 verified the 1024-byte upload and returned exactly
+`RAM512 PASS 14\r\n`. A subsequent upload of the original probe verified all
+1024 bytes and returned `OK\r\n`, without user intervention. This establishes
+the tested scratch region passed and the return/reload path remained working;
+it says nothing about the rest of the installed memory.
+
+`tests/test_ps2_ram512.py` uses NASM and optional Unicorn to exercise success,
+injected scratch-memory mismatch, and UART timeout. It checks write boundaries,
+complete pass coverage, register/flag preservation, scratch cleanup and far
+return at a nonzero entry offset. Run alongside sender tests with:
+
+```sh
+python3 -m unittest discover -s tests -p 'test_ps2*.py'
+```
