@@ -760,3 +760,19 @@ explains the IBM diagnostic size lookup, captures, recovery behavior and limits.
 The runner stops blind uploads if serial framing is uncertain; preserve its
 `original.bin` and the machine's RAM backup in that case. The PS/2 automated
 suite now has 118 passing tests.
+
+### ULSI coprocessor qualification
+
+`run_fpu.py --port PORT --output NEW_DIRECTORY` reads CR0, BIOS equipment,
+NPX status/control and verifies return to BASIC. Add `--arithmetic` for a
+state-preserving 387 test: arithmetic, square root, sine, all eight stack
+registers, four rounding modes and a targeted precision-control check.
+A temporary chained IRQ0 watchdog guards interruptible waits; no CR0/PIC/PIT
+settings are changed. The final IVT and complete NPX save images are compared.
+
+The [PC004 ULSI report](../../reports/pc004-2026-11-30-fpu-ulsi/README.md)
+identifies the photographed US83C87 DX/DLC (`10501`, `9401A3A`). Basic tests
+passed and all 94 saved state bytes matched after restoration. The chip accepts
+reduced-precision control bits but retains extended precision in the tested
+calculations, matching historically reported ULSI behavior. This compatibility
+result is recorded separately from basic functionality.

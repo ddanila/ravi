@@ -1,0 +1,23 @@
+{
+  "started_utc": "2026-11-30T15:32:27.047586+00:00",
+  "success": true,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "payload_sha256": "b7c8ee970ad6f5e5263647f2c6c20921a37c620f92863906a28b7ed3fbc2ab88",
+  "cr0": 2147483632,
+  "equipment": 16931,
+  "status": 0,
+  "control": 895,
+  "return_probe": "OK\r\n",
+  "finished_utc": "2026-11-30T15:32:43.342294+00:00"
+}

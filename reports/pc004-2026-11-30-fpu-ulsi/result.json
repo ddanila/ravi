@@ -1,0 +1,107 @@
+{
+  "started_utc": "2026-11-30T15:37:07.017351+00:00",
+  "success": true,
+  "operations": [
+    {
+      "label": "initial-map",
+      "payload_sha256": "0bdaf0fb4f39e91216c4251078918e57c6cea2c69e3fecd3971998ec1ff6bbf4",
+      "return_probe": "OK"
+    },
+    {
+      "label": "probe",
+      "payload_sha256": "b7c8ee970ad6f5e5263647f2c6c20921a37c620f92863906a28b7ed3fbc2ab88",
+      "return_probe": "OK"
+    },
+    {
+      "label": "arithmetic",
+      "payload_sha256": "d703f3281377e8b362e4418db8ec850e23ddac7da314fc867c577d3a8b7002d2",
+      "return_probe": "OK"
+    },
+    {
+      "label": "post-probe",
+      "payload_sha256": "b7c8ee970ad6f5e5263647f2c6c20921a37c620f92863906a28b7ed3fbc2ab88",
+      "return_probe": "OK"
+    },
+    {
+      "label": "final-map",
+      "payload_sha256": "0bdaf0fb4f39e91216c4251078918e57c6cea2c69e3fecd3971998ec1ff6bbf4",
+      "return_probe": "OK"
+    }
+  ],
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "probe": {
+    "cr0": 2147483632,
+    "equipment": 16931,
+    "status": 0,
+    "control": 895
+  },
+  "test": {
+    "outcome": 0,
+    "completed": true,
+    "restore_executed": true,
+    "initial_control": 895,
+    "initial_status": 0,
+    "final_status": 32,
+    "arithmetic": {
+      "7+3": 10.0,
+      "7-3": 4.0,
+      "7*3": 21.0,
+      "21/3": 7.0,
+      "sqrt(2)": 1.4142135623730951,
+      "sin(pi/6)": 0.5
+    },
+    "stack_values": [
+      88,
+      77,
+      66,
+      55,
+      44,
+      33,
+      22,
+      11
+    ],
+    "rounding_values": [
+      2,
+      2,
+      3,
+      2
+    ],
+    "precision_control_readback": [
+      127,
+      639,
+      895
+    ],
+    "precision_results": [
+      5.960464477539063e-08,
+      1.1102230246251565e-16,
+      5.960464477539063e-08,
+      1.1102230246251565e-16,
+      5.960464477539063e-08,
+      1.1102230246251565e-16
+    ],
+    "precision_behavior": "extended precision in every mode (reported ULSI behavior)",
+    "full_state_identical": true,
+    "registers_control_status_tags_identical": true,
+    "state_differing_offsets": [],
+    "basic_tests_passed": true
+  },
+  "post_probe": {
+    "cr0": 2147483632,
+    "equipment": 16931,
+    "status": 0,
+    "control": 895
+  },
+  "ivt_unchanged": true,
+  "finished_utc": "2026-11-30T15:38:00.421754+00:00"
+}

@@ -1,0 +1,17 @@
+{
+  "part": "ULSI Advanced Math Coprocessor DX/DLC US83C87",
+  "markings": [
+    "10501",
+    "9401A3A",
+    "copyright 1990"
+  ],
+  "explicit_speed_marking_visible": false,
+  "photo_source": "/Users/ddanila/Downloads/PXL_20261126_155839855 (1).jpg",
+  "photo_sha256": "1790174953d616b3f2af985fb8e64a7ff19c8081711cc54e9d4e7325eaf32e37",
+  "inventory_checked": "../vintage-computer-inventory/items/PC004-ibm-ps2-model-80/README.md",
+  "inventory_did_not_yet_record_npx": true,
+  "intel_manual_url": "https://www.ardent-tool.com/CPU/docs/Intel/387/manuals/231917-001.pdf",
+  "intel_manual_sha256": "c9d93510a3dba5cd102498b924f11aa24d21978fa8eafdb878628dfb41aef48e",
+  "ulsi_behavior_source": "https://dougx.net/gaming/coproc.html",
+  "ulsi_behavior_source_author": "Norbert Juffa, January 1993, original hands-on testing"
+}
