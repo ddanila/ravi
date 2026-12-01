@@ -995,3 +995,39 @@ spin/seek polling delay. The original 3,000,000-iteration default remains.
 Positioning, bounded cleanup, and separate BASIC return probes are unchanged.
 A failed multi-sector read remains a candidate; do not treat its padded output
 as a valid image. See the [live recheck](../../reports/pc004-2026-12-01-floppy-track0-head1/README.md).
+
+## Bootable serial receiver (PC004)
+
+`floppy_boot.asm` fits the receiver in one boot sector, relocates itself to
+0060:0000, initializes COM1 to 9600 8N1, and displays `RAVI COM1 9600 ready`.
+It accepts the same 1,024 RAM-echoed bytes and single G execution command as
+`receiver.bas`, calling 0060:0949 with SP=FFF4 and returning to reception.
+Existing default-backend diagnostics and the resident-monitor bootstrap can
+therefore use it without BASIC typing. This is a standalone receiver, not ROM
+BASIC; exiting the uploaded monitor returns to the receiver. Its RAM receive
+waits time out and restart reception; after an uncertain transfer stop the host
+and allow the receive timeout before resynchronizing. The legacy sender's
+Ctrl+Break/RUN hint applies only to actual BASIC. Rebooting from the diskette
+also restores this receiver without retyping.
+
+The boot sector preserves bytes 11..61 (BPB/extended BPB) and uses the reference
+signature `20 33 79` at offsets 8..10. This marker was verified against Bob
+Eager's [REFSTAMP](https://ps-2.kev009.com/tavi/ps2pages/refstamp.html): its COM
+program compares three bytes at boot-buffer offset 8 with that constant.
+The disk contains a receiver, not IBM configuration software, and does not fix
+CMOS settings. A POST configuration prompt may still require F1.
+
+`install_floppy_boot.py` requires an exact saved 512-byte expected boot sector,
+an unused report directory and explicit `--write-boot-sector`. It rereads and
+matches the current disk, saves the original sector, stages and echoes the new
+512 bytes in RAM, writes C0/H0/R1 once, verifies return, and rereads the physical
+sector for an exact comparison. It never formats, rewrites automatically, or
+reboots the computer. Only the installer builds the restricted WRITE_BOOT
+payload; ordinary reader commands remain read-only. Filesystem metadata and
+other disk sectors are not written. Keep the saved original for restoration.
+
+The CPU tests cover boot entry at both 0000:7C00 and 07C0:0000, two consecutive
+legacy probe executions with the expected call registers, staging bounds and
+register preservation, and sector writer success/timeout/overflow/seek failure.
+These are distinct from a physical cold-boot test, which requires restarting
+PC004 with the prepared disk inserted.

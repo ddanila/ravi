@@ -1,0 +1,12 @@
+{
+  "success": false,
+  "purpose": "One bounded restoration attempt after failed loader readback",
+  "staged_original_verified": true,
+  "write_result": "40 80 00 00 00 01 02",
+  "data_count": 512,
+  "restore_position_failed": 0,
+  "return_probe": "OK",
+  "write_completed": true,
+  "readback_crc_success": false,
+  "readback_matches_original": false
+}

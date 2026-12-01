@@ -1,0 +1,14 @@
+{
+  "success": false,
+  "write_requested": true,
+  "started_utc": "2026-12-01T12:55:02.540604+00:00",
+  "original_sha256": "4de0145f5f830cd82ddb0f5e4aad5abadf5751dc1a991de4b1bc27e957eafe3f",
+  "installed_sha256": "f819662a7f7db110ffc2ca9abd1d167f3480f90d0296db4f8d855ff835bfb11d",
+  "staged_ram_verified": true,
+  "write_result": "40 80 00 00 00 01 02",
+  "write_data_count": 512,
+  "write_controller_success": true,
+  "return_probe": "OK",
+  "error": "Boot-sector read or restoration failed",
+  "finished_utc": "2026-12-01T12:56:11.016622+00:00"
+}

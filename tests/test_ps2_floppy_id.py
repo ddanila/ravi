@@ -29,6 +29,7 @@ class FloppyIdTests(unittest.TestCase):
         sectors=1,
         sector_start=5,
         head_load=16,
+        write=False,
     ):
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / "ram.bin"
@@ -41,6 +42,7 @@ class FloppyIdTests(unittest.TestCase):
                     "-DPOLLS=30",
                     "-DSPIN=20",
                     f"-DREAD_DATA={int(read)}",
+                    f"-DWRITE_BOOT={int(write)}",
                     f"-DSECTORS={sectors}",
                     f"-DSECTOR={sector_start}",
                     f"-DHEAD_LOAD={head_load}",
@@ -88,7 +90,11 @@ class FloppyIdTests(unittest.TestCase):
         reset = False
         stalled = False
         media_result = [head * 4, 0, 0, 0, head, 5, 2]
-        sector = b"".join(bytes([n]) * 512 for n in range(sectors))
+        sector = b"".join(
+            bytes((i + n) & 255 for i in range(512)) for n in range(sectors)
+        )
+        if write:
+            machine.mem_write(0x20000, sector)
         data_fifo = []
         settling = 0
         pending_seek = []
@@ -107,7 +113,9 @@ class FloppyIdTests(unittest.TestCase):
                 if settling:
                     settling -= 1
                     return 0x10
-                return 0xF0 if data_fifo else 0xD0 if fifo else 0x80
+                return (
+                    (0xB0 if write else 0xF0) if data_fifo else 0xD0 if fifo else 0x80
+                )
             if port == 0x3F5:
                 if data_fifo:
                     return data_fifo.pop(0)
@@ -139,17 +147,22 @@ class FloppyIdTests(unittest.TestCase):
                     command.clear()
                 return
             self.assertEqual(port, 0x3F5)
+            if write and data_fifo:
+                self.assertEqual(value, data_fifo.pop(0))
+                return
             command.append(value)
-            length = {3: 3, 4: 2, 0x4A: 2, 0x46: 9, 8: 1, 7: 2, 15: 3}.get(command[0])
+            length = {3: 3, 4: 2, 0x4A: 2, 0x46: 9, 0x45: 9, 8: 1, 7: 2, 15: 3}.get(
+                command[0]
+            )
             self.assertIsNotNone(length, "Unexpected controller opcode")
             if len(command) == length:
                 commands.append(command[:])
-                if command[0] in (0x4A, 0x46):
+                if command[0] in (0x4A, 0x46, 0x45):
                     if failure == "timeout":
                         stalled = True
                     else:
                         fifo.extend(media_result)
-                        if command[0] == 0x46:
+                        if command[0] in (0x46, 0x45):
                             data_fifo.extend(sector + (b"X" if extra else b""))
                 elif command[0] == 4:
                     fifo.extend([0x10 | head * 4])
@@ -245,7 +258,10 @@ class FloppyIdTests(unittest.TestCase):
                         b"\x70\0\1" if seek_failure == "restore" else b"\x20\0\0",
                     )
                 del output[offset : offset + 7]
-            self.assertEqual(output[:5], b"FDR1\x00" if read else b"FDI1\x00")
+            self.assertEqual(
+                output[:5],
+                b"FDW1\x00" if write else b"FDR1\x00" if read else b"FDI1\x00",
+            )
             self.assertEqual(output[5], expected_stage)
             if (
                 not failure
@@ -282,7 +298,7 @@ class FloppyIdTests(unittest.TestCase):
                 expected_commands.append([4, head * 4])
             expected_commands.append(
                 [
-                    0x46,
+                    0x45 if write else 0x46,
                     head * 4,
                     cylinder,
                     head,
@@ -296,7 +312,7 @@ class FloppyIdTests(unittest.TestCase):
                 else [0x4A, head * 4]
             )
             if seek_failure in ("wrong_pcn", "error", "timeout"):
-                self.assertFalse(any(c[0] in (0x46, 0x4A) for c in commands))
+                self.assertFalse(any(c[0] in (0x46, 0x45, 0x4A) for c in commands))
             else:
                 self.assertEqual(commands[: len(expected_commands)], expected_commands)
             if audit and uart_ready:
@@ -390,3 +406,19 @@ class FloppyIdTests(unittest.TestCase):
 
     def test_long_head_load_read(self):
         self.emulate(read=True, position=True, head_load=254)
+
+    def test_boot_write_only_one_sector(self):
+        self.emulate(read=True, write=True, position=True, sector_start=1)
+
+    def test_boot_write_timeout_resets_and_returns(self):
+        self.emulate(
+            read=True, write=True, position=True, sector_start=1, failure="timeout"
+        )
+
+    def test_boot_write_extra_request_aborts(self):
+        self.emulate(read=True, write=True, position=True, sector_start=1, extra=True)
+
+    def test_boot_write_seek_error_prevents_write(self):
+        self.emulate(
+            read=True, write=True, position=True, sector_start=1, seek_failure="error"
+        )

@@ -1,6 +1,7 @@
 ; PC004 386 real-mode: bounded MFM Read ID or contiguous sectors.
 ; Optional verified positioning always attempts return to track zero.
-; No DMA transfer or media write. Up to 18 sectors use scratch 20000..223FF.
+; Default: no DMA transfer or media write; scratch 20000..223FF.
+; WRITE_BOOT opt-in writes only positioned C0/H0/R1 from staged scratch.
 ; Success leaves controller idle; timeout resets it. Always stops both motors.
 ; IRQ6 remains routed to original BIOS; pending completion IRQ is delivered
 ; after POPF, as for a normal diskette completion. No PIC/IVT changes.
@@ -22,6 +23,12 @@ bits 16
 %endif
 %ifndef READ_DATA
 %define READ_DATA 0
+%endif
+%ifndef WRITE_BOOT
+%define WRITE_BOOT 0
+%endif
+%if WRITE_BOOT != 0 && WRITE_BOOT != 1
+%error WRITE_BOOT must be zero or one
 %endif
 %if READ_DATA != 0 && READ_DATA != 1
 %error READ_DATA must be zero or one
@@ -53,6 +60,9 @@ bits 16
 %endif
 %if HEAD != 0 && HEAD != 1
 %error Only heads 0 and 1 allowed
+%endif
+%if WRITE_BOOT && (!READ_DATA || HEAD != 0 || CYLINDER != 0 || SECTOR != 1 || SECTORS != 1 || !POSITION)
+%error Boot writes require positioned C0 H0 R1, one sector only
 %endif
 %ifndef HEAD_LOAD
 %define HEAD_LOAD 0x10
@@ -90,10 +100,12 @@ jnz refused
 %if READ_DATA
 mov ax, 0x2000
 mov es, ax
+%if !WRITE_BOOT
 xor di, di
 xor ax, ax
 mov cx, DATA_BYTES/2
 rep stosw
+%endif
 %endif
 ; Known idle drive only; never restore unsupported DOR readback FF.
 mov dx, 0x3f7
@@ -198,7 +210,11 @@ in al, dx
 and al, 0xe0
 cmp al, 0xc0
 je data_done
+%if WRITE_BOOT
+cmp al, 0xa0
+%else
 cmp al, 0xe0
+%endif
 je data_ready
 dec ecx
 jnz data_wait
@@ -207,8 +223,14 @@ data_ready:
 cmp di, DATA_BYTES
 jae failed
 inc dx
+%if WRITE_BOOT
+mov al, [es:di]
+out dx, al
+inc di
+%else
 in al, dx
 stosb
+%endif
 inc word [bx+data_count]
 jmp data_next
 data_done:
@@ -502,9 +524,11 @@ mov al, ah
 out dx, al
 clc
 ret
-read_command: db 0x46, HEAD*4, CYLINDER, HEAD, SECTOR, 2, SECTOR+SECTORS-1, 0x1b, 0xff
+read_command: db 0x46-WRITE_BOOT, HEAD*4, CYLINDER, HEAD, SECTOR, 2, SECTOR+SECTORS-1, 0x1b, 0xff
 packet:
-%if READ_DATA
+%if WRITE_BOOT
+db 'FDW1', RATE
+%elif READ_DATA
 db 'FDR1', RATE
 %else
 db 'FDI1', RATE
