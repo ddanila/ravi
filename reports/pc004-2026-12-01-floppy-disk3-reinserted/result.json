@@ -1,0 +1,17 @@
+{
+  "success": false,
+  "write_requested": true,
+  "started_utc": "2026-12-01T13:11:50.202553+00:00",
+  "before_successful_attempt": 1,
+  "original_sha256": "6c66fd339dc6b5bfaac80a1afb4dd35879f3e4a8e14c50bf8682b9ab7b7fdb9c",
+  "installed_sha256": "d942e5c6bca28bd37f192576531d5e9ab6a7ad8fcd6e885579c3ea0c2cbf45d4",
+  "staged_ram_verified": true,
+  "write_result": "40 80 00 00 00 01 02",
+  "write_data_count": 512,
+  "write_controller_success": true,
+  "return_probe": "OK",
+  "after_successful_attempt": 1,
+  "readback_verified": false,
+  "error": "Write/readback failed; original saved, no automatic rewrite",
+  "finished_utc": "2026-12-01T13:12:58.577261+00:00"
+}
