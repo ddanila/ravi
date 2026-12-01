@@ -126,3 +126,24 @@ and was waiting for its buffer DMA acknowledgement. The new DMA
 implementation drains and acknowledges each full 16 KiB buffer and
 the partial final buffer. Direct MCA reads of 33, 64, 121, and 128
 sectors matched the seeded data byte for byte.
+
+## IBM Reference Diskette formatter and diagnostic entry points
+
+On fork commit `76b0af4a0`, the unmodified Reference Diskette 1.12
+booted with the configured Model 80 NVRAM. Ctrl+A at the Main Menu
+opened the Advanced Diagnostic Menu. Option 2, Format fixed disk,
+opened IBM's formatter. On a writable disposable image the answers
+were Y to the erase confirmation, N to the stop question, and Y to
+the final confirmation. The program reported that a necessary
+system area was unreadable and suggested factory preparation.
+The result was the same with a blank sector zero. An instrumented
+replay showed Get Device Configuration commands but no Format
+Prepare or Format Unit command at the adapter interface. All
+seeded marker sectors survived.
+
+Option 1 in the Advanced Diagnostic Menu loaded System Checkout
+and counted one ESDI fixed disk. Running the complete installed
+device list once stopped at System Unit, type `F800`, slot 0,
+with error `00013400`. The ESDI-specific tests still need an
+isolated run. Controller-level Format Unit success remains
+separate evidence from the IBM formatter's preflight failure.
