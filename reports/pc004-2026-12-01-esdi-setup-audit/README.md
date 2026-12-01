@@ -152,11 +152,24 @@ lack of that coverage. Adapter wrap diagnostic 1Eh is accepted by IBM's tests
 but is not proof of a fully healthy adapter. Neither result proves the external
 drive handshake works.
 
+## Recorded drive identification
+
+The earlier [drive-identification notes](../../tools/ps2_basic/README.md#tentative-drive-identification-and-post-read-status)
+record the owner's likely identification as **IBM 90X8528, Type 0667**. The
+initial version of this audit overlooked that entry when discussing the missing
+exact model. This is the working identification for further research; the older
+notes explicitly mark it tentative because the label was not clearly visible.
+The inventory at commit `70acb20` still records model/capacity as unconfirmed,
+and indexes the HDD photograph `PXL_20261126_120332854.jpg`. The ravi notes record
+visible barcode `B1AC3175810`. Thus an identification was recorded, although
+label verification and existing jumper settings remain unresolved.
+
 ## Next discriminating work on the machine
 
-1. Record the installed drive's exact label and jumper settings. The system's
-   nominal original capacity does not identify a replacement drive. Do not
-   prescribe drive-select or remote-start jumpers from a different model's manual.
+1. Use IBM 90X8528 / Type 0667 as the recorded working identification; verify
+   its exact variant and existing jumper settings before applying settings.
+   Do not prescribe drive-select or remote-start jumpers from a different
+   model's manual.
 2. Preserve current setup, then compare a normal reference-disk configuration
    and cold boot with the ESDI card and ROM enabled. Record POST messages, POS,
    BDA disk count and INT 13h/76h vectors. If the adapter BIOS installs, capture
