@@ -25,7 +25,7 @@ def wait_status(automation, mask, value, limit=2000):
     raise RuntimeError(f"ESDI status timed out at {status:02x}")
 
 
-def verify_config_fault(automation):
+def verify_config(automation, fault):
     # Reset completion precedes the firmware’s drive initialization window.
     automation.command("step 4000")
     wait_status(automation, 0x7D, 0)
@@ -36,12 +36,16 @@ def verify_config_fault(automation):
     wait_status(automation, 1, 1)
     isr = read_port(automation, 0x3513)
     words = []
-    for _ in range(7):
+    for _ in range(7 if fault else 6):
         wait_status(automation, 8, 8)
         words.append(read_port(automation, 0x3510, 2))
     expected = [0x0709, 0x0C00, 0x1816, 0x0141, 0, 0, 0xC3C4]
-    if isr != 0x0C or words != expected:
-        raise RuntimeError(f"Unexpected fault response: ISR={isr:02x} words={words!r}")
+    if not fault:
+        expected = [0x0609, 0x0004, 0x2800, 0x0002, 0x0247, 0x2307]
+    if isr != (0x0C if fault else 1) or words != expected:
+        raise RuntimeError(
+            f"Unexpected configuration response: ISR={isr:02x} words={words!r}"
+        )
     automation.command("iow 0x3513 1 2")
     print(f"Get Configuration ISR={isr:02x}", *(f"{word:04x}" for word in words))
 
@@ -51,12 +55,14 @@ def main():
     parser.add_argument("--emulator", type=Path, required=True)
     parser.add_argument("--roms", type=Path, required=True)
     parser.add_argument("--log", type=Path, required=True)
-    parser.add_argument("--config-fault", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--config-fault", action="store_true")
+    modes.add_argument("--config-healthy", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="esdi-mca-vm-") as directory:
         vm = Path(directory)
         config = CONFIG + "\n[Storage controllers]\nhdc_1 = esdi_firmware_mca\n"
-        if args.config_fault:
+        if args.config_fault or args.config_healthy:
             disk = vm / "fault-drive.img"
             with disk.open("wb") as stream:
                 stream.truncate(583 * 7 * 35 * 512)
@@ -66,6 +72,8 @@ hdd_01_parameters = 35, 7, 583, 1, esdi
 hdd_01_fn = {disk}
 hdd_01_esdi_channel = 0
 """
+        if args.config_fault:
+            config += "\n[IBM ESDI Adapter/A (Firmware, Experimental) #1]\nmissing_complete = 1\n"
         (vm / "86box.cfg").write_text(config)
         with tempfile.TemporaryDirectory(prefix="esdi-socket-") as sockets:
             endpoint = Path(sockets) / "auto"
@@ -98,7 +106,7 @@ hdd_01_esdi_channel = 0
                         time.sleep(0.1)
                     a = Automation(endpoint)
                     try:
-                        if args.config_fault:
+                        if args.config_fault or args.config_healthy:
                             a.command("step 10000")
                         for slot in range(8):
                             a.command(f"iow 0x96 1 {8 + slot}")
@@ -130,8 +138,8 @@ hdd_01_esdi_channel = 0
                         print(
                             f"MCA slot {slot + 1}: BSR={status:02x} ISR={isr:02x} SIR={word:04x}"
                         )
-                        if args.config_fault:
-                            verify_config_fault(a)
+                        if args.config_fault or args.config_healthy:
+                            verify_config(a, args.config_fault)
                         a.command("quit")
                     finally:
                         a.close()
