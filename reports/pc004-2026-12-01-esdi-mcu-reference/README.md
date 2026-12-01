@@ -221,3 +221,20 @@ sector-aligned write it begins `69 07 3C 45`, and the only difference
 is XOR `FFh` at offset zero. The ROM still returns status `1905h`
 because the media read path does not yet deliver the resulting ECC
 syndrome to the correction sequencer.
+
+## Firmware ECC correction
+
+Fork commit `c949baac9` computes the diagnostic sector check value from
+the image data. It retains the previous value when firmware disables
+ECC generation, and supplies the resulting syndrome again on each
+firmware retry. A separate ROM-level experiment confirmed that
+syndrome `C023B841h` corrects XOR `FFh` at byte zero in the controller
+buffer. The adapter's reverse polynomial and syndrome register view
+let the IBM ROM perform the correction.
+
+The clean build passed Run Diagnostic Test and Get Diagnostic Status
+Block for selectors 4 and 3. Selector 3 reported four ECC corrections.
+The standalone ECC vectors and board POST passed. From the Reference
+Diskette, isolated ESDI System Checkout advanced through Controller
+Wrap, Seek, and Read Write into Read Verify. This ECC metadata is
+currently held for reserved diagnostic sectors in the running adapter.

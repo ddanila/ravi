@@ -97,6 +97,26 @@ def verify_format_interlock(automation):
     print("IBM firmware accepted Format Prepare")
 
 
+def verify_diagnostic_ecc(automation):
+    automation.command("step 4000")
+    for selector, corrected in ((4, 0), (3, 4)):
+        for opcode, argument in ((0x12, selector), (0x14, 0)):
+            submit_command(automation, 1, (0x0600 | opcode, argument))
+            wait_status(automation, 1, 1, limit=12000)
+            isr = read_port(automation, 0x3513)
+            words = []
+            for _ in range(7):
+                wait_status(automation, 8, 8)
+                words.append(read_port(automation, 0x3510, 2))
+            expected = [0x0700 | opcode, 0x0100, 0x1900, 0, selector, 0, corrected]
+            if isr != 1 or words != expected:
+                raise RuntimeError(
+                    f"IBM diagnostic {selector}, command {opcode:02x}: {isr:02x} {words!r}"
+                )
+            automation.command("iow 0x3513 1 2")
+        print(f"IBM firmware diagnostic {selector} passed")
+
+
 # The 579 user cylinders have 227 logical sectors after spare slots.
 FORMAT_MARKERS = (0, 35, 2450, 24500, 122500, 131071, 131432)
 FORMAT_GUARD = 141311
@@ -280,6 +300,7 @@ def main():
     modes.add_argument("--config-fault", action="store_true")
     modes.add_argument("--config-healthy", action="store_true")
     modes.add_argument("--config-formatted", action="store_true")
+    modes.add_argument("--diagnostic-ecc", action="store_true")
     modes.add_argument("--buffer-dma", action="store_true")
     modes.add_argument("--get-pos", action="store_true")
     modes.add_argument("--format-interlock", action="store_true")
@@ -304,6 +325,7 @@ def main():
             args.config_fault
             or args.config_healthy
             or args.config_formatted
+            or args.diagnostic_ecc
             or formatting
             or args.sector_read
             or args.multi_read
@@ -329,7 +351,7 @@ def main():
                         stream.write(sector_pattern(index))
             config += f"""
 [Hard disks]
-hdd_01_parameters = 35, 7, 583, {int(args.write_protected or not (writing or formatting))}, esdi
+hdd_01_parameters = 35, 7, 583, {int(args.write_protected or not (writing or formatting or args.diagnostic_ecc))}, esdi
 hdd_01_fn = {disk}
 hdd_01_esdi_channel = 0
 """
@@ -373,6 +395,7 @@ hdd_01_esdi_channel = 0
                             args.config_fault
                             or args.config_healthy
                             or args.config_formatted
+                            or args.diagnostic_ecc
                             or args.buffer_dma
                             or args.get_pos
                             or args.wrap
@@ -422,6 +445,8 @@ hdd_01_esdi_channel = 0
                             verify_buffer_dma(a)
                         if args.get_pos:
                             verify_pos(a, slot)
+                        if args.diagnostic_ecc:
+                            verify_diagnostic_ecc(a)
                         if args.format_unit:
                             verify_format_unit(a)
                         if args.format_interlock:
