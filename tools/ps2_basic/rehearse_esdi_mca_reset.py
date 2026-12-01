@@ -69,6 +69,32 @@ def verify_config(automation, fault):
     print(f"Get Configuration ISR={isr:02x}", *(f"{word:04x}" for word in words))
 
 
+def verify_format_interlock(automation):
+    automation.command("step 4000")
+    submit_command(automation, 1, (0x0616, 0))
+    wait_status(automation, 1, 1)
+    isr = read_port(automation, 0x3513)
+    words = []
+    for _ in range(7):
+        wait_status(automation, 8, 8)
+        words.append(read_port(automation, 0x3510, 2))
+    if isr != 0x0E or words != [0x0716, 0x0E07, 0, 0, 0, 0, 0]:
+        raise RuntimeError(f"Unexpected format interlock response: {isr:02x} {words!r}")
+    print(f"Unprepared Format Unit ISR={isr:02x}", *(f"{word:04x}" for word in words))
+    automation.command("iow 0x3513 1 2")
+    submit_command(automation, 1, (0x0617, 0x55AA))
+    wait_status(automation, 1, 1)
+    isr = read_port(automation, 0x3513)
+    words = []
+    for _ in range(7):
+        wait_status(automation, 8, 8)
+        words.append(read_port(automation, 0x3510, 2))
+    if isr != 1 or words != [0x0717, 0x0100, 0, 0, 0, 0, 0]:
+        raise RuntimeError(f"Unexpected Format Prepare response: {isr:02x} {words!r}")
+    automation.command("iow 0x3513 1 2")
+    print("IBM firmware accepted Format Prepare")
+
+
 def verify_pos(automation, slot):
     automation.command("step 4000")
     for pos2, pos3 in ((0x15, 0x2F), (0x55, 0x1F)):
@@ -228,6 +254,7 @@ def main():
     modes.add_argument("--config-healthy", action="store_true")
     modes.add_argument("--buffer-dma", action="store_true")
     modes.add_argument("--get-pos", action="store_true")
+    modes.add_argument("--format-interlock", action="store_true")
     modes.add_argument("--wrap", action="store_true")
     modes.add_argument("--sector-read", action="store_true")
     modes.add_argument("--multi-read", type=int, choices=range(2, 33), metavar="COUNT")
@@ -244,6 +271,7 @@ def main():
         if (
             args.config_fault
             or args.config_healthy
+            or args.format_interlock
             or args.sector_read
             or args.multi_read
             or writing
@@ -257,7 +285,7 @@ def main():
                         stream.write(sector_pattern(index))
             config += f"""
 [Hard disks]
-hdd_01_parameters = 35, 7, 583, {int(args.write_protected or not writing)}, esdi
+hdd_01_parameters = 35, 7, 583, {int(args.write_protected or not (writing or args.format_interlock))}, esdi
 hdd_01_fn = {disk}
 hdd_01_esdi_channel = 0
 """
@@ -301,6 +329,7 @@ hdd_01_esdi_channel = 0
                             or args.buffer_dma
                             or args.get_pos
                             or args.wrap
+                            or args.format_interlock
                             or args.sector_read
                             or args.multi_read
                             or writing
@@ -342,6 +371,8 @@ hdd_01_esdi_channel = 0
                             verify_buffer_dma(a)
                         if args.get_pos:
                             verify_pos(a, slot)
+                        if args.format_interlock:
+                            verify_format_interlock(a)
                         if args.wrap:
                             verify_wrap(a)
                         if args.sector_read or writing or args.multi_read:
