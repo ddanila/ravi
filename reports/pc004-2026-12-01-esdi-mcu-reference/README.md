@@ -68,3 +68,25 @@ while markers at 24500, 122500, and 141311 remained. The next comparison
 is between the head changes inside the verify routine (`130Ah`) and
 the outer track loop's head decision (`2F39h`), including ASIC
 track-end status in `4053h`.
+
+## Successful Format Unit trace and clean-build regression
+
+On fork commit `733d359f3` with temporary MCU tracing, native Format
+Unit returned `ISR=01h` and `0716 0100 1900 0000 0000 0000 0000`.
+Seeded RBAs 0, 35, 245, 2450, 24500, 122500, 131071, and 131432
+were all cleared. RBA 141311 kept its marker. The observed end of
+the cleared interval matches 579 user cylinders of 227 sectors
+after spare sectors. This establishes a successful direct MCA run.
+It does not establish an IBM LLFORMAT run or full contiguous coverage.
+
+The clean build and a build with coarse tracing alone both stalled
+with Busy set and the contiguous allocated image extent ending
+at 58808 sectors. The coarse trace was still cycling through the
+firmware's track preparation and defect-list code at physical
+cylinder 259, with last verified RBA `E5A9h`. Adding detailed
+logging of the header sequencer at that cylinder made the run pass.
+The instrumentation sensitivity remains unresolved.
+
+The clean `733d359f3` build reran IBM Reference Diskette 1.12
+configuration and the read-only BIOS geometry query successfully.
+The original reference image's SHA-256 remained unchanged.
