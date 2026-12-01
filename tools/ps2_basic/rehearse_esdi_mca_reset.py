@@ -95,6 +95,31 @@ def verify_format_interlock(automation):
     print("IBM firmware accepted Format Prepare")
 
 
+# The 579 user cylinders have 227 logical sectors after spare slots.
+FORMAT_MARKERS = (0, 35, 2450, 24500, 122500, 131071, 131432)
+FORMAT_GUARD = 141311
+
+
+def verify_format_unit(automation):
+    verify_format_interlock(automation)
+    submit_command(automation, 1, (0x0616, 0))
+    for _ in range(24):
+        automation.command("step 20000")
+        if read_port(automation, 0x3512) & 1:
+            break
+    else:
+        raise RuntimeError("Format Unit did not reach a terminal status")
+    isr = read_port(automation, 0x3513)
+    words = []
+    for _ in range(7):
+        wait_status(automation, 8, 8)
+        words.append(read_port(automation, 0x3510, 2))
+    if isr != 1 or words[:2] != [0x0716, 0x0100]:
+        raise RuntimeError(f"Unexpected Format Unit response: {isr:02x} {words!r}")
+    automation.command("iow 0x3513 1 2")
+    print("IBM firmware completed Format Unit", *(f"{word:04x}" for word in words))
+
+
 def verify_pos(automation, slot):
     automation.command("step 4000")
     for pos2, pos3 in ((0x15, 0x2F), (0x55, 0x1F)):
@@ -255,6 +280,7 @@ def main():
     modes.add_argument("--buffer-dma", action="store_true")
     modes.add_argument("--get-pos", action="store_true")
     modes.add_argument("--format-interlock", action="store_true")
+    modes.add_argument("--format-unit", action="store_true")
     modes.add_argument("--wrap", action="store_true")
     modes.add_argument("--sector-read", action="store_true")
     modes.add_argument("--multi-read", type=int, choices=range(2, 33), metavar="COUNT")
@@ -263,15 +289,18 @@ def main():
     parser.add_argument("--write-protected", action="store_true")
     args = parser.parse_args()
     writing = args.sector_write or bool(args.multi_write)
+    formatting = args.format_interlock or args.format_unit
     if args.write_protected and not args.sector_write:
         parser.error("--write-protected requires --sector-write")
-    with tempfile.TemporaryDirectory(prefix="esdi-mca-vm-") as directory:
+    with tempfile.TemporaryDirectory(
+        prefix="esdi-mca-vm-", dir=args.log.resolve().parent
+    ) as directory:
         vm = Path(directory)
         config = CONFIG + "\n[Storage controllers]\nhdc_1 = esdi_firmware_mca\n"
         if (
             args.config_fault
             or args.config_healthy
-            or args.format_interlock
+            or formatting
             or args.sector_read
             or args.multi_read
             or writing
@@ -279,13 +308,17 @@ def main():
             disk = vm / "test-drive.img"
             with disk.open("wb") as stream:
                 stream.truncate(583 * 7 * 35 * 512)
+                if args.format_unit:
+                    for sector in (*FORMAT_MARKERS, FORMAT_GUARD):
+                        stream.seek(sector * 512)
+                        stream.write(bytes([0xA5]) * 512)
                 if args.sector_read or args.multi_read:
                     stream.seek(3 * 512)
                     for index in range(args.multi_read or 1):
                         stream.write(sector_pattern(index))
             config += f"""
 [Hard disks]
-hdd_01_parameters = 35, 7, 583, {int(args.write_protected or not (writing or args.format_interlock))}, esdi
+hdd_01_parameters = 35, 7, 583, {int(args.write_protected or not (writing or formatting))}, esdi
 hdd_01_fn = {disk}
 hdd_01_esdi_channel = 0
 """
@@ -303,6 +336,8 @@ hdd_01_esdi_channel = 0
                 "--automation",
                 "unix:" + str(endpoint),
                 "--automation-hold",
+                "--automation-seed",
+                "1715",
             ]
             log = args.log
             with (
@@ -329,7 +364,7 @@ hdd_01_esdi_channel = 0
                             or args.buffer_dma
                             or args.get_pos
                             or args.wrap
-                            or args.format_interlock
+                            or formatting
                             or args.sector_read
                             or args.multi_read
                             or writing
@@ -371,6 +406,8 @@ hdd_01_esdi_channel = 0
                             verify_buffer_dma(a)
                         if args.get_pos:
                             verify_pos(a, slot)
+                        if args.format_unit:
+                            verify_format_unit(a)
                         if args.format_interlock:
                             verify_format_interlock(a)
                         if args.wrap:
@@ -384,6 +421,22 @@ hdd_01_esdi_channel = 0
                             )
                         a.command("quit")
                         proc.wait(timeout=10)
+                        if args.format_unit:
+                            with disk.open("rb") as stream:
+                                for sector in FORMAT_MARKERS:
+                                    stream.seek(sector * 512)
+                                    if stream.read(512) != bytes(512):
+                                        raise RuntimeError(
+                                            f"Format left data at RBA {sector}"
+                                        )
+                                stream.seek(FORMAT_GUARD * 512)
+                                if stream.read(512) != bytes([0xA5]) * 512:
+                                    raise RuntimeError(
+                                        "Format overwrote the guard sector"
+                                    )
+                            print(
+                                "Verified formatted sectors and guard after VM shutdown"
+                            )
                         if writing:
                             with disk.open("rb") as stream:
                                 stream.seek(7 * 512)

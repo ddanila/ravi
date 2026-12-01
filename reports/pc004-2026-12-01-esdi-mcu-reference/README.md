@@ -90,3 +90,19 @@ The instrumentation sensitivity remains unresolved.
 The clean `733d359f3` build reran IBM Reference Diskette 1.12
 configuration and the read-only BIOS geometry query successfully.
 The original reference image's SHA-256 remained unchanged.
+
+## Repeatable direct format on disk-backed storage
+
+The clean fork build at `733d359f3` returned success in two further
+runs on disk-backed storage. The maintained probe checks the firmware
+status and reopens the image after VM shutdown to verify the cleared
+sectors and the untouched guard. Its temporary VM lives alongside the
+log because a separate 63 MiB image copy into this host's `/tmp`
+failed with a disk quota error. This is a plausible explanation for
+the earlier stall. The probe also pins the emulator's random seed.
+
+```sh
+PYTHONPATH=src python3 tools/ps2_basic/rehearse_esdi_mca_reset.py \
+  --emulator build/esdi-86box/src/86Box --roms build/ps2-env/roms \
+  --log build/esdi-mca-smoke/format-regression-disk.log --format-unit
+```
