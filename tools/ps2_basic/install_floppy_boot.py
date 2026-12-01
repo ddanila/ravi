@@ -53,6 +53,7 @@ def main():
                     "--port",
                     args.port,
                     "--read-sector",
+                    "--dma-read",
                     "--sector",
                     "1",
                     "--head",
@@ -105,6 +106,7 @@ def main():
             "floppy_id.asm",
             "-DREAD_DATA=1",
             "-DWRITE_BOOT=1",
+            "-DDMA_TRANSFER=1",
             "-DPOSITION=1",
             "-DHEAD=0",
             "-DCYLINDER=0",
@@ -123,26 +125,33 @@ def main():
             report["write_requested"] = True
             (out / "result.json").write_text(json.dumps(report, indent=2) + "\n")
             send.transfer(fd, writer, execute=True)
-            raw = receive(fd, length=543, timeout=300)
+            raw = receive(fd, length=558, timeout=300)
             (out / "write-status.bin").write_bytes(raw)
             report["write_result"] = raw[9:16].hex(" ")
             report["write_data_count"] = int.from_bytes(raw[22:24], "little")
+            report["dma_registers_restored"] = raw[31:37] == raw[37:43]
+            report["dma_remaining_count"] = int.from_bytes(raw[43:45], "little")
             report["write_controller_success"] = (
                 raw[:4] == b"FDW1"
                 and raw[5] == 0
                 and raw[8] == 7
-                and raw[9] & 0xF8 in (0, 0x40)
-                and raw[10] & ~0x80 == 0
+                and raw[9] & 0xF8 == 0
+                and raw[10] == 0
                 and raw[11] == 0
                 and raw[16] == 0x80
                 and raw[30] == 0
                 and report["write_data_count"] == 512
-                and raw[31:] == boot
+                and report["dma_registers_restored"]
+                and report["dma_remaining_count"] == 65535
+                and raw[45] == 1
+                and raw[46:] == boot
             )
             send.transfer(fd, probe, execute=True)
             if receive(fd) != b"OK\r\n":
                 raise RuntimeError("BASIC return probe failed; no further commands")
             report["return_probe"] = "OK"
+            if not report["dma_registers_restored"] or raw[30]:
+                raise RuntimeError("DMA/position restoration failed; no further commands")
         finally:
             os.close(fd)
         # A complete, framed controller error is still followed by readback, not a retry.

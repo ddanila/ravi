@@ -1,0 +1,10 @@
+{
+  "rom_date": "03/30/87",
+  "int13_entry": "F000:EC59 -> E000:05D7",
+  "media_writes_during_audit": 0,
+  "return_probe_after_each_dump": "OK",
+  "sha256": {
+    "bios-f0000.bin": "18ae0cb103bb8c73b6a67ae2e3184aaa112ab0606e4318fd2027dfe1b6741875",
+    "bios-e0000-16k.bin": "6ae091ad4719227164218efc2511a270afafdda1e4766a2f99246fd571cbea47"
+  }
+}

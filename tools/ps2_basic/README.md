@@ -658,6 +658,16 @@ on completion, resets on timeout, and requires a fresh BASIC `OK` probe.
 the media outcome. Sector candidates must be interpreted with `data_count` and
 status: a zero-filled failed candidate is not data recovered from disk.
 
+`--dma-read --read-sector --position` selects a PS/2 channel-2 DMA reader
+based on PC004's installed BIOS. It uses a hardware transfer count and EOT=18,
+spaces command/result bytes, and requires normal completion plus a completed
+DMA count. Channel address/count/mode are saved, restored and compared; channel
+2 is left masked, and the next BIOS disk call reprograms/unmasks it. DMA status
+is not read because reading it clears other channels' latched status. This mode
+is read-only and uses the same bounded controller reset/position recovery and
+scratch buffer as the existing reader. See the
+[installed-BIOS audit](../../reports/pc004-2026-12-01-floppy-bios-audit/README.md).
+
 PC004 [read C0/H1/R5 successfully](../../reports/pc004-2026-11-30-floppy-sector-h1-r5/README.md)
 at 500 kbps: 512 zero bytes without CRC/overrun errors. Head 0 ID and boot-sector
 reads returned missing-address-mark errors. No media writes or boot occurred.
@@ -671,6 +681,13 @@ is destructive: it formats one cylinder-zero track as 18 MFM sectors of 512 byte
 at 500 kbps, filled with F6h. It requires an explicit format flag, checks the PC004
 map, refuses a busy controller/running motor/nonzero track, and returns with
 motors off. It does not perform a full-disk or FAT12 filesystem format.
+
+Add `--dma` for the positioned DMA format variant: it recalibrates to cylinder
+zero, transfers exactly 72 CHRN bytes through channel 2 with terminal count,
+and checks address/count/mode restoration. It leaves channel 2 masked. As with
+all formats, controller success requires an independent readback to establish
+that the resulting track is readable. This option formats only the selected
+head of cylinder zero.
 
 The owner-authorized [trial](../../reports/pc004-2026-11-30-floppy-format-c0-h0/README.md)
 reported successful formatting on both sides. Side 1 read back the new F6 pattern;

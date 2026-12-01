@@ -21,6 +21,8 @@ def main():
     parser.add_argument("--rate", type=int, choices=(0, 2), default=0)
     parser.add_argument("--head", type=int, choices=(0, 1), default=0)
     parser.add_argument("--read-sector", action="store_true")
+    parser.add_argument("--dma-read", action="store_true",
+                        help="PS/2 channel-2 DMA read; restores registers, leaves channel masked")
     parser.add_argument("--sector", type=int, choices=range(1, 19), default=5)
     parser.add_argument("--sectors", type=int, default=1, choices=range(1, 19))
     parser.add_argument("--head-load-ms", type=int, default=16, choices=(16, 254))
@@ -31,6 +33,8 @@ def main():
     parser.add_argument("--position", action="store_true")
     parser.add_argument("--cylinder", type=int, choices=range(80), default=0)
     args = parser.parse_args()
+    if args.dma_read and (not args.read_sector or not args.position):
+        parser.error("--dma-read requires --read-sector --position")
     if args.sector + args.sectors - 1 > 18 or (
         args.sectors != 1 and not args.read_sector
     ):
@@ -59,6 +63,7 @@ def main():
                     f"-DHEAD={args.head}",
                     f"-DAUDIT={int(args.audit_id)}",
                     f"-DREAD_DATA={int(args.read_sector)}",
+                    f"-DDMA_TRANSFER={int(args.dma_read)}",
                     f"-DSECTOR={args.sector}",
                     str(source / name),
                     "-o",
@@ -94,7 +99,7 @@ def main():
                     if args.audit_id
                     else 22
                 )
-                + (7 if args.position else 0),
+                + (7 if args.position else 0) + (15 if args.dma_read else 0),
                 timeout=300 if args.position else 120,
             )
             (args.output / "status.bin").write_bytes(data)
@@ -126,6 +131,17 @@ def main():
                     "restore_failed": position[6],
                 }
                 data = data[:offset] + data[offset + 7 :]
+            if args.dma_read:
+                dma = data[24:39]
+                report["dma"] = {
+                    "before_address_count_mode": dma[:6].hex(" "),
+                    "after_address_count_mode": dma[6:12].hex(" "),
+                    "remaining_count": int.from_bytes(dma[12:14], "little"),
+                    "activated": bool(dma[14]),
+                    "registers_restored": dma[:6] == dma[6:12],
+                    "exit_channel_masked": bool(dma[14]),
+                }
+                data = data[:24] + data[39:]
             if args.audit_id:
                 report["audit"] = dict(
                     zip(
@@ -166,11 +182,21 @@ def main():
                 (args.output / "sector-candidate.bin").write_bytes(data[24:])
                 report["sector_sha256"] = hashlib.sha256(data[24:]).hexdigest()
                 report["id_read_success"] = None
+                if args.dma_read:
+                    report["sector_read_success"] = (
+                        report["sector_read_success"]
+                        and data[9] & 0xC0 == 0 and data[10:12] == b"\0\0"
+                        and report["dma"]["remaining_count"] == 0xFFFF
+                        and report["dma"]["activated"]
+                        and report["dma"]["registers_restored"]
+                    )
             send.transfer(fd, build("probe.asm"), execute=True)
             response = receive(fd)
             report["return_probe"] = response.decode("ascii", errors="backslashreplace")
             if response != b"OK\r\n":
                 raise ValueError("Return probe failed")
+            if args.dma_read and not report["dma"]["registers_restored"]:
+                raise ValueError("DMA register restoration mismatch; no automatic retry")
             report["success"] = True
         except Exception as error:
             report["error"] = str(error)

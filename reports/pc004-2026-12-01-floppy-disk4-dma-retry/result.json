@@ -1,0 +1,59 @@
+{
+  "started_utc": "2026-12-01T13:37:42.103198+00:00",
+  "verified": true,
+  "attempts": [
+    {
+      "attempt": 1,
+      "write_requested": true,
+      "result": "00 00 00 00 00 02 02",
+      "data_count": 512,
+      "dma_restored": true,
+      "dma_remaining": 65535,
+      "position_restore_failed": 0,
+      "stage": 0,
+      "return_probe": "OK",
+      "normal_completion": true,
+      "reads": [
+        {
+          "result": "40 20 20 00 00 01 02",
+          "success": false
+        },
+        {
+          "result": "40 20 20 00 00 01 02",
+          "success": false
+        },
+        {
+          "result": "40 20 20 00 00 01 02",
+          "success": false
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "write_requested": true,
+      "result": "00 00 00 00 00 02 02",
+      "data_count": 512,
+      "dma_restored": true,
+      "dma_remaining": 65535,
+      "position_restore_failed": 0,
+      "stage": 0,
+      "return_probe": "OK",
+      "normal_completion": true,
+      "reads": [
+        {
+          "result": "40 20 20 00 00 01 02",
+          "success": false
+        },
+        {
+          "result": "40 20 20 00 00 01 02",
+          "success": false
+        },
+        {
+          "result": "00 00 00 00 00 02 02",
+          "success": true
+        }
+      ]
+    }
+  ],
+  "finished_utc": "2026-12-01T13:40:57.280877+00:00"
+}

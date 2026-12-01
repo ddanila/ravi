@@ -21,6 +21,7 @@ def main():
     parser.add_argument("--rate", type=int, choices=(0,), default=0)
     parser.add_argument("--head", type=int, choices=(0, 1), default=0)
     parser.add_argument("--format-track", action="store_true", required=True)
+    parser.add_argument("--dma", action="store_true", help="Position and format with channel-2 DMA")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"started_utc": datetime.now(timezone.utc).isoformat(), "success": False}
@@ -30,12 +31,16 @@ def main():
         binary = Path(directory) / "payload.bin"
 
         def build(name):
+            if args.dma and name == "floppy_format.asm":
+                name = "floppy_id.asm"
             subprocess.run(
                 send.assembler(args.backend)
                 + [
                     f"-DRATE={args.rate}",
                     f"-DHEAD={args.head}",
                     "-DREAD_DATA=1",
+                    *(["-DDMA_TRANSFER=1", "-DFORMAT_TRACK=1", "-DPOSITION=1",
+                       "-DHEAD_LOAD=254", "-DSPIN=300000"] if args.dma else []),
                     str(source / name),
                     "-o",
                     str(binary),
@@ -61,9 +66,9 @@ def main():
             (args.output / "payload.bin").write_bytes(payload)
             report["payload_sha256"] = hashlib.sha256(payload).hexdigest()
             send.transfer(fd, payload, execute=True)
-            data = receive(fd, length=24, timeout=120)
+            data = receive(fd, length=118 if args.dma else 24, timeout=300 if args.dma else 120)
             (args.output / "status.bin").write_bytes(data)
-            if data[:4] != b"FDF1":
+            if data[:4] != (b"FDF2" if args.dma else b"FDF1"):
                 raise ValueError("Invalid floppy snapshot")
             report.update(
                 rate_kbps=500 if data[4] == 0 else 250,
@@ -90,11 +95,28 @@ def main():
                 and data[16] == 0x80
                 and data[17] & 3 == 0
             )
+            if args.dma:
+                report["dma"] = {
+                    "before_address_count_mode": data[31:37].hex(" "),
+                    "after_address_count_mode": data[37:43].hex(" "),
+                    "registers_restored": data[31:37] == data[37:43],
+                    "remaining_count": int.from_bytes(data[43:45], "little"),
+                    "activated": bool(data[45]),
+                }
+                report["position_restore_failed"] = data[30]
+                expected_ids = bytes(v for r in range(1, 19) for v in (0, args.head, r, 2))
+                report["format_success"] &= (
+                    report["dma"]["registers_restored"] and data[30] == 0
+                    and report["dma"]["remaining_count"] == 65535
+                    and report["dma"]["activated"] and data[46:] == expected_ids
+                )
             send.transfer(fd, build("probe.asm"), execute=True)
             response = receive(fd)
             report["return_probe"] = response.decode("ascii", errors="backslashreplace")
             if response != b"OK\r\n":
                 raise ValueError("Return probe failed")
+            if args.dma and (not report["dma"]["registers_restored"] or data[30]):
+                raise ValueError("DMA/position restoration failed")
             report["success"] = True
         except Exception as error:
             report["error"] = str(error)

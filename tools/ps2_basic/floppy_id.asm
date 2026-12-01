@@ -27,8 +27,17 @@ bits 16
 %ifndef WRITE_BOOT
 %define WRITE_BOOT 0
 %endif
+%ifndef DMA_TRANSFER
+%define DMA_TRANSFER 0
+%endif
+%ifndef FORMAT_TRACK
+%define FORMAT_TRACK 0
+%endif
 %if WRITE_BOOT != 0 && WRITE_BOOT != 1
 %error WRITE_BOOT must be zero or one
+%endif
+%if DMA_TRANSFER && (!READ_DATA || !POSITION)
+%error DMA_TRANSFER requires positioned sector operation
 %endif
 %if READ_DATA != 0 && READ_DATA != 1
 %error READ_DATA must be zero or one
@@ -48,7 +57,11 @@ bits 16
 %if SECTORS < 1 || SECTOR+SECTORS-1 > 18
 %error Read range outside standard 1.44MB track
 %endif
+%if FORMAT_TRACK
+%define DATA_BYTES 72
+%else
 %define DATA_BYTES (512*SECTORS)
+%endif
 %ifndef RATE
 %define RATE 0
 %endif
@@ -63,6 +76,9 @@ bits 16
 %endif
 %if WRITE_BOOT && (!READ_DATA || HEAD != 0 || CYLINDER != 0 || SECTOR != 1 || SECTORS != 1 || !POSITION)
 %error Boot writes require positioned C0 H0 R1, one sector only
+%endif
+%if FORMAT_TRACK && (!DMA_TRANSFER || !READ_DATA || !POSITION || CYLINDER != 0 || WRITE_BOOT || RATE != 0)
+%error Format requires positioned cylinder-zero 500kbps DMA operation
 %endif
 %ifndef HEAD_LOAD
 %define HEAD_LOAD 0x10
@@ -102,9 +118,25 @@ mov ax, 0x2000
 mov es, ax
 %if !WRITE_BOOT
 xor di, di
+%if FORMAT_TRACK
+mov cx, 18
+mov ah, 1
+format_ids:
+mov al, 0
+stosb
+mov al, HEAD
+stosb
+mov al, ah
+stosb
+mov al, 2
+stosb
+inc ah
+loop format_ids
+%else
 xor ax, ax
 mov cx, DATA_BYTES/2
 rep stosw
+%endif
 %endif
 %endif
 ; Known idle drive only; never restore unsupported DOR readback FF.
@@ -147,7 +179,7 @@ jc failed
 %if AUDIT
 mov al, 0xfe ; 254ms head-load time at 500kbps, DMA mode for Read ID
 %else
-mov al, HEAD_LOAD | READ_DATA
+mov al, HEAD_LOAD | (READ_DATA && !DMA_TRANSFER)
 %endif
 call put
 jc failed
@@ -192,14 +224,22 @@ mov [bx+audit_sense_sra], al
 %endif
 mov byte [bx+stage], 2
 %if READ_DATA
+%if DMA_TRANSFER
+call dma_prepare
+%endif
 lea si, [bx+read_command]
+%if FORMAT_TRACK
+mov bp, 6
+%else
 mov bp, 9
+%endif
 command_loop:
 lodsb
 call put
 jc failed
 dec bp
 jnz command_loop
+%if !DMA_TRANSFER
 xor di, di
 ; Non-DMA execution: poll and consume bytes directly, no UART until done.
 data_next:
@@ -234,6 +274,7 @@ stosb
 inc word [bx+data_count]
 jmp data_next
 data_done:
+%endif
 %else
 mov al, 0x4a
 call put
@@ -298,6 +339,12 @@ jc cleanup
 dec si
 jnz sense
 cleanup:
+%if DMA_TRANSFER
+cmp byte [bx+dma_active], 0
+je dma_clean
+call dma_restore
+dma_clean:
+%endif
 %if POSITION
 mov dx, 0x3f2
 mov al, 0x1c
@@ -445,7 +492,7 @@ put_ready:
 inc dx
 mov al, ah
 out dx, al
-%if AUDIT
+%if AUDIT || DMA_TRANSFER
 call audit_delay
 %endif
 clc
@@ -485,13 +532,13 @@ ret
 get_ready:
 inc dx
 in al, dx
-%if AUDIT
+%if AUDIT || DMA_TRANSFER
 call audit_delay
 %endif
 clc
 ret
 
-%if AUDIT
+%if AUDIT || DMA_TRANSFER
 audit_delay:
 push ax
 push cx
@@ -504,6 +551,91 @@ loop audit_delay_loop
 pop dx
 pop cx
 pop ax
+ret
+%endif
+
+%if DMA_TRANSFER
+; PS/2 Type-1 extended DMA access. Save channel 2 address/count/mode.
+; Leave channel 2 masked on exit: an idle BIOS disk call reprograms/unmasks it.
+; Do not read DMA status (that would clear other channels' latched status).
+dma_snapshot:
+mov al, 0x32
+out 0x18, al
+mov cx, 3
+dma_address:
+in al, 0x1a
+mov [di], al
+inc di
+loop dma_address
+mov al, 0x52
+out 0x18, al
+in al, 0x1a
+mov [di], al
+inc di
+in al, 0x1a
+mov [di], al
+inc di
+mov al, 0x72
+out 0x18, al
+in al, 0x1a
+mov [di], al
+ret
+dma_prepare:
+mov al, 0x92
+out 0x18, al
+lea di, [bx+dma_before]
+call dma_snapshot
+mov byte [bx+dma_active], 1
+; Same compatibility programming as E000:0D71 in installed BIOS.
+mov al, 0x46 + (WRITE_BOOT || FORMAT_TRACK)*4
+out 0x0c, al
+out 0x0b, al
+xor al, al
+out 0x04, al
+out 0x04, al
+mov al, 2
+out 0x81, al
+mov ax, DATA_BYTES-1
+out 0x05, al
+mov al, ah
+out 0x05, al
+mov al, 2
+out 0x0a, al
+ret
+dma_restore:
+; FDC is finished or reset before this point, so no outstanding DRQ.
+mov al, 0x92
+out 0x18, al
+mov al, 0x52
+out 0x18, al
+in al, 0x1a
+mov ah, al
+in al, 0x1a
+xchg al, ah
+mov [bx+dma_remaining], ax
+mov dx, DATA_BYTES-1
+sub dx, ax
+mov [bx+data_count], dx
+lea si, [bx+dma_before]
+mov al, 0x22
+out 0x18, al
+mov cx, 3
+dma_restore_address:
+lodsb
+out 0x1a, al
+loop dma_restore_address
+mov al, 0x42
+out 0x18, al
+lodsb
+out 0x1a, al
+lodsb
+out 0x1a, al
+mov al, 0x72
+out 0x18, al
+lodsb
+out 0x1a, al
+lea di, [bx+dma_after]
+call dma_snapshot
 ret
 %endif
 
@@ -524,9 +656,20 @@ mov al, ah
 out dx, al
 clc
 ret
-read_command: db 0x46-WRITE_BOOT, HEAD*4, CYLINDER, HEAD, SECTOR, 2, SECTOR+SECTORS-1, 0x1b, 0xff
+%if FORMAT_TRACK
+read_command: db 0x4d, HEAD*4, 2, 18, 0x6c, 0xf6
+%else
+read_command: db 0x46-WRITE_BOOT, HEAD*4, CYLINDER, HEAD, SECTOR, 2
+%if DMA_TRANSFER
+db 18, 0x1b, 0xff
+%else
+db SECTOR+SECTORS-1, 0x1b, 0xff
+%endif
+%endif
 packet:
-%if WRITE_BOOT
+%if FORMAT_TRACK
+db 'FDF2', RATE
+%elif WRITE_BOOT
 db 'FDW1', RATE
 %elif READ_DATA
 db 'FDR1', RATE
@@ -558,6 +701,12 @@ audit_edges: dw 0
 %if POSITION
 position_result: times 6 db 0xff
 restore_failed: db 0xff
+%endif
+%if DMA_TRANSFER
+dma_before: times 6 db 0
+dma_after: times 6 db 0
+dma_remaining: dw 0
+dma_active: db 0
 %endif
 packet_end:
 %if POSITION

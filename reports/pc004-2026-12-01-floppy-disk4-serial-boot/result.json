@@ -1,0 +1,15 @@
+{
+  "success": false,
+  "write_requested": true,
+  "started_utc": "2026-12-01T13:21:21.491307+00:00",
+  "before_successful_attempt": 1,
+  "original_sha256": "08798c295026ee5e5b2c4837f906e8c31aea40145459acba7a86701d60f26fc6",
+  "installed_sha256": "53446a468a0a30ddf2d0668e92c2eac9dc017914bfc908ba31a39cff44e1ec17",
+  "staged_ram_verified": true,
+  "write_result": "40 80 00 00 00 01 02",
+  "write_data_count": 512,
+  "write_controller_success": true,
+  "return_probe": "OK",
+  "error": "Boot-sector read failed three times",
+  "finished_utc": "2026-12-01T13:23:16.283443+00:00"
+}
