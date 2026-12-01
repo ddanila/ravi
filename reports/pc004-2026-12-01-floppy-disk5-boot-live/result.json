@@ -1,0 +1,10 @@
+{
+  "started_utc": "2026-12-01T14:31:26.294883+00:00",
+  "owner_observation": "RAVI ready appeared after boot without any keypress",
+  "responses": [
+    "OK\r\n",
+    "OK\r\n"
+  ],
+  "success": true,
+  "finished_utc": "2026-12-01T14:31:31.997424+00:00"
+}
