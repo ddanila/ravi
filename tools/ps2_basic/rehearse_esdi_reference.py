@@ -163,7 +163,9 @@ hdd_01_esdi_channel = 0
                     break
             else:
                 raise RuntimeError("DOS probe did not finish in 150 virtual seconds")
-            (output / "bios-query.txt").write_text(screen)
+            (output / "bios-query.txt").write_text(
+                "\n".join(line.rstrip() for line in screen.splitlines()).rstrip() + "\n"
+            )
             match = re.search(r"1C0A\s+((?:[0-9A-F]{4}\s+){5})", screen)
             if not match:
                 raise RuntimeError("Missing configuration register result")
