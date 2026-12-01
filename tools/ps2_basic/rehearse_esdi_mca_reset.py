@@ -95,6 +95,46 @@ def verify_pos(automation, slot):
             automation.command("iow 0x96 1 0")
 
 
+SECTOR_PATTERN = bytes(range(256)) * 2
+
+
+def program_dma(automation, address, length, reading):
+    automation.command("iow 0x18 1 0x95")
+    for selector, values in (
+        (0x25, address.to_bytes(3, "little")),
+        (0x45, (length // 2 - 1).to_bytes(2, "little")),
+        (0x75, bytes([0x4C if reading else 0x44])),
+    ):
+        automation.command(f"iow 0x18 1 {selector:#x}")
+        for value in values:
+            automation.command(f"iow 0x1a 1 {value:#x}")
+
+
+def verify_sector_read(automation):
+    automation.command("step 4000")
+    address = 0x20000
+    automation.command(f"memw {address:#x} {bytes(512).hex()}")
+    program_dma(automation, address, 512, reading=True)
+    submit_command(automation, 1, (0x4201, 1, 3, 0))
+    wait_status(automation, 3, 3)
+    isr = read_port(automation, 0x3513)
+    if isr != 0x0B:
+        raise RuntimeError(f"Unexpected disk transfer request: {isr:02x}")
+    automation.command("iow 0x18 1 0xa5")
+    automation.command("iow 0x3512 1 2")
+    wait_status(automation, 1, 1)
+    isr = read_port(automation, 0x3513)
+    if isr != 1:
+        raise RuntimeError(f"Unexpected disk read completion: {isr:02x}")
+    automation.command("iow 0x3512 1 0")
+    automation.command("iow 0x18 1 0x95")
+    automation.command("iow 0x3513 1 2")
+    data = automation.command(f"memr {address:#x} 512")["data"]
+    if bytes.fromhex(data) != SECTOR_PATTERN:
+        raise RuntimeError("Read Data did not return the seeded disk sector")
+    print("Verified firmware Read Data and DMA for RBA 3")
+
+
 def verify_buffer_dma(automation):
     automation.command("step 4000")
     pattern = bytes((index ^ (index >> 8)) & 0xFF for index in range(16384))
@@ -106,15 +146,7 @@ def verify_buffer_dma(automation):
     for reading in (False, True):
         # Program the PS/2 extended DMA registers for channel 5.
         address = 0x24000 if reading else 0x20000
-        automation.command("iow 0x18 1 0x95")
-        for selector, values in (
-            (0x25, address.to_bytes(3, "little")),
-            (0x45, (len(pattern) // 2 - 1).to_bytes(2, "little")),
-            (0x75, bytes([0x4C if reading else 0x44])),
-        ):
-            automation.command(f"iow 0x18 1 {selector:#x}")
-            for value in values:
-                automation.command(f"iow 0x1a 1 {value:#x}")
+        program_dma(automation, address, len(pattern), reading)
         submit_command(automation, 0xE1, (0x06F1 if reading else 0x06F0, 32))
         wait_status(automation, 3, 3)
         isr = read_port(automation, 0x3513)
@@ -158,14 +190,18 @@ def main():
     modes.add_argument("--buffer-dma", action="store_true")
     modes.add_argument("--get-pos", action="store_true")
     modes.add_argument("--wrap", action="store_true")
+    modes.add_argument("--sector-read", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="esdi-mca-vm-") as directory:
         vm = Path(directory)
         config = CONFIG + "\n[Storage controllers]\nhdc_1 = esdi_firmware_mca\n"
-        if args.config_fault or args.config_healthy:
-            disk = vm / "fault-drive.img"
+        if args.config_fault or args.config_healthy or args.sector_read:
+            disk = vm / "test-drive.img"
             with disk.open("wb") as stream:
                 stream.truncate(583 * 7 * 35 * 512)
+                if args.sector_read:
+                    stream.seek(3 * 512)
+                    stream.write(SECTOR_PATTERN)
             config += f"""
 [Hard disks]
 hdd_01_parameters = 35, 7, 583, 1, esdi
@@ -212,6 +248,7 @@ hdd_01_esdi_channel = 0
                             or args.buffer_dma
                             or args.get_pos
                             or args.wrap
+                            or args.sector_read
                         ):
                             a.command("step 10000")
                         for slot in range(8):
@@ -252,6 +289,8 @@ hdd_01_esdi_channel = 0
                             verify_pos(a, slot)
                         if args.wrap:
                             verify_wrap(a)
+                        if args.sector_read:
+                            verify_sector_read(a)
                         a.command("quit")
                     finally:
                         a.close()
