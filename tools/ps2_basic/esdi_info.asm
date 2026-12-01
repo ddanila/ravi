@@ -65,8 +65,53 @@
 %ifndef POLL_LIMIT
 %define POLL_LIMIT 1000000
 %endif
-%if (SOFT_RESET || HARD_RESET) && QUERY
-%error Run reset and queries in separate calls
+%ifndef TEMP_POS2
+%define TEMP_POS2 0x15
+%endif
+%ifndef TEMP_POS3
+%define TEMP_POS3 0x2f
+%endif
+%if (TEMP_POS2 != 0x15 && TEMP_POS2 != 0x55) || (TEMP_POS3 != 0x2f && TEMP_POS3 != 0x1f)
+%error POS experiments only vary fairness/burst; keep DMA5, primary I/O, ROM disabled
+%endif
+%ifndef RESET_COUNT
+%define RESET_COUNT 1
+%endif
+%ifndef SECOND_SOFT_RESET
+%define SECOND_SOFT_RESET 0
+%endif
+%if RESET_COUNT < 1 || RESET_COUNT > 2 || (RESET_COUNT > 1 && !HARD_RESET)
+%error Reset repetition is bounded to two hardware-starting resets
+%endif
+%if SECOND_SOFT_RESET && RESET_COUNT != 2
+%error Second soft reset requires two-reset experiment
+%endif
+%ifndef STRICT_HANDSHAKE
+%define STRICT_HANDSHAKE 0
+%endif
+%ifndef BIOS_RESET_PULSE
+%define BIOS_RESET_PULSE 0
+%endif
+%ifndef SETTLE_POLLS
+%define SETTLE_POLLS 0
+%endif
+%ifndef DEVICE_ZERO_ONLY
+%define DEVICE_ZERO_ONLY 0
+%endif
+%ifndef RESET_THEN_QUERY
+%define RESET_THEN_QUERY 0
+%endif
+%if SETTLE_POLLS < 0 || SETTLE_POLLS > 1000000
+%error Settle delay outside qualified bound
+%endif
+%if (SOFT_RESET || HARD_RESET) && QUERY && !RESET_THEN_QUERY
+%error Combined reset/query requires explicit experiment
+%endif
+%if RESET_THEN_QUERY && (!QUERY || !(SOFT_RESET || HARD_RESET) || !DEVICE_ZERO_ONLY || READ_VERIFY || READ_PROBE || ADAPTER_ONLY || INFO_CMD != 9)
+%error Combined reset/query is restricted to drive-zero configuration
+%endif
+%if BIOS_RESET_PULSE && !HARD_RESET
+%error BIOS pulse requires hardware reset
 %endif
 bits 16
 pushf
@@ -141,10 +186,10 @@ jne captured
 mov al, 15
 out 0x96, al
 mov dx, 0x103
-mov al, 0x2f                 ; keep ROM unmapped while briefly enabling I/O
+mov al, TEMP_POS3            ; keep ROM unmapped while briefly enabling I/O
 out dx, al
 mov dx, 0x102
-mov al, 0x15
+mov al, TEMP_POS2
 out dx, al
 xor al, al
 out 0x96, al
@@ -152,6 +197,10 @@ lea di, [bx+buffer+71]
 call completion
 jc restore
 %if SOFT_RESET || HARD_RESET
+%if RESET_COUNT > 1
+mov bp, RESET_COUNT
+reset_again:
+%endif
 lea di, [bx+buffer+111]
 mov dx, 0x3512
 mov ecx, POLL_LIMIT
@@ -160,7 +209,17 @@ in al, dx
 ; Reset may cancel an outstanding command; still refuse Busy/CIR/IRQ/DMA.
 %if HARD_RESET
 ; Hardware reset can clear a stalled command/Busy latch. DMA must be off.
+%if SECOND_SOFT_RESET
+cmp bp, 1
+jne reset_hardware_idle
+test al, 0xd5
+jmp reset_idle_checked
+reset_hardware_idle:
+%endif
 test al, 0x80
+%if SECOND_SOFT_RESET
+reset_idle_checked:
+%endif
 %else
 test al, 0xd5
 %endif
@@ -169,22 +228,41 @@ a32 loop reset_idle
 mov byte [di], 2
 jmp restore
 reset_issue:
+%if SECOND_SOFT_RESET
+cmp bp, 1
+jne hardware_pulse
+inc dx
+mov al, 0xe4
+out dx, al
+jmp reset_issued
+hardware_pulse:
+%endif
 %if HARD_RESET
 ; PC004 16/20 MHz 386: five million IN/LOOP iterations hold reset >2 s.
 ; Unlike Attention reset, this activates the adapter hardware reset circuit.
 ; DMA and adapter IRQ stay disabled; never reset the system itself.
 mov al, 0x80
 out dx, al
+%if BIOS_RESET_PULSE
+; Match the archived IBM BIOS pulse's sixteen LOOP iterations (not wall time).
+mov cx, 16
+hold_reset:
+loop hold_reset
+%else
 mov ecx, 5 * POLL_LIMIT
 hold_reset:
 in al, dx
 a32 loop hold_reset
+%endif
 xor al, al
 out dx, al
 %else
 inc dx
 mov al, 0xe4
 out dx, al
+%endif
+%if SECOND_SOFT_RESET
+reset_issued:
 %endif
 mov dx, 0x3512
 mov ecx, 20 * POLL_LIMIT
@@ -196,14 +274,39 @@ a32 loop reset_wait
 mov byte [di], 4
 jmp restore
 reset_response:
+%if RESET_COUNT > 1
+push bp
+%endif
 call completion
+%if RESET_COUNT > 1
+pop bp
+%endif
+%if RESET_THEN_QUERY || RESET_COUNT > 1
+jc restore
+%endif
+%if RESET_COUNT > 1
+dec bp
+jnz reset_again
+%endif
 %endif
 %if QUERY
+%if SETTLE_POLLS
+; Keep POS enabled continuously during this bounded adapter settling interval.
+mov dx, 0x3512
+mov ecx, SETTLE_POLLS
+settle:
+in al, dx
+a32 loop settle
+%endif
 mov ah, 0
 %if ADAPTER_ONLY || READ_PROBE == 3
 mov ah, 0xe0
 %endif
+%if RESET_THEN_QUERY
+lea di, [bx+buffer+151]
+%else
 lea di, [bx+buffer+111]
+%endif
 call query
 %if READ_PROBE
 cmp byte [di], 5
@@ -342,7 +445,7 @@ call completion
 jmp restore
 %endif
 jc restore
-%if !READ_VERIFY && !READ_PROBE && !ADAPTER_ONLY
+%if !READ_VERIFY && !READ_PROBE && !ADAPTER_ONLY && !DEVICE_ZERO_ONLY
 mov ah, 0x20
 lea di, [bx+buffer+151]
 call query
@@ -464,6 +567,19 @@ inc dx
 mov al, ah
 or al, 1
 out dx, al
+%if STRICT_HANDSHAKE
+mov dx, 0x3512
+mov ecx, POLL_LIMIT
+first_word_ready:
+in al, dx
+test al, 0x10
+jz handshake_lost
+test al, 4
+jz first_word_ok
+a32 loop first_word_ready
+jmp handshake_lost
+first_word_ok:
+%endif
 %if READ_VERIFY || READ_PROBE
 lea si, [bx+verify_command]
 mov bp, 4
@@ -475,6 +591,10 @@ mov dx, 0x3512
 mov ecx, POLL_LIMIT
 verify_ready:
 in al, dx
+%if STRICT_HANDSHAKE
+test al, 0x10
+jz handshake_lost
+%endif
 test al, 4
 jz verify_send
 a32 loop verify_ready
@@ -497,6 +617,10 @@ mov dx, 0x3512
 mov ecx, POLL_LIMIT
 q_word:
 in al, dx
+%if STRICT_HANDSHAKE
+test al, 0x10
+jz handshake_lost
+%endif
 test al, 4
 jz q_second
 a32 loop q_word
@@ -527,6 +651,13 @@ ret
 %endif
 ; Fixed 40-byte record. stage, initial BSR, ISR, final BSR, words, device,
 ; 16 status words, EOI byte, reserved. All waits and buffer sizes bounded.
+%if STRICT_HANDSHAKE
+handshake_lost:
+mov byte [di], 8
+stc
+ret
+%endif
+
 completion:
 mov dx, 0x3512
 %if WAIT_PENDING

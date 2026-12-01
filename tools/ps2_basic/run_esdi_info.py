@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import send
+from esdi_init_profiles import PROFILES, capture_outcome, definitions
 from run_regions import receive, validate_map
 
 
@@ -104,7 +105,39 @@ def main():
         type=Path,
         help="With --buffer-write, restore a saved 512-byte adapter RAM buffer",
     )
+    parser.add_argument(
+        "--init-profile",
+        choices=tuple(PROFILES),
+        help="Prepared initialization experiment; exclusive of operation flags",
+    )
     args = parser.parse_args()
+    profile_defs = definitions(args.init_profile) if args.init_profile else {}
+    if args.init_profile:
+        if any(
+            (
+                args.query,
+                args.device_status,
+                args.soft_reset,
+                args.hard_reset,
+                args.wait_pending,
+                args.read_verify,
+                args.read_probe,
+                args.header_probe,
+                args.adapter,
+                args.seek_zero,
+                args.translate_zero,
+                args.adapter_wrap,
+                args.adapter_diag_status,
+                args.buffer_probe,
+                args.buffer_read,
+                args.buffer_write,
+                args.restore_buffer,
+            )
+        ):
+            parser.error("--init-profile cannot be combined with operation flags")
+        args.query = bool(profile_defs["QUERY"])
+        args.hard_reset = bool(profile_defs.get("HARD_RESET"))
+        args.soft_reset = bool(profile_defs.get("SOFT_RESET"))
     if args.restore_buffer and (
         not args.buffer_write or len(args.restore_buffer.read_bytes()) != 512
     ):
@@ -134,7 +167,7 @@ def main():
         > 1
     ):
         parser.error("Choose only one controller operation")
-    if (args.soft_reset or args.hard_reset) and args.query:
+    if (args.soft_reset or args.hard_reset) and args.query and not args.init_profile:
         parser.error("Run reset separately from queries")
     if (
         args.device_status
@@ -152,6 +185,8 @@ def main():
         args.query = True
     args.output.mkdir(parents=True, exist_ok=False)
     report = {
+        "init_profile": args.init_profile,
+        "init_definitions": profile_defs,
         "started_utc": datetime.now(timezone.utc).isoformat(),
         "success": False,
         "query": args.query,
@@ -207,6 +242,11 @@ def main():
                         if name == "esdi_info.asm" and args.wait_pending
                         else []
                     ),
+                    *(
+                        [f"-D{k}={v}" for k, v in profile_defs.items()]
+                        if name == "esdi_info.asm"
+                        else []
+                    ),
                     f"-DPATTERN={args.pattern ^ (0xFF00 if args.buffer_read else 0)}",
                     *(
                         [f'-DRESTORE_BUFFER="{args.restore_buffer.resolve()}"']
@@ -230,7 +270,8 @@ def main():
             # Information commands use only the payload's local data and stack.
             # Keep the original broad scratch guard for adapter-buffer DMA.
             report["map"] = validate_map(
-                snapshot, backend=args.backend,
+                snapshot,
+                backend=args.backend,
                 scratch_regions=((0x20000, 0xA0000),) if buffer_dma else (),
             )
             report["bios_disk_count"] = snapshot[16 + 0x75]
@@ -323,6 +364,8 @@ def main():
                 )
                 and (not (args.soft_reset or args.hard_reset) or data[111] == 0)
             )
+            if args.init_profile:
+                report.update(capture_outcome(data, response, args.init_profile))
             print(f"Return probe: {response!r}", flush=True)
         except Exception as error:
             report["error"] = str(error)

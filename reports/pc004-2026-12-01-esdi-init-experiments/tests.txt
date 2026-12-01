@@ -1,0 +1,310 @@
+test_backends_select_only_their_product (test_ci.SelectionTests.test_backends_select_only_their_product) ... ok
+test_documentation_skips_products (test_ci.SelectionTests.test_documentation_skips_products) ... ok
+test_shared_unknown_and_missing_diff_select_both (test_ci.SelectionTests.test_shared_unknown_and_missing_diff_select_both) ... ok
+test_decoder_counts_bad_frames_and_recovers (test_dos_client.DOSUploadTests.test_decoder_counts_bad_frames_and_recovers) ... ok
+test_identity_failure_is_not_treated_as_missing (test_dos_client.DOSUploadTests.test_identity_failure_is_not_treated_as_missing) ... ok
+test_matching_remote_needs_no_upload (test_dos_client.DOSUploadTests.test_matching_remote_needs_no_upload) ... ok
+test_upload_chunk_limit_matches_dos_agent (test_dos_client.DOSUploadTests.test_upload_chunk_limit_matches_dos_agent) ... ok
+test_frozen_dos_c_fixture_and_every_stream_split (test_protocols.ProtocolTests.test_frozen_dos_c_fixture_and_every_stream_split) ... ok
+test_frozen_juku_load_fixture_and_every_stream_split (test_protocols.ProtocolTests.test_frozen_juku_load_fixture_and_every_stream_split) ... ok
+test_independent_standard_integrity_vectors (test_protocols.ProtocolTests.test_independent_standard_integrity_vectors) ... ok
+test_inner_crc_detects_stored_command_corruption_even_if_outer_is_repaired (test_protocols.ProtocolTests.test_inner_crc_detects_stored_command_corruption_even_if_outer_is_repaired) ... ok
+test_stale_response_flood_cannot_extend_transaction_deadline (test_protocols.ProtocolTests.test_stale_response_flood_cannot_extend_transaction_deadline) ... ok
+test_corrupt_echo_withholds_execution (test_ps2_basic.BasicSenderTests.test_corrupt_echo_withholds_execution) ... ok
+test_silent_peer_times_out (test_ps2_basic.BasicSenderTests.test_silent_peer_times_out) ... ok
+test_verified_commit (test_ps2_basic.BasicSenderTests.test_verified_commit) ... ok
+test_verified_without_execution (test_ps2_basic.BasicSenderTests.test_verified_without_execution) ... ok
+test_all_full_patterns_preserve_backup (test_ps2_buffer_full.FullScratchTests.test_all_full_patterns_preserve_backup) ... ok
+test_snapshot_corruption_reported (test_ps2_buffer_full.FullScratchTests.test_snapshot_corruption_reported) ... ok
+test_snapshot_save_and_restore (test_ps2_buffer_full.FullScratchTests.test_snapshot_save_and_restore) ... ok
+test_explicit_large_binary_frame_including_newlines (test_ps2_buffer_full.ReceiveTests.test_explicit_large_binary_frame_including_newlines) ... ok
+test_unsized_reply_still_has_bound (test_ps2_buffer_full.ReceiveTests.test_unsized_reply_still_has_bound) ... ok
+test_comparison_failure_restores_original (test_ps2_buffer_full.RecoveryTests.test_comparison_failure_restores_original) ... ok
+test_uncertain_serial_state_does_not_send_blind_restore (test_ps2_buffer_full.RecoveryTests.test_uncertain_serial_state_does_not_send_blind_restore) ... ok
+test_patterns_and_return (test_ps2_buffer_prepare.BufferPrepareTests.test_patterns_and_return) ... ok
+test_distinguishes_16_and_20_mhz_even_across_midnight (test_ps2_cpu_clock.DecodeTests.test_distinguishes_16_and_20_mhz_even_across_midnight) ... ok
+test_division_and_disagreement (test_ps2_cpu_clock.DecodeTests.test_division_and_disagreement) ... ok
+test_rejects_failed_incomplete_or_stopped_capture (test_ps2_cpu_clock.DecodeTests.test_rejects_failed_incomplete_or_stopped_capture) ... ok
+test_complete_register_preserving_measurement (test_ps2_cpu_clock.PayloadTests.test_complete_register_preserving_measurement) ... ok
+test_disabled_interrupts_refused (test_ps2_cpu_clock.PayloadTests.test_disabled_interrupts_refused) ... ok
+test_division_preserves_registers_and_completes (test_ps2_cpu_clock.PayloadTests.test_division_preserves_registers_and_completes) ... ok
+test_stopped_timer_returns (test_ps2_cpu_clock.PayloadTests.test_stopped_timer_returns) ... ok
+test_adapter_configuration (test_ps2_esdi.EsdiTests.test_adapter_configuration) ... ok
+test_adapter_diagnostic_status (test_ps2_esdi.EsdiTests.test_adapter_diagnostic_status) ... ok
+test_adapter_wrap (test_ps2_esdi.EsdiTests.test_adapter_wrap) ... ok
+test_adapter_wrap_precheck_is_retained (test_ps2_esdi.EsdiTests.test_adapter_wrap_precheck_is_retained) ... ok
+test_adapter_wrap_timeout (test_ps2_esdi.EsdiTests.test_adapter_wrap_timeout) ... ok
+test_bad_word_count (test_ps2_esdi.EsdiTests.test_bad_word_count) ... ok
+test_buffer_dma_read (test_ps2_esdi.EsdiTests.test_buffer_dma_read) ... ok
+test_buffer_dma_refuses_enabled_other_adapter (test_ps2_esdi.EsdiTests.test_buffer_dma_refuses_enabled_other_adapter) ... ok
+test_buffer_dma_rejection_never_enables_dma (test_ps2_esdi.EsdiTests.test_buffer_dma_rejection_never_enables_dma) ... ok
+test_buffer_dma_timeout_restores_then_aborts (test_ps2_esdi.EsdiTests.test_buffer_dma_timeout_restores_then_aborts) ... ok
+test_buffer_dma_uart_timeout_still_restores (test_ps2_esdi.EsdiTests.test_buffer_dma_uart_timeout_still_restores) ... ok
+test_buffer_dma_write (test_ps2_esdi.EsdiTests.test_buffer_dma_write) ... ok
+test_buffer_read_abort (test_ps2_esdi.EsdiTests.test_buffer_read_abort) ... ok
+test_buffer_read_abort_timeout (test_ps2_esdi.EsdiTests.test_buffer_read_abort_timeout) ... ok
+test_buffer_read_probe (test_ps2_esdi.EsdiTests.test_buffer_read_probe) ... ok
+test_combined_reset_timeout_never_queries (test_ps2_esdi.EsdiTests.test_combined_reset_timeout_never_queries) ... ok
+test_combined_soft_reset_refuses_busy (test_ps2_esdi.EsdiTests.test_combined_soft_reset_refuses_busy) ... ok
+test_command_timeout (test_ps2_esdi.EsdiTests.test_command_timeout) ... ok
+test_completion_timeout (test_ps2_esdi.EsdiTests.test_completion_timeout) ... ok
+test_configuration_commands (test_ps2_esdi.EsdiTests.test_configuration_commands) ... ok
+test_device_status_commands (test_ps2_esdi.EsdiTests.test_device_status_commands) ... ok
+test_diagnostic_build_guards (test_ps2_esdi.EsdiTests.test_diagnostic_build_guards) ... ok
+test_full_buffer_read (test_ps2_esdi.EsdiTests.test_full_buffer_read) ... ok
+test_full_buffer_timeout_cleanup (test_ps2_esdi.EsdiTests.test_full_buffer_timeout_cleanup) ... ok
+test_full_buffer_write_no_serial_dump (test_ps2_esdi.EsdiTests.test_full_buffer_write_no_serial_dump) ... ok
+test_hardware_reset (test_ps2_esdi.EsdiTests.test_hardware_reset) ... ok
+test_hardware_reset_clears_busy_without_dma (test_ps2_esdi.EsdiTests.test_hardware_reset_clears_busy_without_dma) ... ok
+test_hardware_reset_inventory_guard (test_ps2_esdi.EsdiTests.test_hardware_reset_inventory_guard) ... ok
+test_hardware_reset_timeout (test_ps2_esdi.EsdiTests.test_hardware_reset_timeout) ... ok
+test_header_probe_data_ready_aborts (test_ps2_esdi.EsdiTests.test_header_probe_data_ready_aborts) ... ok
+test_init_profiles (test_ps2_esdi.EsdiTests.test_init_profiles) ... ok
+test_inventory_guard (test_ps2_esdi.EsdiTests.test_inventory_guard) ... ok
+test_pending_timeout (test_ps2_esdi.EsdiTests.test_pending_timeout) ... ok
+test_read_probe (test_ps2_esdi.EsdiTests.test_read_probe) ... ok
+test_read_probe_abort_timeout (test_ps2_esdi.EsdiTests.test_read_probe_abort_timeout) ... ok
+test_read_probe_data_ready_aborts (test_ps2_esdi.EsdiTests.test_read_probe_data_ready_aborts) ... ok
+test_read_verify_command (test_ps2_esdi.EsdiTests.test_read_verify_command) ... ok
+test_reset_completion (test_ps2_esdi.EsdiTests.test_reset_completion) ... ok
+test_seek_zero_command (test_ps2_esdi.EsdiTests.test_seek_zero_command) ... ok
+test_soft_reset (test_ps2_esdi.EsdiTests.test_soft_reset) ... ok
+test_soft_reset_cancels_pending_command (test_ps2_esdi.EsdiTests.test_soft_reset_cancels_pending_command) ... ok
+test_soft_reset_timeout (test_ps2_esdi.EsdiTests.test_soft_reset_timeout) ... ok
+test_status_timeout (test_ps2_esdi.EsdiTests.test_status_timeout) ... ok
+test_strict_handshake_faults (test_ps2_esdi.EsdiTests.test_strict_handshake_faults) ... ok
+test_transfer_ready_no_eoi (test_ps2_esdi.EsdiTests.test_transfer_ready_no_eoi) ... ok
+test_translate_zero_command (test_ps2_esdi.EsdiTests.test_translate_zero_command) ... ok
+test_uart_timeout (test_ps2_esdi.EsdiTests.test_uart_timeout) ... ok
+test_disk_count_does_not_prove_configuration (test_ps2_esdi_bios_lab.BiosLabTests.test_disk_count_does_not_prove_configuration) ... ok
+test_post_order_and_drive_count (test_ps2_esdi_bios_lab.BiosLabTests.test_post_order_and_drive_count) ... ok
+test_sender_faults_stop_submission (test_ps2_esdi_bios_lab.BiosLabTests.test_sender_faults_stop_submission) ... ok
+test_sender_success_and_delayed_cir (test_ps2_esdi_bios_lab.BiosLabTests.test_sender_success_and_delayed_cir) ... ok
+test_wrap_precheck_is_accepted_but_other_failures_stop (test_ps2_esdi_bios_lab.BiosLabTests.test_wrap_precheck_is_accepted_but_other_failures_stop) ... ok
+test_dos_int13_wrapper_is_accepted (test_ps2_esdi_bios_probe.BiosProbeTests.test_dos_int13_wrapper_is_accepted) ... ok
+test_errors_are_printed_without_recovery_writes (test_ps2_esdi_bios_probe.BiosProbeTests.test_errors_are_printed_without_recovery_writes) ... ok
+test_installed_bios (test_ps2_esdi_bios_probe.BiosProbeTests.test_installed_bios) ... ok
+test_system_bios_refused (test_ps2_esdi_bios_probe.BiosProbeTests.test_system_bios_refused) ... ok
+test_unrelated_option_rom_refused (test_ps2_esdi_bios_probe.BiosProbeTests.test_unrelated_option_rom_refused) ... ok
+test_device_error_is_not_protocol_failure (test_ps2_esdi_campaign.CampaignTests.test_device_error_is_not_protocol_failure) ... ok
+test_protocol_failure_stops_next_reset (test_ps2_esdi_campaign.CampaignTests.test_protocol_failure_stops_next_reset) ... ok
+test_geometry_and_cleanup_are_independent (test_ps2_esdi_campaign.CaptureOutcomeTests.test_geometry_and_cleanup_are_independent) ... ok
+test_incomplete_reset_or_query_prevents_next_experiment (test_ps2_esdi_campaign.CaptureOutcomeTests.test_incomplete_reset_or_query_prevents_next_experiment) ... ok
+test_wrong_pos_or_missing_return_prevents_next_experiment (test_ps2_esdi_campaign.CaptureOutcomeTests.test_wrong_pos_or_missing_return_prevents_next_experiment) ... ok
+test_read_only_and_return (test_ps2_floppy.FloppyStatusTests.test_read_only_and_return) ... ok
+test_uart_timeout_returns (test_ps2_floppy.FloppyStatusTests.test_uart_timeout_returns) ... ok
+test_boot_two_uploads_return_and_bpb (test_ps2_floppy_boot.BootTests.test_boot_two_uploads_return_and_bpb) ... ok
+test_stage_echo_and_preservation (test_ps2_floppy_boot.BootTests.test_stage_echo_and_preservation) ... ok
+test_writer_rejects_other_targets (test_ps2_floppy_boot.BootTests.test_writer_rejects_other_targets) ... ok
+test_reads_retry_only_after_clean_return (test_ps2_floppy_boot.InstallerTests.test_reads_retry_only_after_clean_return) ... ok
+test_busy_refuses (test_ps2_floppy_format.FloppyFormatTests.test_busy_refuses) ... ok
+test_extra_request_aborts_before_more_ids (test_ps2_floppy_format.FloppyFormatTests.test_extra_request_aborts_before_more_ids) ... ok
+test_format_head_one (test_ps2_floppy_format.FloppyFormatTests.test_format_head_one) ... ok
+test_format_head_zero (test_ps2_floppy_format.FloppyFormatTests.test_format_head_zero) ... ok
+test_not_track_zero_refuses_before_format (test_ps2_floppy_format.FloppyFormatTests.test_not_track_zero_refuses_before_format) ... ok
+test_timeout_resets_motor_off (test_ps2_floppy_format.FloppyFormatTests.test_timeout_resets_motor_off) ... ok
+test_uart_timeout_returns (test_ps2_floppy_format.FloppyFormatTests.test_uart_timeout_returns) ... ok
+test_write_protected (test_ps2_floppy_format.FloppyFormatTests.test_write_protected) ... ok
+test_audit_head_one (test_ps2_floppy_id.FloppyIdTests.test_audit_head_one) ... ok
+test_audit_head_zero (test_ps2_floppy_id.FloppyIdTests.test_audit_head_zero) ... ok
+test_audit_timeout_returns (test_ps2_floppy_id.FloppyIdTests.test_audit_timeout_returns) ... ok
+test_boot_write_extra_request_aborts (test_ps2_floppy_id.FloppyIdTests.test_boot_write_extra_request_aborts) ... ok
+test_boot_write_only_one_sector (test_ps2_floppy_id.FloppyIdTests.test_boot_write_only_one_sector) ... ok
+test_boot_write_seek_error_prevents_write (test_ps2_floppy_id.FloppyIdTests.test_boot_write_seek_error_prevents_write) ... ok
+test_boot_write_timeout_resets_and_returns (test_ps2_floppy_id.FloppyIdTests.test_boot_write_timeout_resets_and_returns) ... ok
+test_busy_refused_without_changes (test_ps2_floppy_id.FloppyIdTests.test_busy_refused_without_changes) ... ok
+test_dma_boot_write (test_ps2_floppy_id.FloppyIdTests.test_dma_boot_write) ... ok
+test_dma_boot_write_timeout (test_ps2_floppy_id.FloppyIdTests.test_dma_boot_write_timeout) ... ok
+test_dma_busy_refusal_does_not_touch_dma (test_ps2_floppy_id.FloppyIdTests.test_dma_busy_refusal_does_not_touch_dma) ... ok
+test_dma_format_head_one (test_ps2_floppy_id.FloppyIdTests.test_dma_format_head_one) ... ok
+test_dma_format_head_zero (test_ps2_floppy_id.FloppyIdTests.test_dma_format_head_zero) ... ok
+test_dma_format_timeout_returns (test_ps2_floppy_id.FloppyIdTests.test_dma_format_timeout_returns) ... ok
+test_dma_full_track (test_ps2_floppy_id.FloppyIdTests.test_dma_full_track) ... ok
+test_dma_sector_and_register_restoration (test_ps2_floppy_id.FloppyIdTests.test_dma_sector_and_register_restoration) ... ok
+test_dma_seek_failure_does_not_touch_dma (test_ps2_floppy_id.FloppyIdTests.test_dma_seek_failure_does_not_touch_dma) ... ok
+test_dma_timeout_resets_before_restoring_registers (test_ps2_floppy_id.FloppyIdTests.test_dma_timeout_resets_before_restoring_registers) ... ok
+test_extra_data_aborts_before_buffer_overflow (test_ps2_floppy_id.FloppyIdTests.test_extra_data_aborts_before_buffer_overflow) ... ok
+test_full_track_overflow_resets_and_returns (test_ps2_floppy_id.FloppyIdTests.test_full_track_overflow_resets_and_returns) ... ok
+test_full_track_preserves_state_and_bounds (test_ps2_floppy_id.FloppyIdTests.test_full_track_preserves_state_and_bounds) ... ok
+test_head_one_id (test_ps2_floppy_id.FloppyIdTests.test_head_one_id) ... ok
+test_id_and_return (test_ps2_floppy_id.FloppyIdTests.test_id_and_return) ... ok
+test_long_head_load_read (test_ps2_floppy_id.FloppyIdTests.test_long_head_load_read) ... ok
+test_position_audit (test_ps2_floppy_id.FloppyIdTests.test_position_audit) ... ok
+test_position_busy_refusal (test_ps2_floppy_id.FloppyIdTests.test_position_busy_refusal) ... ok
+test_position_outer_cylinder (test_ps2_floppy_id.FloppyIdTests.test_position_outer_cylinder) ... ok
+test_position_read_timeout_restores (test_ps2_floppy_id.FloppyIdTests.test_position_read_timeout_restores) ... ok
+test_position_restore_failure_is_reported (test_ps2_floppy_id.FloppyIdTests.test_position_restore_failure_is_reported) ... ok
+test_position_second_recalibration_covers_77_steps (test_ps2_floppy_id.FloppyIdTests.test_position_second_recalibration_covers_77_steps) ... ok
+test_position_sector_head_one (test_ps2_floppy_id.FloppyIdTests.test_position_sector_head_one) ... ok
+test_position_seek_error_aborts (test_ps2_floppy_id.FloppyIdTests.test_position_seek_error_aborts) ... ok
+test_position_seek_timeout_aborts (test_ps2_floppy_id.FloppyIdTests.test_position_seek_timeout_aborts) ... ok
+test_position_wrong_pcn_aborts (test_ps2_floppy_id.FloppyIdTests.test_position_wrong_pcn_aborts) ... ok
+test_read_refusal (test_ps2_floppy_id.FloppyIdTests.test_read_refusal) ... ok
+test_read_sector (test_ps2_floppy_id.FloppyIdTests.test_read_sector) ... ok
+test_read_timeout (test_ps2_floppy_id.FloppyIdTests.test_read_timeout) ... ok
+test_read_uart_timeout (test_ps2_floppy_id.FloppyIdTests.test_read_uart_timeout) ... ok
+test_timeout_resets_stops_motor_and_returns (test_ps2_floppy_id.FloppyIdTests.test_timeout_resets_stops_motor_and_returns) ... ok
+test_uart_timeout_returns_with_motor_off (test_ps2_floppy_id.FloppyIdTests.test_uart_timeout_returns_with_motor_off) ... ok
+test_bad_result_exception_or_restore_is_not_a_pass (test_ps2_fpu.DecodeTests.test_bad_result_exception_or_restore_is_not_a_pass) ... ok
+test_differential_clock_decode (test_ps2_fpu.DecodeTests.test_differential_clock_decode) ... ok
+test_live_ulsi_precision_is_reported_separately_from_health (test_ps2_fpu.DecodeTests.test_live_ulsi_precision_is_reported_separately_from_health) ... ok
+test_arithmetic_stack_rounding_and_state (test_ps2_fpu.FpuTests.test_arithmetic_stack_rounding_and_state) ... ok
+test_clock_variant_preserves_state_and_returns_correct_roots (test_ps2_fpu.FpuTests.test_clock_variant_preserves_state_and_returns_correct_roots) ... ok
+test_clock_variant_watchdog_and_stopped_timer_restore (test_ps2_fpu.FpuTests.test_clock_variant_watchdog_and_stopped_timer_restore) ... ok
+test_refuses_emulation_task_switch_or_masked_timer (test_ps2_fpu.FpuTests.test_refuses_emulation_task_switch_or_masked_timer) ... ok
+test_second_watchdog_returns_when_restore_stalls (test_ps2_fpu.FpuTests.test_second_watchdog_returns_when_restore_stalls) ... ok
+test_watchdog_recovers_and_restores (test_ps2_fpu.FpuTests.test_watchdog_recovers_and_restores) ... ok
+test_changed_limits (test_ps2_map.MapValidationTests.test_changed_limits) ... ok
+test_changed_segments (test_ps2_map.MapValidationTests.test_changed_segments) ... ok
+test_incomplete_snapshot (test_ps2_map.MapValidationTests.test_incomplete_snapshot) ... ok
+test_known_layout (test_ps2_map.MapValidationTests.test_known_layout) ... ok
+test_live_interrupt_target (test_ps2_map.MapValidationTests.test_live_interrupt_target) ... ok
+test_register_only_operation_does_not_claim_upper_scratch (test_ps2_map.MapValidationTests.test_register_only_operation_does_not_claim_upper_scratch) ... ok
+test_bad_crc_and_duplicate_not_executed (test_ps2_monitor.MonitorTests.test_bad_crc_and_duplicate_not_executed) ... ok
+test_bootstrap_full_transfer_and_return (test_ps2_monitor.MonitorTests.test_bootstrap_full_transfer_and_return) ... ok
+test_call_output_and_exit (test_ps2_monitor.MonitorTests.test_call_output_and_exit) ... ok
+test_call_without_seal (test_ps2_monitor.MonitorTests.test_call_without_seal) ... ok
+test_extended_read_write_restore (test_ps2_monitor.MonitorTests.test_extended_read_write_restore) ... ok
+test_identify_exit (test_ps2_monitor.MonitorTests.test_identify_exit) ... ok
+test_output_flushes_full_frames_and_final_remainder (test_ps2_monitor.MonitorTests.test_output_flushes_full_frames_and_final_remainder) ... ok
+test_pattern_fault_restores_original (test_ps2_monitor.MonitorTests.test_pattern_fault_restores_original) ... ok
+test_preserving_patterns (test_ps2_monitor.MonitorTests.test_preserving_patterns) ... ok
+test_restore_failure_requires_explicit_recovery (test_ps2_monitor.MonitorTests.test_restore_failure_requires_explicit_recovery) ... ok
+test_unknown_high_range_and_wrap_rejected (test_ps2_monitor.MonitorTests.test_unknown_high_range_and_wrap_rejected) ... ok
+test_write_read_protection (test_ps2_monitor.MonitorTests.test_write_read_protection) ... ok
+test_bootstrap_waits_for_crc_ready (test_ps2_monitor_host.HostTests.test_bootstrap_waits_for_crc_ready) ... ok
+test_bounds_checked_before_wire (test_ps2_monitor_host.HostTests.test_bounds_checked_before_wire) ... ok
+test_fragmented_call_output (test_ps2_monitor_host.HostTests.test_fragmented_call_output) ... ok
+test_last_id_reserved_for_exit (test_ps2_monitor_host.HostTests.test_last_id_reserved_for_exit) ... ok
+test_no_replay_after_bad_crc (test_ps2_monitor_host.HostTests.test_no_replay_after_bad_crc) ... ok
+test_readback_difference_withholds_call_and_seal (test_ps2_monitor_host.HostTests.test_readback_difference_withholds_call_and_seal) ... ok
+test_restore_failure_blocks_exit_and_write (test_ps2_monitor_host.HostTests.test_restore_failure_blocks_exit_and_write) ... ok
+test_adapter_setup_refused (test_ps2_pos.PosTests.test_adapter_setup_refused) ... ok
+test_channel_reset_refused (test_ps2_pos.PosTests.test_channel_reset_refused) ... ok
+test_esdi_refuses_changed_inventory (test_ps2_pos.PosTests.test_esdi_refuses_changed_inventory) ... ok
+test_esdi_status_and_restore (test_ps2_pos.PosTests.test_esdi_status_and_restore) ... ok
+test_esdi_status_uart_timeout_after_restore (test_ps2_pos.PosTests.test_esdi_status_uart_timeout_after_restore) ... ok
+test_inventory (test_ps2_pos.PosTests.test_inventory) ... ok
+test_system_board_setup_refused (test_ps2_pos.PosTests.test_system_board_setup_refused) ... ok
+test_uart_timeout_after_cleanup (test_ps2_pos.PosTests.test_uart_timeout_after_cleanup) ... ok
+test_all_passes_and_return (test_ps2_ram512.ScratchRamTests.test_all_passes_and_return) ... ok
+test_fault_reports_failure_and_returns (test_ps2_ram512.ScratchRamTests.test_fault_reports_failure_and_returns) ... ok
+test_uart_timeout_returns (test_ps2_ram512.ScratchRamTests.test_uart_timeout_returns) ... ok
+test_changed_memory_map_refuses_writes (test_ps2_region.RegionTests.test_changed_memory_map_refuses_writes) ... ok
+test_failure_restores_original_and_stops (test_ps2_region.RegionTests.test_failure_restores_original_and_stops) ... ok
+test_full_32k_preserved (test_ps2_region.RegionTests.test_full_32k_preserved) ... ok
+test_uart_timeout_returns_with_original_memory (test_ps2_region.RegionTests.test_uart_timeout_returns_with_original_memory) ... ok
+test_all_low_patterns_and_restoration (test_ps2_relocate.RelocationTests.test_all_low_patterns_and_restoration) ... ok
+test_backup_disagreement_waits_for_recovery (test_ps2_relocate.RelocationTests.test_backup_disagreement_waits_for_recovery) ... ok
+test_bad_copy_refuses_patterns (test_ps2_relocate.RelocationTests.test_bad_copy_refuses_patterns) ... ok
+test_dry_round_trip (test_ps2_relocate.RelocationTests.test_dry_round_trip) ... ok
+test_new_dma_activity_refuses_patterns (test_ps2_relocate.RelocationTests.test_new_dma_activity_refuses_patterns) ... ok
+test_nmi_restores_and_returns (test_ps2_relocate.RelocationTests.test_nmi_restores_and_returns) ... ok
+test_pattern_failure_restores (test_ps2_relocate.RelocationTests.test_pattern_failure_restores) ... ok
+test_restoration_failure_waits_for_recovery (test_ps2_relocate.RelocationTests.test_restoration_failure_waits_for_recovery) ... ok
+test_short_interrupt_table_refuses (test_ps2_relocate.RelocationTests.test_short_interrupt_table_refuses) ... ok
+test_uart_timeout_returns (test_ps2_relocate.RelocationTests.test_uart_timeout_returns) ... ok
+test_bad_timing_rejected (test_robotron1715.BootTests.test_bad_timing_rejected) ... ok
+test_cli_validates_payload_before_opening_port (test_robotron1715.BootTests.test_cli_validates_payload_before_opening_port) ... usage: python -m unittest [-h] --port PORT [--baud BAUD] [--stop-bits {1,2}]
+                          [--timeout TIMEOUT] [--byte-delay BYTE_DELAY]
+                          --log-dir LOG_DIR
+                          {probe,smoke,upload} ...
+python -m unittest: error: nonempty payload must fit entirely in 4000h..BFFFh
+ok
+test_expect_corruption_and_lost_response (test_robotron1715.BootTests.test_expect_corruption_and_lost_response) ... ok
+test_failed_exec_never_replays (test_robotron1715.BootTests.test_failed_exec_never_replays) ... ok
+test_frozen_records_and_boundaries (test_robotron1715.BootTests.test_frozen_records_and_boundaries) ... ok
+test_handshake_fragmentation_noise_and_single_execution (test_robotron1715.BootTests.test_handshake_fragmentation_noise_and_single_execution) ... ok
+test_payload_binaries_match_source (test_robotron1715.BootTests.test_payload_binaries_match_source) ... ok
+test_timeout_and_partial_write_never_replay (test_robotron1715.BootTests.test_timeout_and_partial_write_never_replay) ... ok
+test_actual_instructions_detect_ram_fault (test_robotron1715.HistoricalRomTests.test_actual_instructions_detect_ram_fault) ... skipped 'external ROM and Z80 header required'
+test_actual_rom_upload_exec_ram_test_and_all_byte_echo (test_robotron1715.HistoricalRomTests.test_actual_rom_upload_exec_ram_test_and_all_byte_echo) ... skipped 'external ROM and Z80 header required'
+test_cli_smoke_records_real_rom_exchange (test_robotron1715.HistoricalRomTests.test_cli_smoke_records_real_rom_exchange) ... skipped 'external ROM and Z80 header required'
+test_monitor_cli_deploy_verifies_image_and_control_page (test_robotron1715.HistoricalRomTests.test_monitor_cli_deploy_verifies_image_and_control_page) ... skipped 'external ROM and Z80 header required'
+test_monitor_fault_details_and_recovery (test_robotron1715.HistoricalRomTests.test_monitor_fault_details_and_recovery) ... skipped 'external ROM and Z80 header required'
+test_monitor_firmware_protection_and_truncated_write_timeout (test_robotron1715.HistoricalRomTests.test_monitor_firmware_protection_and_truncated_write_timeout) ... skipped 'external ROM and Z80 header required'
+test_monitor_healthy_control_page_restore_and_repeated_commands (test_robotron1715.HistoricalRomTests.test_monitor_healthy_control_page_restore_and_repeated_commands) ... skipped 'external ROM and Z80 header required'
+test_overlapping_matches_and_binary_literals (test_robotron1715_crt.CRTAssets.test_overlapping_matches_and_binary_literals) ... ok
+test_streams_fit_rom_and_per_row_fifo (test_robotron1715_crt.CRTAssets.test_streams_fit_rom_and_per_row_fifo) ... ok
+test_alias_uart_and_transmit_recovery (test_robotron1715w.FirmwareTests.test_alias_uart_and_transmit_recovery) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_banked_helper_and_call (test_robotron1715w.FirmwareTests.test_banked_helper_and_call) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_block_wire_size_and_legacy_read (test_robotron1715w.FirmwareTests.test_block_wire_size_and_legacy_read) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_bounded_diagnostic_snippets (test_robotron1715w.FirmwareTests.test_bounded_diagnostic_snippets) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_captured_transient_mismatch (test_robotron1715w.FirmwareTests.test_captured_transient_mismatch) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_changed_helper_stops_before_run (test_robotron1715w.FirmwareTests.test_changed_helper_stops_before_run) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_cli_upload_read_run_and_logs (test_robotron1715w.FirmwareTests.test_cli_upload_read_run_and_logs) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_corrupt_and_incomplete (test_robotron1715w.FirmwareTests.test_corrupt_and_incomplete) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_corrupt_block_reply_is_not_retried (test_robotron1715w.FirmwareTests.test_corrupt_block_reply_is_not_retried) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_corrupt_diagnostic_result_stops_session (test_robotron1715w.FirmwareTests.test_corrupt_diagnostic_result_stops_session) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_damaged_reply_no_mutation_replay (test_robotron1715w.FirmwareTests.test_damaged_reply_no_mutation_replay) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_diagnostic_workspace_and_artifacts (test_robotron1715w.FirmwareTests.test_diagnostic_workspace_and_artifacts) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_dropped_and_duplicated_command_bytes (test_robotron1715w.FirmwareTests.test_dropped_and_duplicated_command_bytes) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_fault_recovery_and_survey (test_robotron1715w.FirmwareTests.test_fault_recovery_and_survey) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_identity_and_no_ram (test_robotron1715w.FirmwareTests.test_identity_and_no_ram) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_lost_execution_replies_are_never_replayed (test_robotron1715w.FirmwareTests.test_lost_execution_replies_are_never_replayed) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_low_helper_and_failed_install (test_robotron1715w.FirmwareTests.test_low_helper_and_failed_install) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_payload_loss_duplication_and_reset_boundaries (test_robotron1715w.FirmwareTests.test_payload_loss_duplication_and_reset_boundaries) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_reset_during_write_invalidates_session (test_robotron1715w.FirmwareTests.test_reset_during_write_invalidates_session) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_serial_failure_does_not_stop_display_startup (test_robotron1715w.FirmwareTests.test_serial_failure_does_not_stop_display_startup) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_stack_fault_is_uncertain_and_never_replayed (test_robotron1715w.FirmwareTests.test_stack_fault_is_uncertain_and_never_replayed) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_stackless_return_and_hang (test_robotron1715w.FirmwareTests.test_stackless_return_and_hang) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_stages_build_id_and_bad_rom (test_robotron1715w.FirmwareTests.test_stages_build_id_and_bad_rom) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_w1_baseline_fallback (test_robotron1715w.FirmwareTests.test_w1_baseline_fallback) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_w3_cooperative_return_keeps_clock (test_robotron1715w.FirmwareTests.test_w3_cooperative_return_keeps_clock) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_w3_reproducible_and_headless (test_robotron1715w.FirmwareTests.test_w3_reproducible_and_headless) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_write_read_edges (test_robotron1715w.FirmwareTests.test_write_read_edges) ... skipped 'set RAVI_W_FIXTURE and RAVI_W_CAS for actual ROM tests'
+test_block_crc_fragmentation_and_resync (test_robotron1715w.WireTests.test_block_crc_fragmentation_and_resync) ... ok
+test_crc_and_resync (test_robotron1715w.WireTests.test_crc_and_resync) ... ok
+test_reproducible_2716 (test_robotron1715w.WireTests.test_reproducible_2716) ... ok
+test_w4_image (test_robotron1715w4.BuildTests.test_w4_image) ... ok
+test_abandoned_lock_resumes_scanning_without_reset (test_robotron1715w4.FirmwareTests.test_abandoned_lock_resumes_scanning_without_reset) ... skipped 'actual ROM fixture required'
+test_adapter_clock_skew_and_failed_write (test_robotron1715w4.FirmwareTests.test_adapter_clock_skew_and_failed_write) ... skipped 'actual ROM fixture required'
+test_all_speeds_headless_and_reconnect (test_robotron1715w4.FirmwareTests.test_all_speeds_headless_and_reconnect) ... skipped 'actual ROM fixture required'
+test_bad_rom_is_rejected (test_robotron1715w4.FirmwareTests.test_bad_rom_is_rejected) ... skipped 'actual ROM fixture required'
+test_continuous_transfers_and_corruption (test_robotron1715w4.FirmwareTests.test_continuous_transfers_and_corruption) ... skipped 'actual ROM fixture required'
+test_cooperative_result_at_default_speed (test_robotron1715w4.FirmwareTests.test_cooperative_result_at_default_speed) ... skipped 'actual ROM fixture required'
+test_gate_stale_token_and_timeout (test_robotron1715w4.FirmwareTests.test_gate_stale_token_and_timeout) ... skipped 'actual ROM fixture required'
+test_host_auto_falls_back_to_standard_rate (test_robotron1715w4.FirmwareTests.test_host_auto_falls_back_to_standard_rate) ... skipped 'actual ROM fixture required'
+test_lost_confirmation_ack_reconnects_without_replay (test_robotron1715w4.FirmwareTests.test_lost_confirmation_ack_reconnects_without_replay) ... skipped 'actual ROM fixture required'
+test_no_ram_serial_first (test_robotron1715w4.FirmwareTests.test_no_ram_serial_first) ... skipped 'actual ROM fixture required'
+test_release_and_speed_selection (test_robotron1715w4.FirmwareTests.test_release_and_speed_selection) ... skipped 'actual ROM fixture required'
+test_return_from_diagnostic_restarts_discovery (test_robotron1715w4.FirmwareTests.test_return_from_diagnostic_restarts_discovery) ... skipped 'actual ROM fixture required'
+test_uart_noise_and_stalled_transmitter_recover (test_robotron1715w4.FirmwareTests.test_uart_noise_and_stalled_transmitter_recover) ... skipped 'actual ROM fixture required'
+test_exhaustive (test_robotron1715w4_crc.CrcTests.test_exhaustive) ... skipped 'set RAVI_W_EMULATOR for CPU CRC proof'
+test_error_does_not_retry (test_robotron_handoff.HandoffTests.test_error_does_not_retry) ... ok
+test_keeps_first_guest_request (test_robotron_handoff.HandoffTests.test_keeps_first_guest_request) ... ok
+test_protected_entry (test_robotron_handoff.HandoffTests.test_protected_entry) ... ok
+test_boot_contract_mismatch_is_rejected (test_targets.TargetTests.test_boot_contract_mismatch_is_rejected) ... ok
+test_completion_deadline_is_not_extended_by_duplicate_started (test_targets.TargetTests.test_completion_deadline_is_not_extended_by_duplicate_started) ... ok
+test_juku_call_forces_call_mode_and_invalidates_after_uncertainty (test_targets.TargetTests.test_juku_call_forces_call_mode_and_invalidates_after_uncertainty) ... ok
+test_lost_return_is_unknown_and_does_not_auto_reexecute (test_targets.TargetTests.test_lost_return_is_unknown_and_does_not_auto_reexecute) ... ok
+test_lost_run_ack_replays_same_id_without_second_side_effect (test_targets.TargetTests.test_lost_run_ack_replays_same_id_without_second_side_effect) ... ok
+test_new_boot_during_call_prevents_replay (test_targets.TargetTests.test_new_boot_during_call_prevents_replay) ... ok
+test_no_replay_capability_never_retries_uncertain_run (test_targets.TargetTests.test_no_replay_capability_never_retries_uncertain_run) ... ok
+test_non_juku_layout_chunked_verified_transfer_and_call (test_targets.TargetTests.test_non_juku_layout_chunked_verified_transfer_and_call) ... ok
+test_range_and_capability_rejection_precede_any_wire_write (test_targets.TargetTests.test_range_and_capability_rejection_precede_any_wire_write) ... ok
+test_repaired_frame_crc_cannot_hide_wrong_read_or_write_ack (test_targets.TargetTests.test_repaired_frame_crc_cannot_hide_wrong_read_or_write_ack) ... ok
+test_reserved_regions_and_address_wrap (test_targets.TargetTests.test_reserved_regions_and_address_wrap) ... ok
+test_duplicate_and_borrow_have_explicit_ownership (test_transport.FDTransportTests.test_duplicate_and_borrow_have_explicit_ownership) ... ok
+test_bad_format_rejected_before_open (test_transport.SerialTransportTests.test_bad_format_rejected_before_open) ... ok
+test_odd_parity_two_stop_bits_requested_without_flow_control (test_transport.SerialTransportTests.test_odd_parity_two_stop_bits_requested_without_flow_control) ... ok
+test_raw_8n1_configuration_and_restore (test_transport.SerialTransportTests.test_raw_8n1_configuration_and_restore) ... ok
+test_close_releases_fd_even_if_restore_fails (test_transport.StreamContractTests.test_close_releases_fd_even_if_restore_fails) ... ok
+test_idle_after_reply_does_not_report_disconnect (test_transport.StreamContractTests.test_idle_after_reply_does_not_report_disconnect) ... ok
+test_initialization_failure_releases_fd (test_transport.StreamContractTests.test_initialization_failure_releases_fd) ... ok
+test_logs_preserve_exact_stream_and_attempted_tx (test_transport.StreamContractTests.test_logs_preserve_exact_stream_and_attempted_tx) ... ok
+test_serial_fragmentation_and_idle_poll (test_transport.StreamContractTests.test_serial_fragmentation_and_idle_poll) ... ok
+test_serial_read_transient_race_and_eof (test_transport.StreamContractTests.test_serial_read_transient_race_and_eof) ... ok
+test_serial_short_writes_and_transient_races (test_transport.StreamContractTests.test_serial_short_writes_and_transient_races) ... ok
+test_serial_write_has_one_deadline_despite_partial_progress (test_transport.StreamContractTests.test_serial_write_has_one_deadline_despite_partial_progress) ... ok
+test_serial_zero_write_is_not_an_infinite_loop (test_transport.StreamContractTests.test_serial_zero_write_is_not_an_infinite_loop) ... ok
+test_socket_idle_fragmentation_eof_and_write_timeout_independence (test_transport.StreamContractTests.test_socket_idle_fragmentation_eof_and_write_timeout_independence) ... ok
+test_second_owner_rejected_and_lock_released (test_transport_exclusive.ExclusiveSerialTests.test_second_owner_rejected_and_lock_released) ... ok
+test_corrupt_ack_never_hands_off (test_wm_handoff.Handoff.test_corrupt_ack_never_hands_off) ... ok
+test_lost_ack_never_replayed (test_wm_handoff.Handoff.test_lost_ack_never_replayed) ... ok
+test_runtime_bytes_stay_unread (test_wm_handoff.Handoff.test_runtime_bytes_stay_unread) ... ok
+
+----------------------------------------------------------------------
+Ran 300 tests in 30.862s
+
+OK (skipped=48)

@@ -1,0 +1,1 @@
+synthetic-monitor: verified transfer, simulated A=42

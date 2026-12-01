@@ -1050,3 +1050,18 @@ legacy probe executions with the expected call registers, staging bounds and
 register preservation, and sector writer success/timeout/overflow/seek failure.
 These are distinct from a physical cold-boot test, which requires restarting
 PC004 with the prepared disk inserted.
+
+## Offline ESDI initialization experiment kit
+
+The [initialization report](../../reports/pc004-2026-12-01-esdi-init-experiments/README.md)
+records a successful Model 80 reference-disk configuration and read-only BIOS
+query in 86Box, real IBM BIOS control-flow tests, and sixteen bounded raw-init
+profiles. `prepare_esdi_init.py` builds both receiver variants, a DOS BIOS probe
+and a pristine reference-image copy without opening a hardware port.
+
+`run_esdi_info.py --init-profile NAME` selects one prepared experiment;
+`run_esdi_init_campaign.py` runs the bounded matrix later on an explicitly
+selected port and stops on transport/protocol/restoration failures. These
+retain the existing exact disabled-inventory guard and POS restoration.
+`capture_success` is separate from `device_configuration_success`. Consult the
+report for the configured-BIOS path, emulator limitations and reproduction.

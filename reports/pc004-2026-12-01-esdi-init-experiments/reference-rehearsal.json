@@ -1,0 +1,116 @@
+{
+  "success": true,
+  "hardware_executed": false,
+  "required_emulator_source_pin": "ba20e1d55b25e524341dd79b3b44c03c6ab33c19",
+  "emulator_sha256": "5194c0c718cfc58fcbf2dfe5dd1a72b2e387714e165f6dbdf518abd4c5415529",
+  "reference_sha256_before": "d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5",
+  "geometry": {
+    "cylinders": 583,
+    "heads": 7,
+    "sectors": 35,
+    "synthetic_fixture_not_measured_drive_geometry": true
+  },
+  "machine": {
+    "ok": true,
+    "protocol": 1,
+    "version": "7.0",
+    "machine": "ibmps2_m80_type1",
+    "machine_name": "[MCA] IBM PS/2 model 80 (type 1)",
+    "cpu_family": "i386DX",
+    "cpu": "16",
+    "cpu_hz": 16000000,
+    "mem_kb": 2048,
+    "video": "internal",
+    "sound": "none",
+    "hdd": [
+      {
+        "index": 0,
+        "file": "/home/ddanila/fun/ravi/build/esdi-reference-final/vm/synthetic.img",
+        "cylinders": 583,
+        "heads": 7,
+        "sectors": 35
+      }
+    ],
+    "floppy": [],
+    "cdrom": [],
+    "serial": [
+      {
+        "port": 1,
+        "device": "automation",
+        "baud": 0,
+        "data_bits": 0,
+        "parity": 0,
+        "stop_bits": 0,
+        "pos": 0,
+        "oldest": 0,
+        "last_ms": 0,
+        "pending": 0,
+        "dtr": 0,
+        "rts": 0,
+        "break": 0,
+        "cts": 1,
+        "dsr": 1,
+        "dcd": 1,
+        "ri": 0
+      }
+    ],
+    "hard_resets": 1,
+    "soft_resets": 0,
+    "last_reset_ms": 0,
+    "speed_percent": -1,
+    "ms": 0,
+    "frames": 0,
+    "held": true,
+    "paused": true,
+    "w": 0,
+    "h": 0
+  },
+  "configured_state": {
+    "int13": "0e227000",
+    "int76": "f40900dc",
+    "bda_disks": "01"
+  },
+  "configured_slots": [
+    {
+      "slot": 1,
+      "pos": "ff dd 55 17 00 80 00 00"
+    },
+    {
+      "slot": 2,
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 3,
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 4,
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 5,
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 6,
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 7,
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 8,
+      "pos": "ff ff ff ff ff ff ff ff"
+    }
+  ],
+  "configuration_registers_ax_bx_cx_dx_flags": [
+    1,
+    687,
+    0,
+    128,
+    662
+  ],
+  "probe_sha256": "b6795bfce49c6b65292ce37496813a168547672af2232ed33c40f3e78646c0ca",
+  "reference_sha256_after": "d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5"
+}

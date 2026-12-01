@@ -31,6 +31,7 @@ class EsdiTests(unittest.TestCase):
         buffer_dma=0,
         blocks=1,
         buffer_output=True,
+        experiment=None,
     ):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "code.bin"
@@ -52,6 +53,7 @@ class EsdiTests(unittest.TestCase):
                     f"-DHARD_RESET={int(hard_reset)}",
                     f"-DWAIT_PENDING={int(wait)}",
                     "-DPOLL_LIMIT=200",
+                    *[f"-D{k}={v}" for k, v in (experiment or {}).items()],
                     "tools/ps2_basic/esdi_info.asm",
                     "-o",
                     str(path),
@@ -96,6 +98,7 @@ class EsdiTests(unittest.TestCase):
         output = bytearray()
         port_writes, cmds, acks = [], [], []
         command = []
+        accepting = [False]
         resets = []
         aborts = []
         interrupted = [False]
@@ -134,9 +137,19 @@ class EsdiTests(unittest.TestCase):
                 self.assertEqual(bytes(pos), original)
                 self.assertEqual(current[0], 0)
                 return 0 if fault == "uart" else 0x20
-            self.assertEqual(pos[58:60], bytes([0x15, 0x2F]))
+            self.assertEqual(
+                pos[58:60],
+                bytes(
+                    [
+                        (experiment or {}).get("TEMP_POS2", 0x15),
+                        (experiment or {}).get("TEMP_POS3", 0x2F),
+                    ]
+                ),
+            )
             self.assertEqual(em.reg_read(x86.UC_X86_REG_EFLAGS) & 0x200, 0)
             if port == 0x3512:
+                if fault == "second_reset_busy" and len(resets) == 2 and not pending[0]:
+                    return 0x10
                 if fault == "reset_busy" and not pending[0] and not resets:
                     return 0x32
                 if fault == "reset_in_progress" and not pending[0] and not resets:
@@ -153,6 +166,12 @@ class EsdiTests(unittest.TestCase):
                     return 4
                 if fault == "no_irq" and len(cmds):
                     return 0x20
+                if accepting[0]:
+                    if fault == "busy_lost":
+                        return 0
+                    if fault == "first_full":
+                        return 0x14
+                    return 0x10
                 if pending[0]:
                     return (
                         (0x41 if not interrupted[0] else 0)
@@ -229,7 +248,7 @@ class EsdiTests(unittest.TestCase):
             if port == 0x3512:
                 self.assertTrue(hard_reset)
                 self.assertEqual(size, 1)
-                self.assertEqual(val, 0x80 if not resets else 0)
+                self.assertEqual(val, 0x80 if len(resets) % 2 == 0 else 0)
                 resets.append(val)
                 if val == 0:
                     pending[0] = True
@@ -239,7 +258,9 @@ class EsdiTests(unittest.TestCase):
                 return
             if port == 0x3513:
                 if val == 0xE4:
-                    self.assertTrue(reset)
+                    self.assertTrue(
+                        reset or (experiment or {}).get("SECOND_SOFT_RESET")
+                    )
                     self.assertFalse(pending[0])
                     resets.append(val)
                     pending[0] = True
@@ -264,6 +285,7 @@ class EsdiTests(unittest.TestCase):
                     self.assertIn(val, (1, 0x21, 0xE1))
                     self.assertFalse(pending[0])
                     command.clear()
+                    accepting[0] = True
                 return
             self.assertEqual(port, 0x3510)
             self.assertEqual(size, 2)
@@ -288,6 +310,7 @@ class EsdiTests(unittest.TestCase):
                         (0x0600 | info_cmd, 0x0620 | info_cmd, 0x06E0 | info_cmd),
                     )
                     self.assertEqual(command[1], 6 if info_cmd == 18 else 0)
+                accepting[0] = False
                 cmds.append(tuple(command))
                 dev = command[0] & 0xE0
                 isr[0] = dev | 1
@@ -347,7 +370,38 @@ class EsdiTests(unittest.TestCase):
             return
         self.assertEqual(output[191:], bytes([0x14, 0x27, 0]))
         if hard_reset and fault != "inventory":
-            self.assertEqual(resets, [0x80, 0])
+            self.assertEqual(
+                resets,
+                [0x80, 0, 0xE4]
+                if (experiment or {}).get("SECOND_SOFT_RESET")
+                and fault != "second_reset_busy"
+                else [0x80, 0]
+                * (
+                    1
+                    if fault in ("reset_timeout", "second_reset_busy")
+                    else (experiment or {}).get("RESET_COUNT", 1)
+                ),
+            )
+        if experiment:
+            if fault == "second_reset_busy":
+                self.assertEqual(cmds, [])
+                self.assertEqual(output[111], 2)
+                self.assertEqual(output[151], 255)
+            elif fault == "reset_timeout":
+                self.assertEqual(cmds, [])
+                self.assertEqual(output[111], 4)
+                self.assertEqual(output[151], 255)
+            elif fault in ("busy_lost", "first_full"):
+                self.assertEqual(cmds, [])
+                self.assertEqual(
+                    output[151 if experiment.get("RESET_THEN_QUERY") else 111], 8
+                )
+            else:
+                self.assertEqual(cmds, [(0x0609, 0)] if query else [])
+                self.assertEqual(
+                    output[151 if experiment.get("RESET_THEN_QUERY") else 111], 0
+                )
+            return bytes(output)
         if adapter:
             self.assertEqual(cmds, [(0x06E0 | info_cmd, 6 if info_cmd == 18 else 0)])
             self.assertEqual(acks, [0xE2] if fault == "no_irq" else [0xE2, 0xE2])
@@ -425,6 +479,61 @@ class EsdiTests(unittest.TestCase):
             if query:
                 self.assertEqual(output[111], 0)
                 self.assertEqual(output[151], 255 if verify else 0)
+
+    def test_init_profiles(self):
+        import sys
+
+        sys.path.insert(0, "tools/ps2_basic")
+        from esdi_init_profiles import PROFILES, definitions
+
+        for name in PROFILES:
+            if name == "baseline":
+                continue
+            defs = definitions(name)
+            if "SETTLE_POLLS" in defs:
+                defs["SETTLE_POLLS"] = 20
+            with self.subTest(profile=name):
+                self.emulate(
+                    query=bool(defs["QUERY"]),
+                    reset=bool(defs.get("SOFT_RESET")),
+                    hard_reset=bool(defs.get("HARD_RESET")),
+                    experiment=defs,
+                )
+
+    def test_strict_handshake_faults(self):
+        for fault in ("busy_lost", "first_full"):
+            with self.subTest(fault=fault):
+                self.emulate(
+                    query=True,
+                    fault=fault,
+                    experiment={"STRICT_HANDSHAKE": 1, "DEVICE_ZERO_ONLY": 1},
+                )
+
+    def test_combined_reset_timeout_never_queries(self):
+        self.emulate(
+            query=True,
+            hard_reset=True,
+            fault="reset_timeout",
+            experiment={
+                "RESET_THEN_QUERY": 1,
+                "DEVICE_ZERO_ONLY": 1,
+                "BIOS_RESET_PULSE": 1,
+            },
+        )
+
+    def test_combined_soft_reset_refuses_busy(self):
+        self.emulate(
+            query=True,
+            hard_reset=True,
+            fault="second_reset_busy",
+            experiment={
+                "RESET_THEN_QUERY": 1,
+                "DEVICE_ZERO_ONLY": 1,
+                "RESET_COUNT": 2,
+                "SECOND_SOFT_RESET": 1,
+                "BIOS_RESET_PULSE": 1,
+            },
+        )
 
     def test_reset_completion(self):
         self.emulate()

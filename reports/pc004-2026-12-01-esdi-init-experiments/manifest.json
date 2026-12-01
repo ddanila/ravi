@@ -1,0 +1,444 @@
+{
+  "hardware_executed": false,
+  "payloads": [
+    {
+      "profile": "baseline",
+      "backend": "basic",
+      "definitions": {
+        "QUERY": 1
+      },
+      "file": "baseline.basic.bin",
+      "bytes": 1024,
+      "sha256": "7b5bc55d910670b208c4ad8469d0347ac5f7c0fd92b1187f10e974ddbf5cf084"
+    },
+    {
+      "profile": "baseline",
+      "backend": "monitor",
+      "definitions": {
+        "QUERY": 1
+      },
+      "file": "baseline.monitor.bin",
+      "bytes": 920,
+      "sha256": "58d332e9cf22c2dc05995fd5b6ad95327f0ba9cc8f381fa01d6c2643eb2a9131"
+    },
+    {
+      "profile": "device0",
+      "backend": "basic",
+      "definitions": {
+        "DEVICE_ZERO_ONLY": 1,
+        "QUERY": 1
+      },
+      "file": "device0.basic.bin",
+      "bytes": 1024,
+      "sha256": "61a3c87b83a1c17adbea20b72d639fc393ea2a631a4df85904deeb89dbc55bad"
+    },
+    {
+      "profile": "device0",
+      "backend": "monitor",
+      "definitions": {
+        "DEVICE_ZERO_ONLY": 1,
+        "QUERY": 1
+      },
+      "file": "device0.monitor.bin",
+      "bytes": 911,
+      "sha256": "7369101c2274a4620198a8fc40fb96d11520e111d9eae6a5ac281dffc6035293"
+    },
+    {
+      "profile": "bios-handshake",
+      "backend": "basic",
+      "definitions": {
+        "STRICT_HANDSHAKE": 1,
+        "DEVICE_ZERO_ONLY": 1,
+        "QUERY": 1
+      },
+      "file": "bios-handshake.basic.bin",
+      "bytes": 1024,
+      "sha256": "38233addf9b31c055f3929b0fc78cfcf3563593b6889e2fa81b5db64672003d0"
+    },
+    {
+      "profile": "bios-handshake",
+      "backend": "monitor",
+      "definitions": {
+        "STRICT_HANDSHAKE": 1,
+        "DEVICE_ZERO_ONLY": 1,
+        "QUERY": 1
+      },
+      "file": "bios-handshake.monitor.bin",
+      "bytes": 943,
+      "sha256": "23e8e451e7e7b2343c421ca2907aa0faa35610e1748c91c6cd8ee1cb71f79fe8"
+    },
+    {
+      "profile": "settled-query",
+      "backend": "basic",
+      "definitions": {
+        "SETTLE_POLLS": 1000000,
+        "DEVICE_ZERO_ONLY": 1,
+        "QUERY": 1
+      },
+      "file": "settled-query.basic.bin",
+      "bytes": 1024,
+      "sha256": "a4518b53274181278e9ba5709686e4da3d9bd595c2e7a01e313a9f5554a6ae05"
+    },
+    {
+      "profile": "settled-query",
+      "backend": "monitor",
+      "definitions": {
+        "SETTLE_POLLS": 1000000,
+        "DEVICE_ZERO_ONLY": 1,
+        "QUERY": 1
+      },
+      "file": "settled-query.monitor.bin",
+      "bytes": 924,
+      "sha256": "635a198f29923f89bbe05d21fb71a0dd6f51e08a02b160098bd83936a255545a"
+    },
+    {
+      "profile": "bios-reset",
+      "backend": "basic",
+      "definitions": {
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "QUERY": 0
+      },
+      "file": "bios-reset.basic.bin",
+      "bytes": 1024,
+      "sha256": "cf0446378ab52546266096466a30da3d53fb78fe2d9747fcaac474b6f3162e3a"
+    },
+    {
+      "profile": "bios-reset",
+      "backend": "monitor",
+      "definitions": {
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "QUERY": 0
+      },
+      "file": "bios-reset.monitor.bin",
+      "bytes": 882,
+      "sha256": "cf9f9ed81dee619711b70672fa3b74951386b7c65acca257bfecb1fb4f3367e8"
+    },
+    {
+      "profile": "bios-reset-query",
+      "backend": "basic",
+      "definitions": {
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "RESET_THEN_QUERY": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "bios-reset-query.basic.bin",
+      "bytes": 1024,
+      "sha256": "ad632fb63218b691ea9886047967abefe5f2322cbff145b8132485ad6162874a"
+    },
+    {
+      "profile": "bios-reset-query",
+      "backend": "monitor",
+      "definitions": {
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "RESET_THEN_QUERY": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "bios-reset-query.monitor.bin",
+      "bytes": 1005,
+      "sha256": "03477bdbd7aca058bca72dc148dde2f49628a3141c5fc9d7ebb6a76fdf5f8415"
+    },
+    {
+      "profile": "bios-reset-strict-query",
+      "backend": "basic",
+      "definitions": {
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "RESET_THEN_QUERY": 1,
+        "STRICT_HANDSHAKE": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "bios-reset-strict-query.basic.bin",
+      "bytes": 1024,
+      "sha256": "6efc55826f4274614bb7a39afca8d120ae7d584fb781d3dbdc6d80d91f713b04"
+    },
+    {
+      "profile": "bios-reset-strict-query",
+      "backend": "monitor",
+      "definitions": {
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "RESET_THEN_QUERY": 1,
+        "STRICT_HANDSHAKE": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "bios-reset-strict-query.monitor.bin",
+      "bytes": 1037,
+      "sha256": "71473082d5ee41eb98e5a815bf8c3713ad3dac9539900f61244bf27174272dc1"
+    },
+    {
+      "profile": "bios-reset-settled-query",
+      "backend": "basic",
+      "definitions": {
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "RESET_THEN_QUERY": 1,
+        "STRICT_HANDSHAKE": 1,
+        "SETTLE_POLLS": 1000000,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "bios-reset-settled-query.basic.bin",
+      "bytes": 1024,
+      "sha256": "c79697dd0e0b0bfb014df04fe70a71cf2c715dd7b8e2d0a71ebfe8a4e46f6012"
+    },
+    {
+      "profile": "bios-reset-settled-query",
+      "backend": "monitor",
+      "definitions": {
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "RESET_THEN_QUERY": 1,
+        "STRICT_HANDSHAKE": 1,
+        "SETTLE_POLLS": 1000000,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "bios-reset-settled-query.monitor.bin",
+      "bytes": 1050,
+      "sha256": "6859dd767658a41fa5e06f3c2a35be9983ca824d9b1c57383ad7bf08a64d3dca"
+    },
+    {
+      "profile": "double-bios-reset-query",
+      "backend": "basic",
+      "definitions": {
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "RESET_THEN_QUERY": 1,
+        "RESET_COUNT": 2,
+        "STRICT_HANDSHAKE": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "double-bios-reset-query.basic.bin",
+      "bytes": 1024,
+      "sha256": "459d533009b094aa06ae0baaf123f85c37ef43f97b77aff256888fbc11b8147f"
+    },
+    {
+      "profile": "double-bios-reset-query",
+      "backend": "monitor",
+      "definitions": {
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "RESET_THEN_QUERY": 1,
+        "RESET_COUNT": 2,
+        "STRICT_HANDSHAKE": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "double-bios-reset-query.monitor.bin",
+      "bytes": 1045,
+      "sha256": "c0ee4a8270c1c33207f38973172cb7be94d1929ff11839df20adfe93ffff8735"
+    },
+    {
+      "profile": "hardware-soft-query",
+      "backend": "basic",
+      "definitions": {
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "RESET_THEN_QUERY": 1,
+        "RESET_COUNT": 2,
+        "SECOND_SOFT_RESET": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "hardware-soft-query.basic.bin",
+      "bytes": 1024,
+      "sha256": "db225185dc8369f6c7bfd4cefdf4be7057c750ac2284df6964f2a93ab288a6b0"
+    },
+    {
+      "profile": "hardware-soft-query",
+      "backend": "monitor",
+      "definitions": {
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "RESET_THEN_QUERY": 1,
+        "RESET_COUNT": 2,
+        "SECOND_SOFT_RESET": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "hardware-soft-query.monitor.bin",
+      "bytes": 1052,
+      "sha256": "b0168e6e1c1777a815d4d830e4af0cdf7a330e87c60646a5031ba5e5f0402122"
+    },
+    {
+      "profile": "burst8-query",
+      "backend": "basic",
+      "definitions": {
+        "TEMP_POS3": 31,
+        "DEVICE_ZERO_ONLY": 1,
+        "QUERY": 1
+      },
+      "file": "burst8-query.basic.bin",
+      "bytes": 1024,
+      "sha256": "4548d581b7ae6831430a04ec0c51f3e446abe5e3bb8458fb2bac70806abe9f83"
+    },
+    {
+      "profile": "burst8-query",
+      "backend": "monitor",
+      "definitions": {
+        "TEMP_POS3": 31,
+        "DEVICE_ZERO_ONLY": 1,
+        "QUERY": 1
+      },
+      "file": "burst8-query.monitor.bin",
+      "bytes": 911,
+      "sha256": "2309cdb798884575adb215a5c18ce3ee8d6a27bce2a424a53808d65671bac172"
+    },
+    {
+      "profile": "fairness-query",
+      "backend": "basic",
+      "definitions": {
+        "TEMP_POS2": 85,
+        "DEVICE_ZERO_ONLY": 1,
+        "QUERY": 1
+      },
+      "file": "fairness-query.basic.bin",
+      "bytes": 1024,
+      "sha256": "17769b6a266da5d9cc6e25abecbb8b4bcb1db65c4692fcc57cebee5488bb3fae"
+    },
+    {
+      "profile": "fairness-query",
+      "backend": "monitor",
+      "definitions": {
+        "TEMP_POS2": 85,
+        "DEVICE_ZERO_ONLY": 1,
+        "QUERY": 1
+      },
+      "file": "fairness-query.monitor.bin",
+      "bytes": 911,
+      "sha256": "849baeb31af0ac6d3f92368dbfeaf50df11826cc7a21ee356964d97b56a00e13"
+    },
+    {
+      "profile": "reference-pos-query",
+      "backend": "basic",
+      "definitions": {
+        "TEMP_POS2": 85,
+        "TEMP_POS3": 31,
+        "DEVICE_ZERO_ONLY": 1,
+        "QUERY": 1
+      },
+      "file": "reference-pos-query.basic.bin",
+      "bytes": 1024,
+      "sha256": "8f2098a4f25a671c3c5049c3ba82fe5f2fdd1752bdaaa624ac8f9628617a69fc"
+    },
+    {
+      "profile": "reference-pos-query",
+      "backend": "monitor",
+      "definitions": {
+        "TEMP_POS2": 85,
+        "TEMP_POS3": 31,
+        "DEVICE_ZERO_ONLY": 1,
+        "QUERY": 1
+      },
+      "file": "reference-pos-query.monitor.bin",
+      "bytes": 911,
+      "sha256": "64ea20939c7ef19dc80fa6634867d9e5488acf0059e06ebdf843fd737a33c1c9"
+    },
+    {
+      "profile": "reference-pos-reset-query",
+      "backend": "basic",
+      "definitions": {
+        "TEMP_POS2": 85,
+        "TEMP_POS3": 31,
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "RESET_THEN_QUERY": 1,
+        "STRICT_HANDSHAKE": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "reference-pos-reset-query.basic.bin",
+      "bytes": 1024,
+      "sha256": "4fe206c2644d39f2057da66b4ad56a452932897bbaa9ff58a3bb5f2f309daa51"
+    },
+    {
+      "profile": "reference-pos-reset-query",
+      "backend": "monitor",
+      "definitions": {
+        "TEMP_POS2": 85,
+        "TEMP_POS3": 31,
+        "HARD_RESET": 1,
+        "BIOS_RESET_PULSE": 1,
+        "RESET_THEN_QUERY": 1,
+        "STRICT_HANDSHAKE": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "reference-pos-reset-query.monitor.bin",
+      "bytes": 1037,
+      "sha256": "ef4d5a0a6201cff832b8d3c01f44e1dc5f5bb76e5a3b60bcc614185e69a0784f"
+    },
+    {
+      "profile": "long-reset-query",
+      "backend": "basic",
+      "definitions": {
+        "HARD_RESET": 1,
+        "RESET_THEN_QUERY": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "long-reset-query.basic.bin",
+      "bytes": 1024,
+      "sha256": "8256c1f8584e5cc876f39680bb1a8c3d41b79d75ea07e0fa4f499c7233774e70"
+    },
+    {
+      "profile": "long-reset-query",
+      "backend": "monitor",
+      "definitions": {
+        "HARD_RESET": 1,
+        "RESET_THEN_QUERY": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "long-reset-query.monitor.bin",
+      "bytes": 1010,
+      "sha256": "5a0e3bdc9e0ee4a9c8112f2ab152f6e32a83f33f575aab4fb5fe6cef50526da7"
+    },
+    {
+      "profile": "soft-reset-query",
+      "backend": "basic",
+      "definitions": {
+        "SOFT_RESET": 1,
+        "RESET_THEN_QUERY": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "soft-reset-query.basic.bin",
+      "bytes": 1024,
+      "sha256": "61d7a0a909d6bd38eb0dc32b1dd6948332189f58b23eb74c80be5e2e9cef04ac"
+    },
+    {
+      "profile": "soft-reset-query",
+      "backend": "monitor",
+      "definitions": {
+        "SOFT_RESET": 1,
+        "RESET_THEN_QUERY": 1,
+        "QUERY": 1,
+        "DEVICE_ZERO_ONLY": 1
+      },
+      "file": "soft-reset-query.monitor.bin",
+      "bytes": 983,
+      "sha256": "c3abbfbe8d9a81fed00f940c96913b1385d560e31d05d99cbd6efb1f354911d7"
+    }
+  ],
+  "dos_probe": {
+    "file": "ESDIBIOS.COM",
+    "bytes": 463,
+    "sha256": "b6795bfce49c6b65292ce37496813a168547672af2232ed33c40f3e78646c0ca"
+  },
+  "reference_disk": {
+    "file": "REFDISK.IMG",
+    "source": "https://www.ardent-tool.com/disks/rf7080a.zip",
+    "bytes": 1474560,
+    "sha256": "d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5"
+  }
+}
