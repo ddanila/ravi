@@ -110,12 +110,9 @@ def program_dma(automation, address, length, reading):
             automation.command(f"iow 0x1a 1 {value:#x}")
 
 
-def verify_sector_read(automation):
-    automation.command("step 4000")
-    address = 0x20000
-    automation.command(f"memw {address:#x} {bytes(512).hex()}")
-    program_dma(automation, address, 512, reading=True)
-    submit_command(automation, 1, (0x4201, 1, 3, 0))
+def transfer_sector(automation, address, rba, reading, expected_isr=1):
+    program_dma(automation, address, 512, reading)
+    submit_command(automation, 1, (0x4201 if reading else 0x4602, 1, rba, 0))
     wait_status(automation, 3, 3)
     isr = read_port(automation, 0x3513)
     if isr != 0x0B:
@@ -124,15 +121,47 @@ def verify_sector_read(automation):
     automation.command("iow 0x3512 1 2")
     wait_status(automation, 1, 1)
     isr = read_port(automation, 0x3513)
-    if isr != 1:
-        raise RuntimeError(f"Unexpected disk read completion: {isr:02x}")
+    if isr != expected_isr:
+        raise RuntimeError(f"Unexpected disk transfer completion: {isr:02x}")
+    # Disk operations may publish a status block after raising the interrupt.
+    automation.command("step 1")
+    if read_port(automation, 0x3512) & 8:
+        word = read_port(automation, 0x3510, 2)
+        count = word >> 8
+        if not 1 <= count <= 7:
+            raise RuntimeError(f"Unexpected disk status length: {word:04x}")
+        for _ in range(count - 1):
+            wait_status(automation, 8, 8)
+            read_port(automation, 0x3510, 2)
     automation.command("iow 0x3512 1 0")
     automation.command("iow 0x18 1 0x95")
     automation.command("iow 0x3513 1 2")
+
+
+def verify_sector_read(automation, write=False, protected=False):
+    automation.command("step 4000")
+    address = 0x20000
+    rba = 7 if write else 3
+    if write:
+        automation.command(f"memw {address:#x} {SECTOR_PATTERN.hex()}")
+        transfer_sector(
+            automation,
+            address,
+            rba,
+            reading=False,
+            expected_isr=0x0C if protected else 1,
+        )
+        if protected:
+            print("Firmware rejected Write Data on a write-protected disk")
+            return
+    automation.command(f"memw {address:#x} {bytes(512).hex()}")
+    transfer_sector(automation, address, rba, reading=True)
     data = automation.command(f"memr {address:#x} 512")["data"]
     if bytes.fromhex(data) != SECTOR_PATTERN:
-        raise RuntimeError("Read Data did not return the seeded disk sector")
-    print("Verified firmware Read Data and DMA for RBA 3")
+        raise RuntimeError("Read Data did not return the expected disk sector")
+    print(
+        f"Verified firmware {'Write and Read' if write else 'Read'} Data for RBA {rba}"
+    )
 
 
 def verify_buffer_dma(automation):
@@ -191,11 +220,20 @@ def main():
     modes.add_argument("--get-pos", action="store_true")
     modes.add_argument("--wrap", action="store_true")
     modes.add_argument("--sector-read", action="store_true")
+    modes.add_argument("--sector-write", action="store_true")
+    parser.add_argument("--write-protected", action="store_true")
     args = parser.parse_args()
+    if args.write_protected and not args.sector_write:
+        parser.error("--write-protected requires --sector-write")
     with tempfile.TemporaryDirectory(prefix="esdi-mca-vm-") as directory:
         vm = Path(directory)
         config = CONFIG + "\n[Storage controllers]\nhdc_1 = esdi_firmware_mca\n"
-        if args.config_fault or args.config_healthy or args.sector_read:
+        if (
+            args.config_fault
+            or args.config_healthy
+            or args.sector_read
+            or args.sector_write
+        ):
             disk = vm / "test-drive.img"
             with disk.open("wb") as stream:
                 stream.truncate(583 * 7 * 35 * 512)
@@ -204,7 +242,7 @@ def main():
                     stream.write(SECTOR_PATTERN)
             config += f"""
 [Hard disks]
-hdd_01_parameters = 35, 7, 583, 1, esdi
+hdd_01_parameters = 35, 7, 583, {int(args.write_protected or not args.sector_write)}, esdi
 hdd_01_fn = {disk}
 hdd_01_esdi_channel = 0
 """
@@ -249,6 +287,7 @@ hdd_01_esdi_channel = 0
                             or args.get_pos
                             or args.wrap
                             or args.sector_read
+                            or args.sector_write
                         ):
                             a.command("step 10000")
                         for slot in range(8):
@@ -289,9 +328,27 @@ hdd_01_esdi_channel = 0
                             verify_pos(a, slot)
                         if args.wrap:
                             verify_wrap(a)
-                        if args.sector_read:
-                            verify_sector_read(a)
+                        if args.sector_read or args.sector_write:
+                            verify_sector_read(
+                                a,
+                                write=args.sector_write,
+                                protected=args.write_protected,
+                            )
                         a.command("quit")
+                        proc.wait(timeout=10)
+                        if args.sector_write:
+                            with disk.open("rb") as stream:
+                                stream.seek(7 * 512)
+                                expected = (
+                                    bytes(512)
+                                    if args.write_protected
+                                    else SECTOR_PATTERN
+                                )
+                                if stream.read(512) != expected:
+                                    raise RuntimeError(
+                                        "Written sector did not persist in the image"
+                                    )
+                            print("Verified RBA 7 after VM shutdown")
                     finally:
                         a.close()
                 finally:
