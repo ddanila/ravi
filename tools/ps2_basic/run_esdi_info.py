@@ -227,7 +227,12 @@ def main():
             send.transfer(fd, build("map.asm"), execute=True)
             snapshot = receive(fd, length=1296)
             (args.output / "map.bin").write_bytes(snapshot)
-            report["map"] = validate_map(snapshot, backend=args.backend)
+            # Information commands use only the payload's local data and stack.
+            # Keep the original broad scratch guard for adapter-buffer DMA.
+            report["map"] = validate_map(
+                snapshot, backend=args.backend,
+                scratch_regions=((0x20000, 0xA0000),) if buffer_dma else (),
+            )
             report["bios_disk_count"] = snapshot[16 + 0x75]
             if buffer_dma:
                 send.transfer(fd, build("buffer_prepare.asm"), execute=True)

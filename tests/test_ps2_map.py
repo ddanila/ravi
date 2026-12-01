@@ -38,6 +38,16 @@ class MapValidationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_map(data)
 
+    def test_register_only_operation_does_not_claim_upper_scratch(self):
+        data = self.snapshot()
+        struct.pack_into("<HH", data, 272 + 4 * 0xEC, 0xC, 0x86CC)
+        validate_map(data, scratch_regions=())
+        with self.assertRaisesRegex(ValueError, "Interrupt vector"):
+            validate_map(data)
+        struct.pack_into("<H", data, 4, 0x2000)
+        with self.assertRaises(ValueError):
+            validate_map(data, scratch_regions=())
+
     def test_changed_limits(self):
         for offset in (16 + 0x13, 16 + 0x0E):
             with self.subTest(offset=offset):

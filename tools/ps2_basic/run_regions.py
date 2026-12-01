@@ -15,7 +15,12 @@ from pathlib import Path
 import send
 
 
-def validate_map(data, backend="basic"):
+def validate_map(data, backend="basic", *, scratch_regions=((0x20000, 0xA0000),)):
+    """Check layout and reject interrupt targets in memory this operation uses.
+
+    The default retains the RAM-test guard. Register-only diagnostics may pass
+    an empty tuple when their payload uses no upper-conventional scratch.
+    """
     if len(data) != 1296 or data[:4] != b"MAP1":
         raise ValueError("Incomplete or invalid memory snapshot")
     registers = dict(
@@ -43,7 +48,7 @@ def validate_map(data, backend="basic"):
     for number in range(256):
         offset, segment = struct.unpack_from("<HH", data, 272 + 4 * number)
         physical = segment * 16 + offset
-        if 0x20000 <= physical < 0xA0000:
+        if any(start <= physical < end for start, end in scratch_regions):
             raise ValueError(
                 f"Interrupt vector {number:02x} points into upper conventional RAM"
             )
