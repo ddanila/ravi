@@ -238,3 +238,8 @@ The standalone ECC vectors and board POST passed. From the Reference
 Diskette, isolated ESDI System Checkout advanced through Controller
 Wrap, Seek, and Read Write into Read Verify. This ECC metadata is
 currently held for reserved diagnostic sectors in the running adapter.
+
+The isolated IBM Reference Diskette run subsequently displayed
+`Completed testing` for `1 ESDI Fixed Disk(s)` after Read Verify,
+with no diagnostic error. The unrelated Model 80 system-board
+test was excluded from that run.
