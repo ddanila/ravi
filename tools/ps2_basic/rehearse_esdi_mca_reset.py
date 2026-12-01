@@ -98,6 +98,10 @@ def verify_pos(automation, slot):
 SECTOR_PATTERN = bytes(range(256)) * 2
 
 
+def sector_pattern(index):
+    return bytes((value + index) & 0xFF for value in SECTOR_PATTERN)
+
+
 def program_dma(automation, address, length, reading):
     automation.command("iow 0x18 1 0x95")
     for selector, values in (
@@ -110,9 +114,9 @@ def program_dma(automation, address, length, reading):
             automation.command(f"iow 0x1a 1 {value:#x}")
 
 
-def transfer_sector(automation, address, rba, reading, expected_isr=1):
-    program_dma(automation, address, 512, reading)
-    submit_command(automation, 1, (0x4201 if reading else 0x4602, 1, rba, 0))
+def transfer_sector(automation, address, rba, reading, expected_isr=1, count=1):
+    program_dma(automation, address, count * 512, reading)
+    submit_command(automation, 1, (0x4201 if reading else 0x4602, count, rba, 0))
     wait_status(automation, 3, 3)
     isr = read_port(automation, 0x3513)
     if isr != 0x0B:
@@ -138,7 +142,7 @@ def transfer_sector(automation, address, rba, reading, expected_isr=1):
     automation.command("iow 0x3513 1 2")
 
 
-def verify_sector_read(automation, write=False, protected=False):
+def verify_sector_read(automation, write=False, protected=False, count=1):
     automation.command("step 4000")
     address = 0x20000
     rba = 7 if write else 3
@@ -154,13 +158,15 @@ def verify_sector_read(automation, write=False, protected=False):
         if protected:
             print("Firmware rejected Write Data on a write-protected disk")
             return
-    automation.command(f"memw {address:#x} {bytes(512).hex()}")
-    transfer_sector(automation, address, rba, reading=True)
-    data = automation.command(f"memr {address:#x} 512")["data"]
-    if bytes.fromhex(data) != SECTOR_PATTERN:
+    for offset in range(count):
+        automation.command(f"memw {address + offset * 512:#x} {bytes(512).hex()}")
+    transfer_sector(automation, address, rba, reading=True, count=count)
+    data = automation.command(f"memr {address:#x} {count * 512}")["data"]
+    expected = b"".join(sector_pattern(index) for index in range(count))
+    if bytes.fromhex(data) != expected:
         raise RuntimeError("Read Data did not return the expected disk sector")
     print(
-        f"Verified firmware {'Write and Read' if write else 'Read'} Data for RBA {rba}"
+        f"Verified firmware {'Write and Read' if write else 'Read'} Data for {count} sector(s) from RBA {rba}"
     )
 
 
@@ -220,6 +226,7 @@ def main():
     modes.add_argument("--get-pos", action="store_true")
     modes.add_argument("--wrap", action="store_true")
     modes.add_argument("--sector-read", action="store_true")
+    modes.add_argument("--multi-read", type=int, choices=range(2, 33), metavar="COUNT")
     modes.add_argument("--sector-write", action="store_true")
     parser.add_argument("--write-protected", action="store_true")
     args = parser.parse_args()
@@ -232,14 +239,16 @@ def main():
             args.config_fault
             or args.config_healthy
             or args.sector_read
+            or args.multi_read
             or args.sector_write
         ):
             disk = vm / "test-drive.img"
             with disk.open("wb") as stream:
                 stream.truncate(583 * 7 * 35 * 512)
-                if args.sector_read:
+                if args.sector_read or args.multi_read:
                     stream.seek(3 * 512)
-                    stream.write(SECTOR_PATTERN)
+                    for index in range(args.multi_read or 1):
+                        stream.write(sector_pattern(index))
             config += f"""
 [Hard disks]
 hdd_01_parameters = 35, 7, 583, {int(args.write_protected or not args.sector_write)}, esdi
@@ -287,6 +296,7 @@ hdd_01_esdi_channel = 0
                             or args.get_pos
                             or args.wrap
                             or args.sector_read
+                            or args.multi_read
                             or args.sector_write
                         ):
                             a.command("step 10000")
@@ -328,11 +338,12 @@ hdd_01_esdi_channel = 0
                             verify_pos(a, slot)
                         if args.wrap:
                             verify_wrap(a)
-                        if args.sector_read or args.sector_write:
+                        if args.sector_read or args.sector_write or args.multi_read:
                             verify_sector_read(
                                 a,
                                 write=args.sector_write,
                                 protected=args.write_protected,
+                                count=args.multi_read or 1,
                             )
                         a.command("quit")
                         proc.wait(timeout=10)
