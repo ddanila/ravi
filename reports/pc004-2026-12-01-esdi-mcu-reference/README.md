@@ -258,7 +258,27 @@ and `88h` into `40ECh/40EDh`. The board had been treating those
 transfers as reads. Fork commit `578e823bf` writes the selected
 pattern to the addressed sector before the firmware's verification
 read. The `--format-surface-pattern` regression observed an entire
-512-byte `88h` sector at RBA 0. A new complete LLFORMAT run with
-the pattern-write implementation is in progress. The clean ECC
-build also repeated Reference Diskette configuration, the BIOS query,
-and DOS 6.22 HDD boot.
+512-byte `88h` sector at RBA 0. The full LLFORMAT rerun also wrote
+`88h` across sampled cylinders behind the live phase 2 progress
+screen. Phase 3 and the final parameter screen still need verification
+on this build.
+
+## Verification on fork commit `578e823bf`
+
+The Model 80 Type 1 booted IBM Reference Diskette 1.12 with fresh
+NVRAM, completed automatic configuration, and returned one disk from
+the BIOS probe after reboot. The Reference Diskette image checksum was
+unchanged. Isolated IBM System Checkout passed Controller Wrap, Seek,
+Read Write, and Read Verify and displayed `Completed testing` for one
+ESDI fixed disk.
+
+With the floppy removed, a DOS 6.22 disk image reached the `C>`
+prompt and returned `MS-DOS Version 6.22` from `VER`. This image
+lacked the optional memory drivers referenced by its CONFIG.SYS, so
+DOS loaded low.
+
+The `--config-fault` rehearsal withheld drive Command Complete during
+initialization. Original adapter firmware returned ISR `0Ch` and
+`0709 0C00 1816 0141 0000 0000 C3C4` for Get Device Configuration,
+matching the full [PC004 device 0 failure block](../pc004-2026-12-01-esdi-loader-status/README.md).
+The injected condition reproduces the observed result in the emulator.
