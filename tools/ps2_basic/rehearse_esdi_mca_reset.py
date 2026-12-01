@@ -60,7 +60,7 @@ def verify_config(automation, fault):
         words.append(read_port(automation, 0x3510, 2))
     expected = [0x0709, 0x0C00, 0x1816, 0x0141, 0, 0, 0xC3C4]
     if not fault:
-        expected = [0x0609, 0x0004, 0x2800, 0x0002, 0x0247, 0x2307]
+        expected = [0x0609, 0x000C, 0x2800, 0x0002, 0x0247, 0x2307]
     if isr != (0x0C if fault else 1) or words != expected:
         raise RuntimeError(
             f"Unexpected configuration response: ISR={isr:02x} words={words!r}"
