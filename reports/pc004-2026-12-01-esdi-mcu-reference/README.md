@@ -48,3 +48,23 @@ loop at `2DF6h`. The first user-media header at cylinder zero was all
 only drove the handshake and used zero-filled diagnostic reads. The
 persistent image still needs a track-write implementation and correct
 user-media headers before this supports low-level formatting.
+
+## Whole-image format coverage
+
+The format engine in `c7fee5fc7` can reach a terminal status with
+`ISR=08h` and status words `0716 080C 1900 0000 0000 0000 0000`.
+An MCU trace at `2E1Ch` measured the firmware's next RBA as `00004F29h`
+against its minimum of `00020000h`. The actual count is exactly 579
+times 35, leaving most of the seven-head volume untouched. The terminal
+warning therefore cannot establish a full format.
+
+The user format loop saves the next RBA at `2EEFh`, restores the
+current track RBA for verify at `2F03h`, and returns to the outer loop
+through `2F42h`. For the first user tracks the observed saved addresses
+were `23h`, `46h`, and `69h`. A probe that advanced the `407Eh`
+head readback after the last verified sector still produced the same
+short format and warning. Markers at RBA 0, 35, 245, and 2450 cleared,
+while markers at 24500, 122500, and 141311 remained. The next comparison
+is between the head changes inside the verify routine (`130Ah`) and
+the outer track loop's head decision (`2F39h`), including ASIC
+track-end status in `4053h`.
