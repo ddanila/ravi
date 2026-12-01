@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "write_requested": true,
+  "started_utc": "2026-12-01T14:02:11.364926+00:00",
+  "before_successful_attempt": 1,
+  "original_sha256": "0cb2ff4205ed176a2340e33d86f48df2e4a17b43b936e21d0fcdf6e7ee2051b5",
+  "installed_sha256": "d55af87cdfe736e3c2912ed11e1e5b682c45a747e3cd3068216a49696f3ab28e",
+  "staged_ram_verified": true,
+  "write_result": "00 00 00 00 00 02 02",
+  "write_data_count": 512,
+  "dma_registers_restored": true,
+  "dma_remaining_count": 65535,
+  "write_controller_success": true,
+  "return_probe": "OK",
+  "after_successful_attempt": 1,
+  "readback_verified": true,
+  "boot_tested_on_hardware": false,
+  "finished_utc": "2026-12-01T14:03:19.437682+00:00"
+}

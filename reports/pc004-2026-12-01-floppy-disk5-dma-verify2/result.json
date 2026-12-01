@@ -1,0 +1,59 @@
+{
+  "started_utc": "2026-12-01T14:04:03.836318+00:00",
+  "success": true,
+  "backend": "basic",
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "bda": {
+    "equipment_word": "4223",
+    "floppy_state_3e_42": "01 00 71 80 20",
+    "floppy_state_8b_95": "e4 00 00 00 01 07 00 00 00 00 00"
+  },
+  "payload_sha256": "9df365fd655ecd412030286852c55d3c3fb01b9eaa6fa2704beb22eb07b45401",
+  "rate_kbps": 500,
+  "stage": 0,
+  "initial_msr": "80",
+  "signals": "46",
+  "result_count": 7,
+  "result": "00 00 00 00 00 02 02",
+  "final_msr": "80",
+  "final_srb": "C0",
+  "index_edges": 0,
+  "running_srb": "D1",
+  "head": 0,
+  "position": {
+    "requested_cylinder": 0,
+    "recalibrate_st0_pcn": "20 00",
+    "seek_st0_pcn": "20 00",
+    "restore_st0_pcn": "20 00",
+    "restore_failed": 0
+  },
+  "dma": {
+    "before_address_count_mode": "aa aa 00 aa aa 00",
+    "after_address_count_mode": "aa aa 00 aa aa 00",
+    "remaining_count": 65535,
+    "activated": true,
+    "registers_restored": true,
+    "exit_channel_masked": true
+  },
+  "id_read_success": null,
+  "data_count": 512,
+  "sector": 1,
+  "sectors": 1,
+  "head_load_ms": 254,
+  "spin_polls": 300000,
+  "sector_read_success": true,
+  "sector_sha256": "d55af87cdfe736e3c2912ed11e1e5b682c45a747e3cd3068216a49696f3ab28e",
+  "return_probe": "OK\r\n",
+  "finished_utc": "2026-12-01T14:04:26.472650+00:00"
+}
