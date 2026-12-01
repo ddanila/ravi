@@ -48,7 +48,7 @@ def verify_wrap(automation):
     print("IBM firmware adapter wrap passed")
 
 
-def verify_config(automation, fault):
+def verify_config(automation, fault, formatted=False):
     # Reset completion precedes the firmware’s drive initialization window.
     automation.command("step 4000")
     submit_command(automation, 1, (0x0609, 0))
@@ -61,6 +61,8 @@ def verify_config(automation, fault):
     expected = [0x0709, 0x0C00, 0x1816, 0x0141, 0, 0, 0xC3C4]
     if not fault:
         expected = [0x0609, 0x000C, 0x2800, 0x0002, 0x0247, 0x2307]
+    if formatted:
+        expected = [0x0609, 0x120C, 0x0000, 0x0002, 0x0247, 0x2307]
     if isr != (0x0C if fault else 1) or words != expected:
         raise RuntimeError(
             f"Unexpected configuration response: ISR={isr:02x} words={words!r}"
@@ -277,6 +279,7 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--config-fault", action="store_true")
     modes.add_argument("--config-healthy", action="store_true")
+    modes.add_argument("--config-formatted", action="store_true")
     modes.add_argument("--buffer-dma", action="store_true")
     modes.add_argument("--get-pos", action="store_true")
     modes.add_argument("--format-interlock", action="store_true")
@@ -300,6 +303,7 @@ def main():
         if (
             args.config_fault
             or args.config_healthy
+            or args.config_formatted
             or formatting
             or args.sector_read
             or args.multi_read
@@ -308,6 +312,13 @@ def main():
             disk = vm / "test-drive.img"
             with disk.open("wb") as stream:
                 stream.truncate(583 * 7 * 35 * 512)
+                if args.config_formatted:
+                    # Header and spare count written by firmware Format Unit.
+                    map_sector = bytearray(512)
+                    map_sector[:8] = bytes.fromhex("53454312ffffff00")
+                    map_sector[-1] = -sum(map_sector) & 255
+                    stream.seek(580 * 7 * 35 * 512)
+                    stream.write(map_sector)
                 if args.format_unit:
                     for sector in (*FORMAT_MARKERS, FORMAT_GUARD):
                         stream.seek(sector * 512)
@@ -361,6 +372,7 @@ hdd_01_esdi_channel = 0
                         if (
                             args.config_fault
                             or args.config_healthy
+                            or args.config_formatted
                             or args.buffer_dma
                             or args.get_pos
                             or args.wrap
@@ -400,8 +412,12 @@ hdd_01_esdi_channel = 0
                         print(
                             f"MCA slot {slot + 1}: BSR={status:02x} ISR={isr:02x} SIR={word:04x}"
                         )
-                        if args.config_fault or args.config_healthy:
-                            verify_config(a, args.config_fault)
+                        if (
+                            args.config_fault
+                            or args.config_healthy
+                            or args.config_formatted
+                        ):
+                            verify_config(a, args.config_fault, args.config_formatted)
                         if args.buffer_dma:
                             verify_buffer_dma(a)
                         if args.get_pos:
