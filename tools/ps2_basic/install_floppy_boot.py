@@ -44,32 +44,36 @@ def main():
     }
 
     def read_boot(name):
-        directory = out / name
-        subprocess.run(
-            [
-                sys.executable,
-                str(SOURCE / "run_floppy_id.py"),
-                "--port",
-                args.port,
-                "--read-sector",
-                "--sector",
-                "1",
-                "--head",
-                "0",
-                "--position",
-                "--head-load-ms",
-                "254",
-                "--spin-polls",
-                "300000",
-                "--output",
-                str(directory),
-            ],
-            check=True,
-        )
-        status = json.loads((directory / "result.json").read_text())
-        if not status["sector_read_success"] or status["position"]["restore_failed"]:
-            raise RuntimeError("Boot-sector read or restoration failed")
-        return (directory / "sector-candidate.bin").read_bytes()
+        for attempt in range(1, 4):
+            directory = out / (name if attempt == 1 else f"{name}-attempt{attempt}")
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(SOURCE / "run_floppy_id.py"),
+                    "--port",
+                    args.port,
+                    "--read-sector",
+                    "--sector",
+                    "1",
+                    "--head",
+                    "0",
+                    "--position",
+                    "--head-load-ms",
+                    "254",
+                    "--spin-polls",
+                    "300000",
+                    "--output",
+                    str(directory),
+                ],
+                check=True,
+            )
+            status = json.loads((directory / "result.json").read_text())
+            if status["position"]["restore_failed"]:
+                raise RuntimeError("Position restoration failed; no retry")
+            if status["sector_read_success"]:
+                report[name + "_successful_attempt"] = attempt
+                return (directory / "sector-candidate.bin").read_bytes()
+        raise RuntimeError("Boot-sector read failed three times")
 
     def build(name, *defines):
         target = out / (name + ".bin")

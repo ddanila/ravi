@@ -1022,7 +1022,9 @@ an unused report directory and explicit `--write-boot-sector`. It rereads and
 matches the current disk, saves the original sector, stages and echoes the new
 512 bytes in RAM, writes C0/H0/R1 once, verifies return, and rereads the physical
 sector for an exact comparison. It never formats, rewrites automatically, or
-reboots the computer. Only the installer builds the restricted WRITE_BOOT
+reboots the computer. Read-only preimage/readback checks allow up to three
+attempts after a complete response and successful return/restoration; uncertain
+serial framing stops immediately. Only the installer builds the restricted WRITE_BOOT
 payload; ordinary reader commands remain read-only. Filesystem metadata and
 other disk sectors are not written. Keep the saved original for restoration.
 

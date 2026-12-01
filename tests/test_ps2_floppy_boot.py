@@ -1,11 +1,15 @@
 """CPU qualification of the floppy receiver and RAM-only sector staging."""
 
 import collections
+import importlib.util
+import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 try:
     import unicorn as uc
@@ -15,6 +19,77 @@ except ImportError:
 
 ROOT = Path(__file__).parents[1]
 SOURCE = ROOT / "tools/ps2_basic"
+
+
+@unittest.skipUnless(shutil.which("nasm"), "requires NASM")
+class InstallerTests(unittest.TestCase):
+    def test_reads_retry_only_after_clean_return(self):
+        with mock.patch.object(sys, "path", [str(SOURCE), *sys.path]):
+            spec = importlib.util.spec_from_file_location(
+                "installer", SOURCE / "install_floppy_boot.py"
+            )
+            installer = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(installer)
+        original = bytearray(512)
+        original[11:13] = b"\0\2"
+        original[19:21] = b"\x40\x0b"
+        original[24:28] = b"\x12\0\2\0"
+        original[510:] = b"\x55\xaa"
+        real_run = subprocess.run
+        for framing_error in (False, True):
+            with tempfile.TemporaryDirectory() as work:
+                path = Path(work)
+                expected = path / "expected.bin"
+                expected.write_bytes(original)
+                out = path / "output"
+                calls = []
+
+                def run(command, **kwargs):
+                    if command[0] == "nasm":
+                        return real_run(command, **kwargs)
+                    calls.append(command)
+                    if framing_error:
+                        raise subprocess.CalledProcessError(1, command)
+                    directory = Path(command[command.index("--output") + 1])
+                    directory.mkdir()
+                    (directory / "sector-candidate.bin").write_bytes(original)
+                    (directory / "result.json").write_text(
+                        json.dumps(
+                            {
+                                "sector_read_success": len(calls) == 3,
+                                "position": {"restore_failed": 0},
+                            }
+                        )
+                    )
+
+                argv = [
+                    "installer",
+                    "--port",
+                    "unused",
+                    "--expected-boot",
+                    str(expected),
+                    "--output",
+                    str(out),
+                    "--write-boot-sector",
+                ]
+                with (
+                    mock.patch.object(sys, "argv", argv),
+                    mock.patch.object(installer.subprocess, "run", run),
+                    mock.patch.object(
+                        installer.os,
+                        "open",
+                        side_effect=RuntimeError("stop before serial"),
+                    ),
+                    mock.patch("builtins.print"),
+                    self.assertRaises((RuntimeError, subprocess.CalledProcessError)),
+                ):
+                    installer.main()
+                report = json.loads((out / "result.json").read_text())
+                self.assertFalse(report["write_requested"])
+                self.assertEqual(len(calls), 1 if framing_error else 3)
+                if not framing_error:
+                    self.assertEqual(report["before_successful_attempt"], 3)
+                    self.assertEqual((out / "original-boot.bin").read_bytes(), original)
 
 
 @unittest.skipUnless(uc and shutil.which("nasm"), "requires Unicorn and NASM")
