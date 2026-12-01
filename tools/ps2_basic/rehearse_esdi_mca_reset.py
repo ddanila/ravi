@@ -50,6 +50,62 @@ def verify_config(automation, fault):
     print(f"Get Configuration ISR={isr:02x}", *(f"{word:04x}" for word in words))
 
 
+def verify_buffer_dma(automation):
+    automation.command("step 4000")
+    pattern = bytes((index ^ (index >> 8)) & 0xFF for index in range(16384))
+    for offset in range(0, len(pattern), 512):
+        automation.command(
+            f"memw {0x20000 + offset:#x} {pattern[offset : offset + 512].hex()}"
+        )
+        automation.command(f"memw {0x24000 + offset:#x} {bytes(512).hex()}")
+    for reading in (False, True):
+        # Program the PS/2 extended DMA registers for channel 5.
+        address = 0x24000 if reading else 0x20000
+        automation.command("iow 0x18 1 0x95")
+        for selector, values in (
+            (0x25, address.to_bytes(3, "little")),
+            (0x45, (len(pattern) // 2 - 1).to_bytes(2, "little")),
+            (0x75, bytes([0x4C if reading else 0x44])),
+        ):
+            automation.command(f"iow 0x18 1 {selector:#x}")
+            for value in values:
+                automation.command(f"iow 0x1a 1 {value:#x}")
+        wait_status(automation, 0x7D, 0)
+        automation.command("iow 0x3513 1 0xe1")
+        for word in (0x06F1 if reading else 0x06F0, 32):
+            wait_status(automation, 4, 0)
+            automation.command(f"iow 0x3510 2 {word:#x}")
+        wait_status(automation, 3, 3)
+        isr = read_port(automation, 0x3513)
+        if isr != 0xEB:
+            raise RuntimeError(f"Unexpected transfer request ISR={isr:02x}")
+        automation.command("iow 0x18 1 0xa5")
+        automation.command("iow 0x3512 1 2")
+        wait_status(automation, 1, 1)
+        isr = read_port(automation, 0x3513)
+        wait_status(automation, 8, 8)
+        word = read_port(automation, 0x3510, 2)
+        expected_command = 0xF1 if reading else 0xF0
+        count = word >> 8
+        if not 1 <= count <= 7:
+            raise RuntimeError(f"Unexpected DMA status length: {word:04x}")
+        detail = []
+        for _ in range(count - 1):
+            wait_status(automation, 8, 8)
+            detail.append(read_port(automation, 0x3510, 2))
+        if isr != 0xE1 or word & 0xFF != expected_command:
+            raise RuntimeError(
+                f"Unexpected DMA completion: {isr:02x}/{word:04x} {detail}"
+            )
+        automation.command("iow 0x3512 1 0")
+        automation.command("iow 0x18 1 0x95")
+        automation.command("iow 0x3513 1 0xe2")
+    result = automation.command("memr 0x24000 16384")
+    if bytes.fromhex(result["data"]) != pattern:
+        raise RuntimeError("Adapter DMA round-trip changed the data")
+    print("Verified 16 KiB adapter DMA write and read")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emulator", type=Path, required=True)
@@ -58,6 +114,7 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--config-fault", action="store_true")
     modes.add_argument("--config-healthy", action="store_true")
+    modes.add_argument("--buffer-dma", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="esdi-mca-vm-") as directory:
         vm = Path(directory)
@@ -106,7 +163,7 @@ hdd_01_esdi_channel = 0
                         time.sleep(0.1)
                     a = Automation(endpoint)
                     try:
-                        if args.config_fault or args.config_healthy:
+                        if args.config_fault or args.config_healthy or args.buffer_dma:
                             a.command("step 10000")
                         for slot in range(8):
                             a.command(f"iow 0x96 1 {8 + slot}")
@@ -140,6 +197,8 @@ hdd_01_esdi_channel = 0
                         )
                         if args.config_fault or args.config_healthy:
                             verify_config(a, args.config_fault)
+                        if args.buffer_dma:
+                            verify_buffer_dma(a)
                         a.command("quit")
                     finally:
                         a.close()
