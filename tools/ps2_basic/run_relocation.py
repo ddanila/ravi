@@ -16,6 +16,7 @@ from run_regions import receive, validate_map
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True)
+    parser.add_argument("--backend", choices=("basic", "monitor"), default="basic")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--test-after-dry", action="store_true")
     args = parser.parse_args()
@@ -28,6 +29,7 @@ def main():
         "stages": [],
         "success": False,
     }
+    report["backend"] = args.backend
 
     def save():
         (args.output / "result.json").write_text(json.dumps(report, indent=2) + "\n")
@@ -44,7 +46,11 @@ def main():
 
         fd = os.open(args.port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
         try:
-            send.configure(fd)
+            send.configure(fd, args.backend)
+            if args.backend == "monitor":
+                send.finish(
+                    fd, report, args.output
+                )  # low-memory relocation retains its qualified BASIC ABI
 
             def snapshot(name):
                 send.transfer(fd, build("map.asm"), execute=True)
@@ -98,9 +104,18 @@ def main():
             report["error"] = str(error)
             raise
         finally:
-            os.close(fd)
-            report["finished_utc"] = datetime.now(timezone.utc).isoformat()
-            save()
+            try:
+                if args.backend == "monitor" and report["success"]:
+                    send.configure(fd, "monitor")
+                    send.finish(fd, report, args.output)
+            except Exception as error:
+                report["success"] = False
+                report["monitor_return_error"] = str(error)
+                raise
+            finally:
+                os.close(fd)
+                report["finished_utc"] = datetime.now(timezone.utc).isoformat()
+                save()
 
 
 if __name__ == "__main__":

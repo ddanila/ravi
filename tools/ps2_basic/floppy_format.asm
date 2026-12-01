@@ -283,4 +283,6 @@ running_srb: db 0
 head: db HEAD
 data_count: dw 0
 packet_end:
+%ifndef P2_MONITOR
 times 1024-($-$$) db 0
+%endif

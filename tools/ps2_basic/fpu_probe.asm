@@ -53,4 +53,6 @@ equipment: dw 0
 status: dw 0xa55a
 control: dw 0xa55a
 packet_end:
+%ifndef P2_MONITOR
 times 1024-($-$$) db 0
+%endif

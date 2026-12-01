@@ -58,6 +58,7 @@ def transfer_ok(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True)
+    parser.add_argument("--backend", choices=("basic", "monitor"), default="basic")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
@@ -69,6 +70,7 @@ def main():
         "operations": [],
         "patterns": [],
     }
+    report["backend"] = args.backend
     source = Path(__file__).parent
     fd = os.open(args.port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
     synchronized = True
@@ -86,10 +88,8 @@ def main():
 
         def build(name, **defines):
             subprocess.run(
-                [
-                    "nasm",
-                    "-f",
-                    "bin",
+                send.assembler(args.backend)
+                + [
                     *[f"-D{k}={v}" for k, v in defines.items()],
                     str(source / name),
                     "-o",
@@ -189,9 +189,9 @@ def main():
                 )
 
         try:
-            send.configure(fd)
+            send.configure(fd, args.backend)
             snapshot = exchange("initial-map", build("map.asm"), 1296)
-            report["map"] = validate_map(snapshot)
+            report["map"] = validate_map(snapshot, backend=args.backend)
             # IBM ESDI.DGS uses byte 7 of the adapter info and table 20,01,02,04,08,10.
             info = exchange(
                 "adapter-info", build("esdi_info.asm", QUERY=1, ADAPTER_ONLY=1), 194
@@ -271,7 +271,7 @@ def main():
             try:
                 if synchronized:
                     final_map = exchange("final-map", build("map.asm"), 1296)
-                    validate_map(final_map)
+                    validate_map(final_map, backend=args.backend)
             except Exception as error:
                 report["final_map_error"] = str(error)
             report["success"] = (
@@ -281,7 +281,10 @@ def main():
             )
             report["finished_utc"] = datetime.now(timezone.utc).isoformat()
             save_report()
-            os.close(fd)
+            try:
+                send.finish(fd, report, args.output)
+            finally:
+                os.close(fd)
     if not report["success"]:
         raise SystemExit(
             f"Buffer test incomplete: {report.get('error', report.get('restore_error', report))}"

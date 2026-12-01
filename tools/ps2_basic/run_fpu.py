@@ -133,6 +133,7 @@ def decode_clock(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True)
+    parser.add_argument("--backend", choices=("basic", "monitor"), default="basic")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--arithmetic", action="store_true")
     parser.add_argument(
@@ -143,16 +144,15 @@ def main():
     report = dict(
         started_utc=datetime.now(timezone.utc).isoformat(), success=False, operations=[]
     )
+    report["backend"] = args.backend
     source = Path(__file__).parent
     with tempfile.TemporaryDirectory() as directory:
         binary = Path(directory) / "payload.bin"
 
         def build(name):
             subprocess.run(
-                [
-                    "nasm",
-                    "-f",
-                    "bin",
+                send.assembler(args.backend)
+                + [
                     *(
                         ["-DCLOCK_TEST=1"]
                         if args.clock and name == "fpu_test.asm"
@@ -193,9 +193,9 @@ def main():
             return data
 
         try:
-            send.configure(fd)
+            send.configure(fd, args.backend)
             before = exchange("initial-map", "map.asm", 1296)
-            report["map"] = validate_map(before)
+            report["map"] = validate_map(before, backend=args.backend)
             info = decode_probe(exchange("probe", "fpu_probe.asm", 14))
             report["probe"] = info
             print("Read-only NPX state:", info, flush=True)
@@ -226,7 +226,7 @@ def main():
                     exchange("post-probe", "fpu_probe.asm", 14)
                 )
             after = exchange("final-map", "map.asm", 1296)
-            validate_map(after)
+            validate_map(after, backend=args.backend)
             report["ivt_unchanged"] = before[272:] == after[272:]
             report["success"] = report["ivt_unchanged"] and (
                 not (args.arithmetic or args.clock)
@@ -246,7 +246,10 @@ def main():
             report["error"] = str(error)
             raise
         finally:
-            os.close(fd)
+            try:
+                send.finish(fd, report, args.output)
+            finally:
+                os.close(fd)
             report["finished_utc"] = datetime.now(timezone.utc).isoformat()
             save()
     if not report["success"]:

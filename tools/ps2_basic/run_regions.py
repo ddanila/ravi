@@ -15,7 +15,7 @@ from pathlib import Path
 import send
 
 
-def validate_map(data):
+def validate_map(data, backend="basic"):
     if len(data) != 1296 or data[:4] != b"MAP1":
         raise ValueError("Incomplete or invalid memory snapshot")
     registers = dict(
@@ -24,9 +24,16 @@ def validate_map(data):
             struct.unpack_from("<6H", data, 4),
         )
     )
-    if any(registers[name] != 0x60 for name in ("cs", "ds", "es", "ss")):
+    if any(
+        registers[name] != (0x7000 if backend == "monitor" else 0x60)
+        for name in ("cs", "ds", "es", "ss")
+    ):
         raise ValueError("BASIC segments differ from qualified PC004 layout")
-    if not 0x400 <= registers["entry_offset"] <= 0xF000:
+    if not (
+        0 <= registers["entry_offset"] <= 0xF000
+        if backend == "monitor"
+        else 0x400 <= registers["entry_offset"] <= 0xF000
+    ):
         raise ValueError("Unexpected payload offset")
     bda = data[16:272]
     conventional = struct.unpack_from("<H", bda, 0x13)[0]
@@ -49,6 +56,9 @@ def validate_map(data):
 
 def receive(fd, length=None, timeout=10):
     deadline = time.monotonic() + timeout
+    cached = send.monitor_receive(fd, length)
+    if cached is not None:
+        return cached
     result = bytearray()
     while time.monotonic() < deadline:
         if select.select([fd], [], [], max(0, deadline - time.monotonic()))[0]:
@@ -70,6 +80,7 @@ def receive(fd, length=None, timeout=10):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True)
+    parser.add_argument("--backend", choices=("basic", "monitor"), default="basic")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
@@ -77,9 +88,11 @@ def main():
     report = {
         "started_utc": datetime.now(timezone.utc).isoformat(),
         "port": args.port,
+        "backend": args.backend,
         "regions": [],
         "success": False,
     }
+    report["backend"] = args.backend
 
     def save_report():
         (args.output / "result.json").write_text(json.dumps(report, indent=2) + "\n")
@@ -89,25 +102,30 @@ def main():
 
         def build(name, *defines):
             subprocess.run(
-                ["nasm", "-f", "bin", *defines, str(source / name), "-o", str(binary)],
+                send.assembler(args.backend)
+                + [*defines, str(source / name), "-o", str(binary)],
                 check=True,
             )
             return binary.read_bytes()
 
         fd = os.open(args.port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
         try:
-            send.configure(fd)
+            send.configure(fd, args.backend)
             send.transfer(fd, build("map.asm"), execute=True)
             snapshot = receive(fd, length=1296)
             (args.output / "map.bin").write_bytes(snapshot)
-            report["map"] = validate_map(snapshot)
+            report["map"] = validate_map(snapshot, backend=args.backend)
             save_report()
             print(
-                "Map verified: BASIC 0060, 639 KiB, EBDA 9FC0; testing 496 KiB.",
+                f"Map verified for {args.backend}; reserved regions will be excluded.",
                 flush=True,
             )
             for start in range(0x2000, 0x9C00, 0x800):
                 end = min(start + 0x800, 0x9C00)
+                if args.backend == "monitor" and (
+                    start < 0x8000 and end > 0x7000 or end > 0x9000
+                ):
+                    continue
                 payload = build(
                     "region.asm", f"-DSTART_SEG={start}", f"-DEND_SEG={end}"
                 )
@@ -133,13 +151,18 @@ def main():
             if response != b"OK\r\n":
                 raise ValueError("Final return probe did not respond OK")
             report["success"] = True
-            report["tested_bytes"] = 0x9C000 - 0x20000
-            print("All 496 KiB passed; final probe OK; receiver ready.", flush=True)
+            report["tested_bytes"] = sum(
+                r["end_exclusive"] - r["start"] for r in report["regions"]
+            )
+            print(f"{report['tested_bytes']} bytes passed; final probe OK.", flush=True)
         except Exception as error:
             report["error"] = str(error)
             raise
         finally:
-            os.close(fd)
+            try:
+                send.finish(fd, report, args.output)
+            finally:
+                os.close(fd)
             report["finished_utc"] = datetime.now(timezone.utc).isoformat()
             save_report()
 

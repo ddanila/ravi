@@ -1,3 +1,6 @@
+%ifdef P2_MONITOR
+%error Relocation requires explicit BASIC handoff
+%endif
 ; PC004 only. 386 real-mode, 1024-byte BASIC upload.
 ; 20000..3FFFF primary low-128K snapshot, 40000..5FFFF secondary.
 ; 60000..603FF runner, 60400..607FF temporary IVT, 61F00..61FFF stack.
@@ -369,4 +372,6 @@ refused_text: db 'LOW REFUSED',13,10,0
 copy_text: db 'LOW COPY FAIL',13,10,0
 recovery_text: db 'LOW RESTORE FAIL: R/S',13,10,0
 backup_text: db 'LOW BACKUP FAIL: R/S',13,10,0
+%ifndef P2_MONITOR
 times 1024-($-$$) db 0
+%endif

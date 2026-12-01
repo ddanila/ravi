@@ -78,4 +78,6 @@ out dx, al
 pop dx
 clc
 ret
+%ifndef P2_MONITOR
 times 1024-($-$$) db 0
+%endif

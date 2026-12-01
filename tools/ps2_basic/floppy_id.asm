@@ -530,4 +530,6 @@ seek_st0: db 0
 audit_active: db 0
 audit_previous: db 0
 %endif
+%ifndef P2_MONITOR
 times 1024-($-$$) db 0
+%endif

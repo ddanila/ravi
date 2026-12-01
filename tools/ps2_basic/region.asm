@@ -1,6 +1,9 @@
 ; PC004-specific bounded, save/test/restore conventional-RAM test.
 ; 512-byte blocks; 14 passes per block. No BIOS/DOS or interrupt changes.
 bits 16
+%ifndef ENTRY_SEG
+%define ENTRY_SEG 0x60
+%endif
 %ifndef START_SEG
 %define START_SEG 0x2000
 %endif
@@ -12,6 +15,11 @@ bits 16
 %endif
 %if ((END_SEG-START_SEG) % 32) || (END_SEG-START_SEG) > 0x800
 %error Require whole 512-byte blocks and at most 32 KiB per call
+%endif
+%ifdef P2_MONITOR
+%if END_SEG > 0x7000 && START_SEG < 0x8000 || END_SEG > 0x9000
+%error Region overlaps resident monitor or payload
+%endif
 %endif
 pushf
 pusha
@@ -26,15 +34,15 @@ mov ax, ds
 mov dx, es
 push cs
 pop ds
-cmp ax, 0x60
+cmp ax, ENTRY_SEG
 jne refused
-cmp dx, 0x60
+cmp dx, ENTRY_SEG
 jne refused
 mov ax, cs
-cmp ax, 0x60
+cmp ax, ENTRY_SEG
 jne refused
 mov ax, ss
-cmp ax, 0x60
+cmp ax, ENTRY_SEG
 jne refused
 mov ax, 0x40
 mov es, ax

@@ -799,3 +799,187 @@ NPX wrapper is reused, with a 240-tick watchdog per sample and the separate
 records approximately 16.17 MHz in all three pairs, consistent with the Model
 80's nominal synchronous 16 MHz CPU/NPX clocks. This is not an exact oscillator
 measurement. Original state, IVT and BASIC return passed; 134 PS/2 tests pass.
+
+## Resident monitor and automated rehearsal (2026-12-01)
+
+The optional `ravi.backends.ps2` backend installs a resident 386 monitor through
+this same ROM BASIC receiver. BASIC and the original 1-KiB path remain available.
+The implementation is experimental: Linux emulator rehearsal and instruction-level
+fault tests are recorded below; PC004 hardware and a macOS host have not yet been
+qualified. The host automation uses Python Unix sockets on both Linux and macOS.
+No DOS image, guest memory injection, or manual keyboard focus is needed.
+
+Install NASM and the package (`python3 -m pip install -e .`). With `receiver.bas`
+running at 9600 8N1, start a new monitor session:
+
+```sh
+python3 -m ravi.backends.ps2 --port /dev/ttyUSB0 --output build/ps2-monitor-session
+```
+
+On macOS use the appropriate `/dev/cu.*` device. The output directory must be new.
+It contains the exact bootstrap/monitor binaries, binary TX/RX logs, and the most
+recent request ID in `session.json`. Commands accept decimal or `0x` numbers:
+
+```text
+identify
+map
+read 0xf0000 0x10000 bios.bin
+write 0x20000 data.bin
+upload payload.bin
+call
+test 0x20000 0x100
+extended
+read 0x190000 0x100 high-before.bin
+test 0x190000 0x100
+read 0x190000 0x100 high-after.bin
+exit
+```
+
+`extended` qualifies a range; it does not test it. An end of zero refuses all
+extended access. The current decoder requires the FEFF Model 80 Type 1 planar,
+known presence encodings for its two 1/2-MiB connectors, idle setup selection,
+and agreement with BIOS INT 15h/AH=88 and the E0h split address. The accessible
+end is the minimum of these bounds. Expansion-card RAM, the remapped conventional
+hole, and unknown planar layouts are excluded. In the 2-MiB rehearsal BIOS reports
+1408 KiB above 1 MiB, but only 100000h..1FFFFFh is admitted. No E820 assumption is
+made for this 386 BIOS.
+
+The `test` command works in aligned 256-byte blocks. It saves two resident copies,
+writes 00/FF/AA/55 and walking-one patterns, restores the original, and verifies
+restoration. High access temporarily gives FS a flat 386 descriptor, checks A20
+using reversible writes at 80000h/180000h, masks IRQs during each bounded operation,
+and restores CR0, FS's real-mode base/limit, GDTR, IDTR, flags and the original A20
+bit before serial output. It does not leave unreal mode active while waiting for
+host input or executing payloads. NMI is recorded with a private vector; a protected
+transition fault locks the monitor instead of returning to BASIC. These paths still
+need physical NMI/parity and DMA qualification; arbitrary active bus-master DMA is
+not made safe by masking CPU interrupts. Use the clean ROM BASIC environment.
+
+A failed pattern comparison can return `FAILED` after successful restoration.
+`RESTORE_FAILED` retains both backups and refuses other operations except identity
+and explicit `recover 1` or `recover 2`. A transition fault has no valid backup and
+refuses recovery. A timeout, malformed reply, or lost connection marks the host
+session uncertain: there is no automatic command replay, reset, or return to BASIC.
+`resync` drains stale traffic and attempts a new read-only identity transaction; it
+never repeats the previous operation. After a host process ends, reconnect only
+with its recorded last request ID:
+
+```sh
+python3 -m ravi.backends.ps2 --port /dev/ttyUSB0 --output build/ps2-reconnect \
+  --attach --last-request 123
+```
+
+This path never uploads a bootstrap. A wrong or unavailable request ID is not a
+reason to send another legacy upload to a possibly resident monitor. Request IDs
+are monotonic 1..65535 and do not wrap. Exit/reinstall before exhausting them.
+
+### Memory layout and payload ABI
+
+| Physical range | Use |
+| --- | --- |
+| 00000h..1FFFFh | IVT/BDA/BASIC and low-memory diagnostic domain; monitor writes refused |
+| 20000h..5FFFFh | General scratch and existing ESDI buffers |
+| 60000h..6FFFFh | Existing relocation workspace; ordinary monitor writes refused |
+| 70000h..7EFFFh | Payload, maximum 60 KiB |
+| 7F000h..7FFFFh | Payload stack reservation |
+| 80000h..8FFFFh | Scratch; A20 probe preserves the word at 80000h |
+| 90000h..9BFFFh | Resident monitor, two backups and private stack |
+| 9C000h upward | Guard/EBDA/device regions; ordinary writes refused |
+
+Bootstrap checks BASIC CS/DS/SS=0060, conventional/EBDA bounds, and that no IVT
+entry targets 20000h..9BFFFh. It echoes the resident image, verifies its CRC and
+sends `RDY1` before accepting the first framed command. Upload performs full
+readback and seals the payload with a CRC; CALL checks that seal again. Payloads
+enter at 7000:0000 with DS=ES=SS=7000, FS=GS=0, DF clear, IRQs enabled, and a private
+stack. They must return with RETF and preserve hardware/interrupt configuration.
+Far CALL 9000:0003 appends AL to framed diagnostic output while preserving registers
+and flags. Output flushes at 256 bytes and on RETF, avoiding per-byte frame overhead
+for 16-KiB ESDI captures. Uploaded code is trusted, not sandboxed; the monitor's write guards
+cannot constrain arbitrary instructions in a payload.
+
+Frames are `A5 5A`, version byte 1, opcode/status byte, little-endian 16-bit request
+ID and body length, body (maximum 256 bytes), then little-endian CRC16-CCITT
+(initial FFFFh, polynomial 1021h) over version through body. Opcodes are identity,
+read, write, seal, call, exit, map, test, recover and extended-info (1..10).
+Status 80h carries CALL output; status 0 terminates a successful transaction.
+Statuses 1..6 denote malformed, range, unsealed, unsupported, failed and restoration
+failure. Bad CRCs, incomplete packets and duplicate/old IDs never execute a command.
+Parser and UART waits are bounded. Host response deadlines are wall-clock based.
+
+### Existing diagnostic runners
+
+All `run_*.py` runners accept `--backend basic|monitor`, defaulting to `basic`.
+Start them from the running BASIC receiver, not an already-installed interactive
+monitor. The monitor backend installs once, executes the selected diagnostics,
+exits, and verifies BASIC by uploading the original OK probe again. For example:
+
+```sh
+PYTHONPATH=src python3 tools/ps2_basic/run_inventory.py \
+  --backend monitor --port /dev/ttyUSB0 --output build/ps2-inventory-monitor
+```
+
+`monitor_output.inc` adapts UART OUT instructions to the framed output service;
+non-UART I/O retains its original behavior. Legacy builds keep their original
+binary layout. Region tests exclude the live payload and resident monitor.
+`run_relocation.py --backend monitor` explicitly exits to BASIC for the existing
+relocation diagnostic, then reinstalls/exits the monitor only after a verified
+successful return. Its relocation binary is deliberately not rewritten for the
+new ABI. Timing, floppy media operations, ESDI/DMA and FPU results still need
+qualification on PC004 with this backend; emulator success is not hardware evidence.
+
+### Building and running the cold-boot rehearsal
+
+Use 86Box source commit `ba20e1d55b25e524341dd79b3b44c03c6ab33c19`, built with
+`AUTOMATION=ON`. Released 6.0 predates the required Type 1 machine profile; the
+pinned development tree has both that machine and a shared Linux/macOS automation
+socket. Consult the pinned [automation specification](https://github.com/86Box/86Box/blob/ba20e1d55b25e524341dd79b3b44c03c6ab33c19/doc/specifications/automation.md)
+and [build instructions](https://github.com/86Box/86Box/tree/ba20e1d55b25e524341dd79b3b44c03c6ab33c19).
+The planar decoder follows the Type 1 mapping in
+[the pinned machine implementation](https://github.com/86Box/86Box/blob/ba20e1d55b25e524341dd79b3b44c03c6ab33c19/src/machine/m_ps2_mca.c).
+
+A minimal SDL build can be configured with:
+
+```sh
+cmake -S /path/to/86Box -B build/86box \
+  -DAUTOMATION=ON -DSDL2=ON -DQT=OFF -DLIBRASHADER=OFF \
+  -DRTMIDI=OFF -DFLUIDSYNTH=OFF -DMUNT=OFF -DSOUNDCANVAS=OFF \
+  -DDISASM=OFF -DDISCORD=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/86box --parallel
+```
+
+Install the upstream platform build prerequisites first. Linux needs a display
+(e.g. Xvfb); macOS can use its ordinary SDL window. Supply your ROM root containing
+`machines/ibmps2_m80/{72X7550.BIN,72X7553.BIN,72X7556.BIN,72X7559.BIN}`. ROM images
+and emulator binaries are not distributed in this repository. Then, on either OS:
+
+```sh
+PYTHONPATH=src python3 tools/ps2_basic/rehearse.py \
+  --emulator /path/to/86Box --roms /path/to/roms \
+  --output build/ps2-rehearsal
+```
+
+The harness creates fresh CMOS/configuration, boots the 16-MHz Type 1 with 2 MiB,
+presses F1 through POST, types `receiver.bas`, verifies a legacy probe, installs the
+monitor, uploads and calls a >1-KiB payload, executes migrated map/POS/FPU/floppy
+status probes, tests preserving conventional/extended blocks, checks CPU/A20 state
+restoration and absence of unexpected resets, then proves return to BASIC with a
+second legacy probe. It saves screen text/PNG, automation JSONL, UART TX/RX, exact
+binaries/responses and JSON results including executable and ROM SHA-256 hashes.
+No reference-disk image or preseeded NVRAM is needed.
+
+Run the instruction-level and host regression tests separately:
+
+```sh
+python3 -m pip install unicorn
+PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_ps2*.py'
+```
+
+Unicorn tests cover CRC rejection, duplicate suppression, protected ranges,
+bootstrap installation/return, sealed CALL output, preserving high/low RAM,
+pattern faults, failed restoration and explicit recovery. They do not model real
+A20 electrical behavior or the MCA bus. The 86Box run adds real BIOS/keyboard/UART
+execution. The checked-in [rehearsal summary](rehearsal-linux.json) records the Linux result; the same
+command still needs an actual macOS run. Future PC004 qualification should begin
+with identity/map/exit and the legacy probe, then a small conventional test, then
+one extended block with before/after dumps and confirmed return to BASIC. Expand
+coverage only after each stage succeeds; preserve every session's logs.

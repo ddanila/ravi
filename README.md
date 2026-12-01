@@ -34,6 +34,16 @@ Read [architecture and ownership](docs/architecture.md),
 [testing and dependency updates](docs/testing.md).
 The [acceptance plan](docs/refactor-plan.md) records the extraction scope.
 
+## PS/2 Model 80 ROM BASIC monitor
+
+The [PS/2 tools](tools/ps2_basic/README.md#resident-monitor-and-automated-rehearsal-2026-12-01)
+provide a CRC-framed resident monitor, 60-KiB uploads, preserving conventional and
+qualified extended-memory tests, and an automated 86Box cold-boot rehearsal.
+Run `python3 -m ravi.backends.ps2 --help` for the interactive serial CLI.
+The existing diagnostic runners retain the BASIC backend and accept
+`--backend monitor`. Linux emulator checks pass; macOS and physical PC004
+qualification remain pending.
+
 ## Plain Robotron PC1715 stock-ROM bootstrap
 
 The [1715 bench procedure](docs/robotron1715.md) provides a V.24 handshake,

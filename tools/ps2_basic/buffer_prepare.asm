@@ -103,4 +103,6 @@ original: incbin RESTORE_BUFFER
 %error Restore buffer must be exactly 512 bytes
 %endif
 %endif
+%ifndef P2_MONITOR
 times 1024-($-$$) db 0
+%endif

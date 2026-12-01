@@ -16,6 +16,7 @@ from run_regions import receive, validate_map
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True)
+    parser.add_argument("--backend", choices=("basic", "monitor"), default="basic")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
         "--query",
@@ -171,16 +172,15 @@ def main():
         "adapter_wrap": args.adapter_wrap,
         "adapter_diag_status": args.adapter_diag_status,
     }
+    report["backend"] = args.backend
     source = Path(__file__).parent
     with tempfile.TemporaryDirectory() as directory:
         binary = Path(directory) / "payload.bin"
 
         def build(name):
             subprocess.run(
-                [
-                    "nasm",
-                    "-f",
-                    "bin",
+                send.assembler(args.backend)
+                + [
                     *(
                         [
                             "-DQUERY=1",
@@ -223,11 +223,11 @@ def main():
 
         fd = os.open(args.port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
         try:
-            send.configure(fd)
+            send.configure(fd, args.backend)
             send.transfer(fd, build("map.asm"), execute=True)
             snapshot = receive(fd, length=1296)
             (args.output / "map.bin").write_bytes(snapshot)
-            report["map"] = validate_map(snapshot)
+            report["map"] = validate_map(snapshot, backend=args.backend)
             report["bios_disk_count"] = snapshot[16 + 0x75]
             if buffer_dma:
                 send.transfer(fd, build("buffer_prepare.asm"), execute=True)
@@ -323,7 +323,10 @@ def main():
             report["error"] = str(error)
             raise
         finally:
-            os.close(fd)
+            try:
+                send.finish(fd, report, args.output)
+            finally:
+                os.close(fd)
             report["finished_utc"] = datetime.now(timezone.utc).isoformat()
             (args.output / "result.json").write_text(
                 json.dumps(report, indent=2) + "\n"

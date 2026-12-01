@@ -58,4 +58,6 @@ popf
 retf
 packet: db 'BCP1', SAVE
 result: db 0xff
+%ifndef P2_MONITOR
 times 1024-($-$$) db 0
+%endif

@@ -71,6 +71,7 @@ def decode(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True)
+    parser.add_argument("--backend", choices=("basic", "monitor"), default="basic")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--division", action="store_true")
     args = parser.parse_args()
@@ -79,15 +80,14 @@ def main():
     report = dict(
         started_utc=datetime.now(timezone.utc).isoformat(), success=False, operations=[]
     )
+    report["backend"] = args.backend
     with tempfile.TemporaryDirectory() as d:
         binary = Path(d) / "payload.bin"
 
         def build(name):
             subprocess.run(
-                [
-                    "nasm",
-                    "-f",
-                    "bin",
+                send.assembler(args.backend)
+                + [
                     *(
                         ["-DDIVISION=1"]
                         if args.division and name == "cpu_clock.asm"
@@ -128,15 +128,15 @@ def main():
             return data
 
         try:
-            send.configure(fd)
+            send.configure(fd, args.backend)
             before = exchange("initial-map", "map.asm", 1296)
-            report["map"] = validate_map(before)
+            report["map"] = validate_map(before, backend=args.backend)
             report["timing"] = decode(
                 exchange("timing", "cpu_clock.asm", 58, timeout=90)
             )
             print(json.dumps(report["timing"], indent=2), flush=True)
             after = exchange("final-map", "map.asm", 1296)
-            validate_map(after)
+            validate_map(after, backend=args.backend)
             report["ivt_unchanged"] = before[272:] == after[272:]
             report["capture_success"] = report["ivt_unchanged"]
             report["success"] = (
@@ -147,7 +147,10 @@ def main():
             report["error"] = str(error)
             raise
         finally:
-            os.close(fd)
+            try:
+                send.finish(fd, report, args.output)
+            finally:
+                os.close(fd)
             report["finished_utc"] = datetime.now(timezone.utc).isoformat()
             save()
     if not report["success"]:

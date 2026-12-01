@@ -86,3 +86,127 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Optional resident-monitor backend. Legacy functions above remain the default.
+_basic_configure = configure
+_basic_transfer = transfer
+_monitor_sessions = {}
+_monitor_pending = {}
+
+
+def assembler(backend="basic"):
+    command = ["nasm", "-f", "bin"]
+    if backend == "monitor":
+        command += ["-p", str(Path(__file__).with_name("monitor_output.inc"))]
+    return command
+
+
+def configure(fd, backend="basic"):
+    _basic_configure(fd)
+    if backend == "basic":
+        return
+    if backend != "monitor":
+        raise ValueError("Unknown execution backend")
+    import tempfile
+
+    from ravi.backends.ps2.bootstrap import install
+    from ravi.backends.ps2.build import build
+    from ravi.transport import FDTransport
+
+    with tempfile.TemporaryDirectory() as work:
+        bootstrap, image = build(work)
+        transport = FDTransport(fd)
+        try:
+            _monitor_sessions[fd] = install(transport, bootstrap, image)
+        except Exception:
+            transport.close()
+            raise
+        _monitor_pending[fd] = bytearray()
+
+
+def transfer(fd, payload, execute=False):
+    monitor = _monitor_sessions.get(fd)
+    if monitor is None:
+        return _basic_transfer(fd, payload, execute)
+    if _monitor_pending[fd]:
+        raise ValueError("Previous diagnostic response has not been consumed")
+    monitor.upload(payload)
+    if execute:
+        _monitor_pending[fd].extend(monitor.call())
+    return payload
+
+
+def monitor_receive(fd, length=None):
+    if fd not in _monitor_sessions:
+        return None
+    pending = _monitor_pending[fd]
+    if length is None:
+        try:
+            count = pending.index(10) + 1
+        except ValueError as error:
+            raise ValueError("Diagnostic returned without a complete line") from error
+    else:
+        count = length
+    if len(pending) < count:
+        raise ValueError("Diagnostic returned a short response")
+    result = bytes(pending[:count])
+    del pending[:count]
+    return result
+
+
+def _finish(fd):
+    monitor = _monitor_sessions.pop(fd, None)
+    _monitor_pending.pop(fd, None)
+    if monitor is not None:
+        try:
+            if monitor.uncertain or monitor.recovery_required:
+                raise RuntimeError(
+                    f"Monitor left resident; last request {monitor.request_id}. "
+                    "Reconnect explicitly with --attach --last-request; no reset or replay."
+                )
+            if not monitor.uncertain and not monitor.recovery_required:
+                monitor.exit()
+                # The qualified position-independent legacy OK probe, rebuilt
+                # from source to prove BASIC accepted another complete upload.
+                import subprocess
+                import tempfile
+
+                from ravi.backends.ps2.bootstrap import exact, legacy_upload
+
+                with tempfile.TemporaryDirectory() as work:
+                    binary = Path(work) / "probe.bin"
+                    subprocess.run(
+                        assembler()
+                        + [
+                            str(Path(__file__).with_name("probe.asm")),
+                            "-o",
+                            str(binary),
+                        ],
+                        check=True,
+                    )
+                    legacy_upload(monitor.transport, binary.read_bytes())
+                    if exact(monitor.transport, 4) != b"OK\r\n":
+                        raise ValueError(
+                            "Return to BASIC could not be verified; no retry"
+                        )
+        finally:
+            monitor.transport.close()
+
+
+def finish(fd, report=None, output=None):
+    """Record return failures even when a runner is already in its finally block."""
+    try:
+        _finish(fd)
+    except BaseException as error:
+        if report is not None:
+            report["success"] = False
+            report["monitor_return_error"] = str(error)
+            if output is not None:
+                import json
+                from datetime import datetime, timezone
+
+                report["finished_utc"] = datetime.now(timezone.utc).isoformat()
+                (Path(output) / "result.json").write_text(
+                    json.dumps(report, indent=2) + "\n"
+                )
+        raise

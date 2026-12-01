@@ -119,4 +119,6 @@ dw 48
 %endif
 samples: times 6 dd 0,0
 packet_end:
+%ifndef P2_MONITOR
 times 1024-($-$$) db 0
+%endif

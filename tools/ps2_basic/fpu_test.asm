@@ -295,4 +295,6 @@ dw CLOCK_LOOPS,48
 clock_samples: times 6 dd 0,0
 %endif
 packet_end:
+%ifndef P2_MONITOR
 times 1024-($-$$) db 0
+%endif

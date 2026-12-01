@@ -663,4 +663,6 @@ times 194 db 0
 dma_saved: times 6 db 0
 dma_count: dw 0
 %endif
+%ifndef P2_MONITOR
 times 1024-($-$$) db 0
+%endif
