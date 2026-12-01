@@ -62,3 +62,20 @@ The initial programming sequence also writes `C4h, C7h`, followed by
 31 writes of `C6h`. These vectors constrain candidate clocking and
 readback behavior. The firmware alone has yet to establish the internal
 register recurrence that generates them.
+
+The ASIC block is also used for sector ECC. IBM's [adapter technical
+reference](https://www.ardent-tool.com/docs/pdf/ibm_esdi_trm.pdf) identifies
+diagnostic 06h as an ECC register failure. In the firmware, setup at
+`0D36h` loads `C2 20 82 20` into `4074h–4077h`. The correction path at
+`1E77h` writes 32 syndrome bits to `4071h`, sending each byte least
+significant bit first and using `C6h` or `C7h` for the bit value. It then
+loads `82 20 82 21` into `4074h–4077h` and repeatedly writes `C2h`
+until the low byte at `4072h` is zero or its search limit expires. It uses
+the search count and the bit-reversed byte from `4073h` to locate and
+correct the error in the sector buffer, then restores the normal parameters.
+
+This establishes that consecutive identical `C2h` writes must advance
+the ECC search even without intervening `C0h` writes. A model based solely
+on register value transitions would miss those clocks. The parameter tables
+and correction path provide independent constraints beyond the two POST
+vectors. The archive inspector now verifies the corresponding ROM bytes.

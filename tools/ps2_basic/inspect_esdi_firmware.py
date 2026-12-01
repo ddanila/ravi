@@ -24,6 +24,31 @@ ARCHIVE_HASHES = {
 # its BIOS extension, ESDI.DGS and the ESDI interface specification.
 EVIDENCE = [
     (
+        0x0C59,
+        "1210667406400e",
+        "POST calls ECC register self-test and selects diagnostic 06h on failure",
+    ),
+    (
+        0x1259,
+        "c22082208220822155555555aaaaaaaa",
+        "ECC parameter tables for normal operation, correction, and two POST vectors",
+    ),
+    (
+        0x1E77,
+        "c0d075d018797174c8f374c4f378447b047a08e6fcec13fc33540144c6f3daf518dbee",
+        "Correction routine clocks syndrome bits into ECC registers using C6h/C7h",
+    ),
+    (
+        0x1E9A,
+        "90125c120d077546107547007e107f3f787174c0f27871797274c2f2e360",
+        "Correction loads alternate ECC parameters and clocks C2h until low readback is zero",
+    ),
+    (
+        0x1FA5,
+        "78737941e2f70990407174c4f07b037a0874c6f0dafde2f709dbf490407174c0f022",
+        "ECC readout samples four bytes with eight strobes between subsequent bytes",
+    ),
+    (
         0x0179,
         "1206305033",
         "Initialization requires Command Complete before requesting configuration",
