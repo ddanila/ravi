@@ -470,11 +470,11 @@ Sources: IBM ESDI reference printed pages 14–15, 19–20, 24–25, 37–38, 41
 45–47. Page 14 explicitly says reset rereads device configuration and may signal
 completion before drive recalibration finishes.
 
-### Tentative drive identification and post-read status
+### Confirmed drive identification and post-read status
 
-The owner subsequently reported that the drive is most likely IBM 90X8528,
-Type 0667; its label is not clearly visible, so this is **tentative**, not a
-verified inventory identification. They may hear the spindle spinning, but are
+The drive is **IBM 90X8528, Type 0667**, confirmed by the owner on
+2026-12-01. This supersedes the earlier tentative identification and request
+for a model label. They may hear the spindle spinning, but are
 not certain; there are definitely no repetitive clicks reported.
 
 A further [detailed-status capture](../../reports/pc004-2026-11-30-esdi-status-after-read-attempts/result.json)

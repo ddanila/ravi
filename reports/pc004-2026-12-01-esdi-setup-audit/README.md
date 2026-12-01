@@ -154,20 +154,18 @@ drive handshake works.
 
 ## Recorded drive identification
 
-The earlier [drive-identification notes](../../tools/ps2_basic/README.md#tentative-drive-identification-and-post-read-status)
-record the owner's likely identification as **IBM 90X8528, Type 0667**. The
-initial version of this audit overlooked that entry when discussing the missing
-exact model. This is the working identification for further research; the older
-notes explicitly mark it tentative because the label was not clearly visible.
-The inventory at commit `70acb20` still records model/capacity as unconfirmed,
-and indexes the HDD photograph `PXL_20261126_120332854.jpg`. The ravi notes record
-visible barcode `B1AC3175810`. Thus an identification was recorded, although
-label verification and existing jumper settings remain unresolved.
+The drive is **IBM 90X8528, Type 0667**, confirmed by the owner on 2026-12-01.
+This supersedes the earlier tentative qualification in the
+[drive-identification notes](../../tools/ps2_basic/README.md#confirmed-drive-identification-and-post-read-status).
+The inventory indexes HDD photograph `PXL_20261126_120332854.jpg`; the ravi
+notes record visible barcode `B1AC3175810`. Existing jumper settings remain
+unverified. The initial version of this audit overlooked the recorded model;
+the identification is now carried forward as confirmed.
 
 ## Next discriminating work on the machine
 
-1. Use IBM 90X8528 / Type 0667 as the recorded working identification; verify
-   its exact variant and existing jumper settings before applying settings.
+1. Use the confirmed IBM 90X8528 / Type 0667 identification for model-specific
+   research. Verify existing jumper settings before applying changes.
    Do not prescribe drive-select or remote-start jumpers from a different
    model's manual.
 2. Preserve current setup, then compare a normal reference-disk configuration
