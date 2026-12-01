@@ -1065,3 +1065,5 @@ selected port and stops on transport/protocol/restoration failures. These
 retain the existing exact disabled-inventory guard and POS restoration.
 `capture_success` is separate from `device_configuration_success`. Consult the
 report for the configured-BIOS path, emulator limitations and reproduction.
+
+The [firmware-backed 86Box progress report](../../reports/pc004-2026-12-01-esdi-mcu-reset/README.md) records the verified 80C31 reset probe, the first unresolved adapter self-test, and the remaining work through IBM low-level format and DOS boot.

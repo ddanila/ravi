@@ -22,3 +22,17 @@ A separate exploratory run substituted byte-addressable readback memory for exte
 Further work requires modeling how the control strobes and programmed state generate readback at 4072h/4073h. The expected constants in the self-test provide checks on that model. Returning the expected value solely based on the instruction address would invalidate the diagnostic.
 
 The stock behavioral controller separately passed the existing reference-disk rehearsal with unchanged source-image SHA-256 d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5. The processor probe has not yet been connected to the guest MCA controller, DMA or virtual media.
+
+## Implementation status and handoff, 2026-12-01
+
+The last verified firmware milestone on `ddanila/86Box:esdi/firmware-0004` is the standalone reset test above. The stock Model 80 rehearsal is the compatibility baseline. Its successful geometry reply came from the existing behavioral controller. [Baseline and reference-disk results](../pc004-2026-12-01-esdi-init-experiments/README.md)
+
+**Resume at self-test 1066h.** Turn the exploratory run into a repeatable trace starting at reset. Capture the writes to 4074h–4077h, control transitions at 4071h, and the low/high readback at 4072h/4073h. Compare both table configurations and the sequence of expected words in the ROM. The first acceptance check is that state and strobes produce the expected sequence, including the first low byte ABh, and that the firmware advances past diagnostic 06h. The committed reset probe stops at C006h and does not reproduce this later trace.
+
+| Remaining milestone | Evidence required to mark it complete |
+| --- | --- |
+| Adapter POST in 86Box | Register a selectable firmware-backed Adapter/A, load the verified microcode and host BIOS halves, and clock the MCU from virtual time. Map the board registers, RAM, MCA POS, command/status ports, IRQ and DMA. Run the stock BIOS reset and wrap checks and verify the full 16 KiB adapter buffer round-trip. |
+| Healthy 0667 discovery | Implement drive selection, spindle and seek state, Ready, Command Complete and the ESDI serial configuration exchange. Run Reference Diskette 1.12 in a Model 80 Type 1 and trace a geometry reply through the firmware after restart. |
+| PC004 fault comparison | With Ready and Selected asserted, withhold Command Complete. Record the firmware path, cached validity flag and guest status, compare with the physical capture of 1A16h, then restore healthy signaling and repeat from reset. [Physical status capture](../pc004-2026-11-30-storage-followup/README.md) |
+| Sector transfers and factory format | Implement sector timing, data transfer, and persistent format metadata. Create disposable factory-prepared images with zero and one known defect. Run the original IBM formatter and inspect sector IDs, defect maps and spare allocation. [Formatter prerequisites](../pc004-2026-12-01-esdi-setup-audit/README.md) |
+| Cold boot and recovery | Partition the formatted image, install DOS, cold-boot from HDD with the floppy removed, and verify persisted data at the first, last and remapped sectors. Test interrupted format, missing firmware and absent drive 1. Repeat the stock-controller baseline and archive the firmware-backed runs with source pins and image hashes. |
