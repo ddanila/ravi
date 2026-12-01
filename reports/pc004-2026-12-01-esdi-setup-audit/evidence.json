@@ -1,0 +1,54 @@
+{
+  "artifacts": {
+    "15F6587.BIN": {
+      "size": 16384,
+      "sha256": "ef9a537b6abd13d3dbc9cb9fe71e31c709a915a29563265b204329e6736ac6ec"
+    },
+    "04G3759.BIN": {
+      "size": 16384,
+      "sha256": "b0696fa0fee175caa029896a2df8f9791957afa83ed565dd77ea736f86e22319"
+    },
+    "90X8969.BIN": {
+      "size": 16384,
+      "sha256": "20e2d10c23f6bc011da7b94749da1d9b14f244728454b7806513aea5371bead7"
+    },
+    "90X8970.BIN": {
+      "size": 16384,
+      "sha256": "31f63bbbd3ed8d96383f5700f21ca96fca9105f2b759645a3777eec1778fe51c"
+    },
+    "disk-files/@DDFF.ADF": {
+      "size": 3117,
+      "sha256": "0f33a4e59666dd8e70c263a08ba2e431b9bcb22285f8915943d4f2944ba98ce1"
+    },
+    "disk-files/CDDFF.ADF": {
+      "size": 1692,
+      "sha256": "a31f2f762912bf5dde423f1e2e05c456e6e90c539da3c6c79a824d48ba7d1d3d"
+    },
+    "disk-files/ESDI.DGS": {
+      "size": 22606,
+      "sha256": "b4d068c9da5f620b1d72ba414cc49dd07264faa3834dd9621609b11146032fac"
+    },
+    "disk-files/LLFORMAT.COM": {
+      "size": 60773,
+      "sha256": "21affc5c38e0c5cc5028347f77b5700ca0c38eaae8365dbc9d885ce59fa63167"
+    },
+    "disk-files/SC.EXE": {
+      "size": 171599,
+      "sha256": "53341ee952245b27a3a5cc5b03671f51f1998239b279c652c026e051e8169602"
+    },
+    "rf7080a/rf7080a.img": {
+      "size": 1474560,
+      "sha256": "d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5"
+    }
+  },
+  "excerpts": {
+    "BIOS AH=09 no-op": "000005A2  2AE4              sub ah,ah\n000005A4  E96FFF            jmp 0x516\n",
+    "BIOS AH=11 seek": "000006CF  B90100            mov cx,0x1\n000006D2  2AF6              sub dh,dh\n000006D4  C746000546        mov word [bp+0x0],0x4605\n000006D9  B000              mov al,0x0\n000006DB  80E1C0            and cl,0xc0\n000006DE  80C901            or cl,0x1\n000006E1  E94901            jmp 0x82d\n",
+    "BIOS AX=1C0A configuration": "00000760  C746000906        mov word [bp+0x0],0x609\n00000765  EB37              jmp 0x79e\n",
+    "BIOS command handshake": "000008A6  B001              mov al,0x1\n000008A8  BA1235            mov dx,0x3512\n000008AB  EE                out dx,al\n000008AC  2BC9              sub cx,cx\n000008AE  FA                cli\n000008AF  EC                in al,dx\n000008B0  A810              test al,0x10\n000008B2  7405              jz 0x8b9\n000008B4  FB                sti\n000008B5  E2F7              loop 0x8ae\n000008B7  F9                stc\n000008B8  C3                ret\n000008B9  8B4600            mov ax,[bp+0x0]\n000008BC  24E0              and al,0xe0\n000008BE  0C01              or al,0x1\n000008C0  BA1335            mov dx,0x3513\n000008C3  EE                out dx,al\n000008C4  FB                sti\n000008C5  2BF6              sub si,si\n000008C7  8AFC              mov bh,ah\n000008C9  C1EB0D            shr bx,byte 0xd\n000008CC  83C302            add bx,0x2\n000008CF  2BC9              sub cx,cx\n000008D1  BA1235            mov dx,0x3512\n000008D4  EC                in al,dx\n000008D5  A810              test al,0x10\n000008D7  74DE              jz 0x8b7\n000008D9  A804              test al,0x4\n000008DB  7404              jz 0x8e1\n000008DD  E2F2              loop 0x8d1\n000008DF  EBD6              jmp 0x8b7\n000008E1  BA1035            mov dx,0x3510\n000008E4  8B02              mov ax,[bp+si]\n000008E6  EF                out dx,ax\n000008E7  46                inc si\n000008E8  46                inc si\n000008E9  4B                dec bx\n000008EA  75E3              jnz 0x8cf\n000008EC  F8                clc\n000008ED  C3                ret\n",
+    "CDDFF planar ports (file offsets)": "00000356  BA9400            mov dx,0x94\n00000359  B07F              mov al,0x7f\n0000035B  EE                out dx,al\n0000035C  EB00              jmp 0x35e\n0000035E  BA0101            mov dx,0x101\n00000361  EC                in al,dx\n00000362  8AE0              mov ah,al\n00000364  EB00              jmp 0x366\n00000366  BA0001            mov dx,0x100\n00000369  B0FF              mov al,0xff\n0000036B  EE                out dx,al\n0000036C  EB00              jmp 0x36e\n0000036E  EC                in al,dx\n0000036F  2EA30C01          mov [cs:0x10c],ax\n00000373  BA9400            mov dx,0x94\n00000376  B0FF              mov al,0xff\n00000378  EB00              jmp 0x37a\n0000037A  EE                out dx,al\n",
+    "CDDFF POS ROM address (file offsets)": "00000441  26806403F8        and byte [es:si+0x3],0xf8\n00000446  26084403          or [es:si+0x3],al\n0000044A  E85101            call 0x59e\n",
+    "LLFORMAT query prerequisites (file offsets)": "0000ECEA  B80008            mov ax,0x800\n0000ECED  8D1E803A          lea bx,[0x3a80]\n0000ECF1  8A16C4BE          mov dl,[0xbec4]\n0000ECF5  CD13              int byte 0x13\n0000ECF7  7247              jc 0xed40\n0000ECF9  86CD              xchg cl,ch\n0000ECFB  C0ED06            shr ch,byte 0x6\n0000ECFE  890EDCBE          mov [0xbedc],cx\n0000ED02  FF06DCBE          inc word [0xbedc]\n0000ED06  B80A1C            mov ax,0x1c0a\n0000ED09  8D1E803A          lea bx,[0x3a80]\n0000ED0D  8A16C4BE          mov dl,[0xbec4]\n0000ED11  CD13              int byte 0x13\n0000ED13  722B              jc 0xed40\n",
+    "LLFORMAT format calls (file offsets)": "0000ED42  B41A              mov ah,0x1a\n0000ED44  B000              mov al,0x0\n0000ED46  8A16C4BE          mov dl,[0xbec4]\n0000ED4A  B114              mov cl,0x14\n0000ED4C  0A0E43C3          or cl,[0xc343]\n0000ED50  CD13              int byte 0x13\n0000ED52  7210              jc 0xed64\n0000ED54  B41A              mov ah,0x1a\n0000ED56  B000              mov al,0x0\n0000ED58  8A16C4BE          mov dl,[0xbec4]\n0000ED5C  B11C              mov cl,0x1c\n0000ED5E  0A0E43C3          or cl,[0xc343]\n0000ED62  CD13              int byte 0x13\n0000ED64  C3                ret\n"
+  }
+}
