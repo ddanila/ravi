@@ -36,3 +36,29 @@ The last verified firmware milestone on `ddanila/86Box:esdi/firmware-0004` is th
 | PC004 fault comparison | With Ready and Selected asserted, withhold Command Complete. Record the firmware path, cached validity flag and guest status, compare with the physical capture of 1A16h, then restore healthy signaling and repeat from reset. [Physical status capture](../pc004-2026-11-30-storage-followup/README.md) |
 | Sector transfers and factory format | Implement sector timing, data transfer, and persistent format metadata. Create disposable factory-prepared images with zero and one known defect. Run the original IBM formatter and inspect sector IDs, defect maps and spare allocation. [Formatter prerequisites](../pc004-2026-12-01-esdi-setup-audit/README.md) |
 | Cold boot and recovery | Partition the formatted image, install DOS, cold-boot from HDD with the floppy removed, and verify persisted data at the first, last and remapped sectors. Test interrupted format, missing firmware and absent drive 1. Repeat the stock-controller baseline and archive the firmware-backed runs with source pins and image hashes. |
+
+## ASIC diagnostic readback contract
+
+The fork's reset test now accepts the ROM path followed by `--trace-asic`.
+It runs the RAM-only negative control through the POST failure handler. At
+`0C5Ch`, the substep is `B=01h` and carry is set. At `0D05h`, POST has
+selected diagnostic `A=06h` and cleared `B`. These register values identify
+two separate observations in the same execution.
+
+Revision 0004's routine at `1066h` defines two test vectors. The following
+values are firmware expectations extracted from the ROM.
+
+| ROM table bytes loaded at 4074h–4077h | Consecutive 4072h/4073h words | Later bytes from 4073h |
+| --- | --- | --- |
+| 55 55 55 55 | AAAB, FFFF, 5555, AAAB | AA AA AA A2 |
+| AA AA AA AA | 5555, AAAB, 0001, 0001 | 00 00 00 02 |
+
+Each word read uses writes `C0h, C2h` to `4071h`, then reads the low
+byte from `4072h` and high byte from `4073h`. The later read sequence
+(`1FA5h`) reads `4073h` once immediately, then writes `C4h` and reads
+three further bytes, with eight writes of `C6h` before each byte. The
+repeat count makes repeated writes of the same control value significant.
+The initial programming sequence also writes `C4h, C7h`, followed by
+31 writes of `C6h`. These vectors constrain candidate clocking and
+readback behavior. The firmware alone has yet to establish the internal
+register recurrence that generates them.
