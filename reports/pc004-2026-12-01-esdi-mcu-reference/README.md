@@ -147,3 +147,26 @@ device list once stopped at System Unit, type `F800`, slot 0,
 with error `00013400`. The ESDI-specific tests still need an
 isolated run. Controller-level Format Unit success remains
 separate evidence from the IBM formatter's preflight failure.
+
+## Zero Defect preflight and isolated IBM disk test
+
+Tracing LLFORMAT showed successful INT 13h `0800h` and `1C0Ah`
+returns with carry clear. Execution stopped at the formatter's
+`FF18h` warning before its first `1A00h` call. The firmware derives
+Get Device Configuration's Zero Defect flag from bit 0 of secondary
+map byte 5. Fork commit `ec7849ee4` sets that bit in the synthetic
+empty map. The original controller firmware now reports status word
+`000Ch` instead of `0004h` for the healthy disk.
+
+With this change, the unmodified Reference Diskette formatter passed
+preflight, displayed phase 1 through cylinder 578 with zero defective
+sectors, and cleared seeded sectors 0, 24500, and 131432. It then
+reported an unreadable or invalid manufacturer's defect configuration
+area. The formatter's final success remains unverified.
+
+An isolated System Checkout run removed all other devices from the
+test selection and confirmed the remaining 72 MB ESDI disk. It passed
+through the controller wrap test and then reported ESDI Read Write
+Test error `01046310`. The command trace showed Run Diagnostic Test
+`0612h` with selectors 4 and 3, each followed by Get Diagnostic
+Status Block `0614h`.
