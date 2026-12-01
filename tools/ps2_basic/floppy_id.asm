@@ -1,6 +1,6 @@
-; PC004 386 real-mode: bounded MFM Read ID or one sector.
+; PC004 386 real-mode: bounded MFM Read ID or contiguous sectors.
 ; Optional verified positioning always attempts return to track zero.
-; No DMA transfer or media write. Sector data uses scratch 20000..201FF.
+; No DMA transfer or media write. Up to 18 sectors use scratch 20000..223FF.
 ; Success leaves controller idle; timeout resets it. Always stops both motors.
 ; IRQ6 remains routed to original BIOS; pending completion IRQ is delivered
 ; after POPF, as for a normal diskette completion. No PIC/IVT changes.
@@ -35,6 +35,13 @@ bits 16
 %if SECTOR < 1 || SECTOR > 18
 %error Sector outside standard 1.44MB track
 %endif
+%ifndef SECTORS
+%define SECTORS 1
+%endif
+%if SECTORS < 1 || SECTOR+SECTORS-1 > 18
+%error Read range outside standard 1.44MB track
+%endif
+%define DATA_BYTES (512*SECTORS)
 %ifndef RATE
 %define RATE 0
 %endif
@@ -46,6 +53,12 @@ bits 16
 %endif
 %if HEAD != 0 && HEAD != 1
 %error Only heads 0 and 1 allowed
+%endif
+%ifndef HEAD_LOAD
+%define HEAD_LOAD 0x10
+%endif
+%if HEAD_LOAD != 0x10 && HEAD_LOAD != 0xfe
+%error Unsupported head load timing
 %endif
 %ifndef POLLS
 %define POLLS 3000000
@@ -79,7 +92,7 @@ mov ax, 0x2000
 mov es, ax
 xor di, di
 xor ax, ax
-mov cx, 256
+mov cx, DATA_BYTES/2
 rep stosw
 %endif
 ; Known idle drive only; never restore unsupported DOR readback FF.
@@ -122,7 +135,7 @@ jc failed
 %if AUDIT
 mov al, 0xfe ; 254ms head-load time at 500kbps, DMA mode for Read ID
 %else
-mov al, 0x10 | READ_DATA
+mov al, HEAD_LOAD | READ_DATA
 %endif
 call put
 jc failed
@@ -191,7 +204,7 @@ dec ecx
 jnz data_wait
 jmp failed
 data_ready:
-cmp di, 512
+cmp di, DATA_BYTES
 jae failed
 inc dx
 in al, dx
@@ -301,7 +314,7 @@ jnz send_loop
 %if READ_DATA
 ; Refusal never initialized scratch; transmit zeros rather than arbitrary RAM.
 xor si, si
-mov di, 512
+mov di, DATA_BYTES
 send_data:
 xor al, al
 cmp byte [bx+stage], 1
@@ -489,7 +502,7 @@ mov al, ah
 out dx, al
 clc
 ret
-read_command: db 0x46, HEAD*4, CYLINDER, HEAD, SECTOR, 2, SECTOR, 0x1b, 0xff
+read_command: db 0x46, HEAD*4, CYLINDER, HEAD, SECTOR, 2, SECTOR+SECTORS-1, 0x1b, 0xff
 packet:
 %if READ_DATA
 db 'FDR1', RATE

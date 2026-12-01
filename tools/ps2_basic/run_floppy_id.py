@@ -22,10 +22,19 @@ def main():
     parser.add_argument("--head", type=int, choices=(0, 1), default=0)
     parser.add_argument("--read-sector", action="store_true")
     parser.add_argument("--sector", type=int, choices=range(1, 19), default=5)
+    parser.add_argument("--sectors", type=int, default=1, choices=range(1, 19))
+    parser.add_argument("--head-load-ms", type=int, default=16, choices=(16, 254))
+    parser.add_argument(
+        "--spin-polls", type=int, default=3000000, choices=(300000, 3000000)
+    )
     parser.add_argument("--audit-id", action="store_true")
     parser.add_argument("--position", action="store_true")
     parser.add_argument("--cylinder", type=int, choices=range(80), default=0)
     args = parser.parse_args()
+    if args.sector + args.sectors - 1 > 18 or (
+        args.sectors != 1 and not args.read_sector
+    ):
+        parser.error("Multi-sector read must stay within one 18-sector track")
     if args.cylinder and not args.position:
         parser.error("Nonzero cylinder requires --position")
     if args.audit_id and args.read_sector:
@@ -42,6 +51,9 @@ def main():
                 send.assembler(args.backend)
                 + [
                     f"-DRATE={args.rate}",
+                    f"-DSECTORS={args.sectors}",
+                    f"-DHEAD_LOAD={args.head_load_ms}",
+                    f"-DSPIN={args.spin_polls}",
                     f"-DPOSITION={int(args.position)}",
                     f"-DCYLINDER={args.cylinder}",
                     f"-DHEAD={args.head}",
@@ -75,7 +87,13 @@ def main():
             send.transfer(fd, payload, execute=True)
             data = receive(
                 fd,
-                length=(536 if args.read_sector else 30 if args.audit_id else 22)
+                length=(
+                    24 + 512 * args.sectors
+                    if args.read_sector
+                    else 30
+                    if args.audit_id
+                    else 22
+                )
                 + (7 if args.position else 0),
                 timeout=300 if args.position else 120,
             )
@@ -134,10 +152,13 @@ def main():
             if args.read_sector:
                 report["data_count"] = int.from_bytes(data[22:24], "little")
                 report["sector"] = args.sector
+                report["sectors"] = args.sectors
+                report["head_load_ms"] = args.head_load_ms
+                report["spin_polls"] = args.spin_polls
                 report["sector_read_success"] = (
                     data[5] == 0
                     and data[8] == 7
-                    and report["data_count"] == 512
+                    and report["data_count"] == 512 * args.sectors
                     and data[9] & 0xF8 in (0, 0x40)
                     and data[10] & ~0x80 == 0
                     and data[11] == 0

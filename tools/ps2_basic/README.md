@@ -983,3 +983,15 @@ command still needs an actual macOS run. Future PC004 qualification should begin
 with identity/map/exit and the legacy probe, then a small conventional test, then
 one extended block with before/after dumps and confirmed return to BASIC. Expand
 coverage only after each stage succeeds; preserve every session's logs.
+
+## Contiguous floppy reads (2026-12-01)
+
+`run_floppy_id.py --read-sector --sector 1 --sectors 18` reads a whole
+18-sector side of one track, using 9,216 bytes at 20000h..223FFh. Ranges that
+cross sector 18 are rejected. Default reads still request one sector. Add
+`--head-load-ms 254` for the longer settling setting (milliseconds at 500 kbps;
+twice that at 250 kbps), and `--spin-polls 300000` for the shorter PC004-specific
+spin/seek polling delay. The original 3,000,000-iteration default remains.
+Positioning, bounded cleanup, and separate BASIC return probes are unchanged.
+A failed multi-sector read remains a candidate; do not treat its padded output
+as a valid image. See the [live recheck](../../reports/pc004-2026-12-01-floppy-track0-head1/README.md).

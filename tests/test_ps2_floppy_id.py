@@ -26,6 +26,9 @@ class FloppyIdTests(unittest.TestCase):
         position=False,
         cylinder=0,
         seek_failure=None,
+        sectors=1,
+        sector_start=5,
+        head_load=16,
     ):
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / "ram.bin"
@@ -38,6 +41,9 @@ class FloppyIdTests(unittest.TestCase):
                     "-DPOLLS=30",
                     "-DSPIN=20",
                     f"-DREAD_DATA={int(read)}",
+                    f"-DSECTORS={sectors}",
+                    f"-DSECTOR={sector_start}",
+                    f"-DHEAD_LOAD={head_load}",
                     f"-DHEAD={head}",
                     f"-DAUDIT={int(audit)}",
                     f"-DPOSITION={int(position)}",
@@ -82,7 +88,7 @@ class FloppyIdTests(unittest.TestCase):
         reset = False
         stalled = False
         media_result = [head * 4, 0, 0, 0, head, 5, 2]
-        sector = bytes(range(256)) * 2
+        sector = b"".join(bytes([n]) * 512 for n in range(sectors))
         data_fifo = []
         settling = 0
         pending_seek = []
@@ -199,7 +205,7 @@ class FloppyIdTests(unittest.TestCase):
                 emulator.emu_stop() if address == 0x20100 else None
             ),
         )
-        machine.emu_start(start, 0, count=1000000)
+        machine.emu_start(start, 0, count=3000000)
         self.assertEqual(machine.reg_read(x86.UC_X86_REG_CS), 0x2000)
         self.assertEqual(machine.reg_read(x86.UC_X86_REG_IP), 0x100)
         for name, value in values.items():
@@ -214,7 +220,7 @@ class FloppyIdTests(unittest.TestCase):
                 or start <= address < start + 1024
                 or read
                 and 0x20000 <= address
-                and address + size <= 0x20200
+                and address + size <= 0x20000 + 512 * sectors
             )
         expected_stage = (
             3
@@ -228,7 +234,8 @@ class FloppyIdTests(unittest.TestCase):
         if uart_ready:
             self.assertEqual(
                 len(output),
-                (536 if read else 30 if audit else 22) + (7 if position else 0),
+                (24 + 512 * sectors if read else 30 if audit else 22)
+                + (7 if position else 0),
             )
             if position:
                 offset = 24 if read else 30 if audit else 22
@@ -248,7 +255,9 @@ class FloppyIdTests(unittest.TestCase):
                 self.assertEqual(output[8], 7)
                 self.assertEqual(list(output[9:16]), media_result)
                 if read:
-                    self.assertEqual(output[22:24], b"\0\2")
+                    self.assertEqual(
+                        int.from_bytes(output[22:24], "little"), 512 * sectors
+                    )
                     self.assertEqual(output[24:], sector)
         else:
             self.assertEqual(output, b"")
@@ -262,7 +271,7 @@ class FloppyIdTests(unittest.TestCase):
                 [
                     3,
                     0x8F if position else 0xDF,
-                    0xFE if audit else 0x11 if read else 0x10,
+                    0xFE if audit else head_load | int(read),
                 ]
             ]
             if position:
@@ -272,7 +281,17 @@ class FloppyIdTests(unittest.TestCase):
             if audit:
                 expected_commands.append([4, head * 4])
             expected_commands.append(
-                [0x46, head * 4, cylinder, head, 5, 2, 5, 0x1B, 0xFF]
+                [
+                    0x46,
+                    head * 4,
+                    cylinder,
+                    head,
+                    sector_start,
+                    2,
+                    sector_start + sectors - 1,
+                    0x1B,
+                    0xFF,
+                ]
                 if read
                 else [0x4A, head * 4]
             )
@@ -360,3 +379,14 @@ class FloppyIdTests(unittest.TestCase):
 
     def test_position_restore_failure_is_reported(self):
         self.emulate(position=True, cylinder=79, seek_failure="restore")
+
+    def test_full_track_preserves_state_and_bounds(self):
+        self.emulate(
+            read=True, position=True, cylinder=79, head=1, sectors=18, sector_start=1
+        )
+
+    def test_full_track_overflow_resets_and_returns(self):
+        self.emulate(read=True, position=True, sectors=18, sector_start=1, extra=True)
+
+    def test_long_head_load_read(self):
+        self.emulate(read=True, position=True, head_load=254)
