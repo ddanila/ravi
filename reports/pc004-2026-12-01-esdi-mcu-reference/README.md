@@ -188,3 +188,23 @@ passed the secondary-map copy writes and returned with carry clear at
 `2E45h`. LLFORMAT's first command uses `1400h`, which also requests
 periodic interrupts. Its error still needs to be traced at the
 terminal status block. The board continues to synthesize map reads.
+
+## LLFORMAT's second pass
+
+The terminal command trace corrected the earlier sequencing diagnosis.
+LLFORMAT completed `0616 1400`, then issued a new Format Prepare and
+`0616 1C00` for extended surface analysis. The second command returned
+`0716 0E09 0000 0000 0000 0000 0000`.
+
+The first-pass image contained eight `SEC` headers and 120 `MORE`
+continuation blocks with valid checksums. Fork commit `496e4e47f`
+allows the MCU to reread those sectors. A cold configuration probe
+with a saved header reported 18 spares per cylinder and 131072 RBAs,
+as opposed to 141312 RBAs for the factory-empty fixture.
+
+The second pass initially read `4Fh` where the ROM expected the
+first byte of `MORE`, `4Dh`. The transfer had placed the block one
+byte before the expected buffer offset after the previous format.
+Sector alignment at `591b999bc` moves the formatter past this failure.
+The Reference Diskette displayed phase 2 and advanced beyond cylinder
+zero. Terminal success for the extended surface analysis is pending.
