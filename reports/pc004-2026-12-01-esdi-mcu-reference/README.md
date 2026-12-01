@@ -208,3 +208,16 @@ byte before the expected buffer offset after the previous format.
 Sector alignment at `591b999bc` moves the formatter past this failure.
 The Reference Diskette displayed phase 2 and advanced beyond cylinder
 zero. Terminal success for the extended surface analysis is pending.
+
+## Diagnostic ECC injection
+
+Run Diagnostic Test selector 3 writes a pseudorandom sector in the
+reserved diagnostic cylinder, then rereads it and uses register
+`408Dh` to suppress new ECC during an intentional data change.
+The first ordinary write began `96 07 3C 45`. Before fork commit
+`18db69432`, the ECC-disabled write started at buffer offset 1 and
+changed all 512 bytes relative to the stored sector. With the
+sector-aligned write it begins `69 07 3C 45`, and the only difference
+is XOR `FFh` at offset zero. The ROM still returns status `1905h`
+because the media read path does not yet deliver the resulting ECC
+syndrome to the correction sequencer.
