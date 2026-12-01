@@ -25,14 +25,33 @@ def wait_status(automation, mask, value, limit=2000):
     raise RuntimeError(f"ESDI status timed out at {status:02x}")
 
 
+def submit_command(automation, attention, words):
+    wait_status(automation, 0x7D, 0)
+    automation.command(f"iow 0x3513 1 {attention:#x}")
+    for word in words:
+        wait_status(automation, 0x14, 0x10)
+        automation.command(f"iow 0x3510 2 {word:#x}")
+
+
+def verify_wrap(automation):
+    automation.command("step 4000")
+    submit_command(automation, 0xE1, (0x06F2, 6))
+    wait_status(automation, 1, 1)
+    isr = read_port(automation, 0x3513)
+    words = []
+    for _ in range(7):
+        wait_status(automation, 8, 8)
+        words.append(read_port(automation, 0x3510, 2))
+    if isr != 0xE1 or words != [0x07F2, 0x0100, 0, 0, 6, 0, 0]:
+        raise RuntimeError(f"Unexpected wrap result: ISR={isr:02x} words={words!r}")
+    automation.command("iow 0x3513 1 0xe2")
+    print("IBM firmware adapter wrap passed")
+
+
 def verify_config(automation, fault):
     # Reset completion precedes the firmware’s drive initialization window.
     automation.command("step 4000")
-    wait_status(automation, 0x7D, 0)
-    automation.command("iow 0x3513 1 1")
-    for word in (0x0609, 0):
-        wait_status(automation, 4, 0)
-        automation.command(f"iow 0x3510 2 {word:#x}")
+    submit_command(automation, 1, (0x0609, 0))
     wait_status(automation, 1, 1)
     isr = read_port(automation, 0x3513)
     words = []
@@ -48,6 +67,32 @@ def verify_config(automation, fault):
         )
     automation.command("iow 0x3513 1 2")
     print(f"Get Configuration ISR={isr:02x}", *(f"{word:04x}" for word in words))
+
+
+def verify_pos(automation, slot):
+    automation.command("step 4000")
+    for pos2, pos3 in ((0x15, 0x2F), (0x55, 0x1F)):
+        submit_command(automation, 0xE1, (0x06EA, 0))
+        wait_status(automation, 1, 1)
+        isr = read_port(automation, 0x3513)
+        words = []
+        for _ in range(5):
+            wait_status(automation, 8, 8)
+            words.append(read_port(automation, 0x3510, 2))
+        expected = [0x05EA, 0xFFDD, pos2 << 8 | pos3, 0xFFFF, 0xFFFF]
+        if isr != 0xE1 or words != expected:
+            raise RuntimeError(
+                f"Unexpected POS response: ISR={isr:02x} words={words!r}"
+            )
+        automation.command("iow 0x3513 1 0xe2")
+        print(f"Get POS ISR={isr:02x}", *(f"{word:04x}" for word in words))
+        # Change the resource fields with the same card enabled and ROM hidden.
+        if pos2 == 0x15:
+            automation.command("step 1")
+            automation.command(f"iow 0x96 1 {8 + slot}")
+            automation.command("iow 0x103 1 0x1f")
+            automation.command("iow 0x102 1 0x55")
+            automation.command("iow 0x96 1 0")
 
 
 def verify_buffer_dma(automation):
@@ -70,11 +115,7 @@ def verify_buffer_dma(automation):
             automation.command(f"iow 0x18 1 {selector:#x}")
             for value in values:
                 automation.command(f"iow 0x1a 1 {value:#x}")
-        wait_status(automation, 0x7D, 0)
-        automation.command("iow 0x3513 1 0xe1")
-        for word in (0x06F1 if reading else 0x06F0, 32):
-            wait_status(automation, 4, 0)
-            automation.command(f"iow 0x3510 2 {word:#x}")
+        submit_command(automation, 0xE1, (0x06F1 if reading else 0x06F0, 32))
         wait_status(automation, 3, 3)
         isr = read_port(automation, 0x3513)
         if isr != 0xEB:
@@ -115,6 +156,8 @@ def main():
     modes.add_argument("--config-fault", action="store_true")
     modes.add_argument("--config-healthy", action="store_true")
     modes.add_argument("--buffer-dma", action="store_true")
+    modes.add_argument("--get-pos", action="store_true")
+    modes.add_argument("--wrap", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="esdi-mca-vm-") as directory:
         vm = Path(directory)
@@ -163,7 +206,13 @@ hdd_01_esdi_channel = 0
                         time.sleep(0.1)
                     a = Automation(endpoint)
                     try:
-                        if args.config_fault or args.config_healthy or args.buffer_dma:
+                        if (
+                            args.config_fault
+                            or args.config_healthy
+                            or args.buffer_dma
+                            or args.get_pos
+                            or args.wrap
+                        ):
                             a.command("step 10000")
                         for slot in range(8):
                             a.command(f"iow 0x96 1 {8 + slot}")
@@ -199,6 +248,10 @@ hdd_01_esdi_channel = 0
                             verify_config(a, args.config_fault)
                         if args.buffer_dma:
                             verify_buffer_dma(a)
+                        if args.get_pos:
+                            verify_pos(a, slot)
+                        if args.wrap:
+                            verify_wrap(a)
                         a.command("quit")
                     finally:
                         a.close()

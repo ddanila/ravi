@@ -29,6 +29,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("emulator", "roms", "reference-image", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--firmware", action="store_true")
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -40,9 +41,10 @@ def main():
     with disk.open("wb") as stream:
         stream.truncate(583 * 7 * 35 * 512)
     config = CONFIG.replace("[Floppy drives]", "[Floppy and CD-ROM drives]")
+    controller = "esdi_firmware_mca" if args.firmware else "esdi_mca"
     config += f"""
 [Storage controllers]
-hdc_1 = esdi_mca
+hdc_1 = {controller}
 
 [Hard disks]
 hdd_01_parameters = 35, 7, 583, 1, esdi
@@ -53,7 +55,8 @@ hdd_01_esdi_channel = 0
     report = {
         "success": False,
         "hardware_executed": False,
-        "required_emulator_source_pin": PIN,
+        "controller": controller,
+        "required_emulator_source_pin": None if args.firmware else PIN,
         "emulator_sha256": digest(args.emulator),
         "reference_sha256_before": digest(args.reference_image),
         "geometry": {
@@ -82,6 +85,8 @@ hdd_01_esdi_channel = 0
             "1715",
         ]
         env = dict(os.environ)
+        if not env.get("DISPLAY"):
+            env.setdefault("SDL_VIDEODRIVER", "dummy")
         if not env.get("DISPLAY") and not env.get("QT_QPA_PLATFORM"):
             env["QT_QPA_PLATFORM"] = "offscreen"
         process = subprocess.Popen(
