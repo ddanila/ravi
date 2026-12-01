@@ -260,8 +260,11 @@ pattern to the addressed sector before the firmware's verification
 read. The `--format-surface-pattern` regression observed an entire
 512-byte `88h` sector at RBA 0. The full LLFORMAT rerun also wrote
 `88h` across sampled cylinders behind the live phase 2 progress
-screen. Phase 3 and the final parameter screen still need verification
-on this build.
+screen. Phase 3 reached cylinder 578 and displayed the final drive
+parameters with zero sectors marked bad. All 72,629,760 bytes in the
+579-cylinder user area were zero afterward, including the three seeded
+markers. In the reserved area, all eight `SEC` headers and 120 `MORE`
+continuation blocks remained present with valid checksums.
 
 ## Verification on fork commit `578e823bf`
 
