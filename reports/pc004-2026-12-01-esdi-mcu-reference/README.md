@@ -243,3 +243,22 @@ The isolated IBM Reference Diskette run subsequently displayed
 `Completed testing` for `1 ESDI Fixed Disk(s)` after Read Verify,
 with no diagnostic error. The unrelated Model 80 system-board
 test was excluded from that run.
+
+## LLFORMAT completion and surface-write fidelity
+
+The long unmodified Reference Diskette run reached the final drive
+parameter screen after phase 3, cylinder 578. IBM reported 579 tracks
+with 7 heads, 35 sectors per track, and zero sectors marked bad. The
+disposable image's markers at RBAs 0, 24500, and 131432 cleared, and
+its secondary-map headers had valid checksums.
+
+A separate ASIC trace identified a fidelity gap in that run. The MCU
+programmed extended surface analysis patterns `44h`, `22h`, `11h`,
+and `88h` into `40ECh/40EDh`. The board had been treating those
+transfers as reads. Fork commit `578e823bf` writes the selected
+pattern to the addressed sector before the firmware's verification
+read. The `--format-surface-pattern` regression observed an entire
+512-byte `88h` sector at RBA 0. A new complete LLFORMAT run with
+the pattern-write implementation is in progress. The clean ECC
+build also repeated Reference Diskette configuration, the BIOS query,
+and DOS 6.22 HDD boot.

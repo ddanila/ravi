@@ -142,6 +142,18 @@ def verify_format_unit(automation):
     print("IBM firmware completed Format Unit", *(f"{word:04x}" for word in words))
 
 
+def verify_surface_pattern(automation, disk):
+    verify_format_interlock(automation)
+    submit_command(automation, 1, (0x0616, 0x0C00))
+    automation.command("step 20000")
+    with disk.open("rb") as stream:
+        first_sector = stream.read(512)
+    patterns = tuple(bytes([pattern]) * 512 for pattern in (0x44, 0x22, 0x11, 0x88))
+    if first_sector not in patterns:
+        raise RuntimeError("IBM surface analysis did not write its pattern to RBA 0")
+    print(f"IBM surface analysis wrote pattern {first_sector[0]:02x} to RBA 0")
+
+
 def verify_pos(automation, slot):
     automation.command("step 4000")
     for pos2, pos3 in ((0x15, 0x2F), (0x55, 0x1F)):
@@ -305,6 +317,7 @@ def main():
     modes.add_argument("--get-pos", action="store_true")
     modes.add_argument("--format-interlock", action="store_true")
     modes.add_argument("--format-unit", action="store_true")
+    modes.add_argument("--format-surface-pattern", action="store_true")
     modes.add_argument("--wrap", action="store_true")
     modes.add_argument("--sector-read", action="store_true")
     modes.add_argument("--multi-read", type=int, choices=range(2, 129), metavar="COUNT")
@@ -313,7 +326,9 @@ def main():
     parser.add_argument("--write-protected", action="store_true")
     args = parser.parse_args()
     writing = args.sector_write or bool(args.multi_write)
-    formatting = args.format_interlock or args.format_unit
+    formatting = (
+        args.format_interlock or args.format_unit or args.format_surface_pattern
+    )
     if args.write_protected and not args.sector_write:
         parser.error("--write-protected requires --sector-write")
     with tempfile.TemporaryDirectory(
@@ -447,6 +462,8 @@ hdd_01_esdi_channel = 0
                             verify_pos(a, slot)
                         if args.diagnostic_ecc:
                             verify_diagnostic_ecc(a)
+                        if args.format_surface_pattern:
+                            verify_surface_pattern(a, disk)
                         if args.format_unit:
                             verify_format_unit(a)
                         if args.format_interlock:
