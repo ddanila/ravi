@@ -1,0 +1,46 @@
+{
+  "started_utc": "2026-12-01T12:44:58.538871+00:00",
+  "success": true,
+  "backend": "basic",
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "bda": {
+    "equipment_word": "4223",
+    "floppy_state_3e_42": "01 00 08 80 20",
+    "floppy_state_8b_95": "e4 00 00 00 01 07 00 00 00 00 00"
+  },
+  "payload_sha256": "1dd884360a7624363f29aad6202465dfcf4cc11c03b4a37bd0721095acb391f9",
+  "rate_kbps": 500,
+  "stage": 0,
+  "initial_msr": "80",
+  "signals": "46",
+  "result_count": 7,
+  "result": "04 00 00 00 01 12 02",
+  "final_msr": "80",
+  "final_srb": "D8",
+  "index_edges": 96,
+  "running_srb": "C1",
+  "head": 1,
+  "audit": {
+    "st3": "34",
+    "sense_sra": "46",
+    "command_sra": "4E",
+    "execution_sra_or": "4E",
+    "execution_sra_and": "4A",
+    "last_get_msr": "D0",
+    "execution_index_edges": 2
+  },
+  "id_read_success": true,
+  "return_probe": "OK\r\n",
+  "finished_utc": "2026-12-01T12:45:25.352804+00:00"
+}
