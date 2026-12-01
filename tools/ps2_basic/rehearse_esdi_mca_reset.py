@@ -283,7 +283,7 @@ def main():
     modes.add_argument("--format-unit", action="store_true")
     modes.add_argument("--wrap", action="store_true")
     modes.add_argument("--sector-read", action="store_true")
-    modes.add_argument("--multi-read", type=int, choices=range(2, 33), metavar="COUNT")
+    modes.add_argument("--multi-read", type=int, choices=range(2, 129), metavar="COUNT")
     modes.add_argument("--sector-write", action="store_true")
     modes.add_argument("--multi-write", type=int, choices=range(2, 33), metavar="COUNT")
     parser.add_argument("--write-protected", action="store_true")

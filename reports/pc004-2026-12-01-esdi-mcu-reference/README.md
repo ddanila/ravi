@@ -106,3 +106,23 @@ PYTHONPATH=src python3 tools/ps2_basic/rehearse_esdi_mca_reset.py \
   --emulator build/esdi-86box/src/86Box --roms build/ps2-env/roms \
   --log build/esdi-mca-smoke/format-regression-disk.log --format-unit
 ```
+
+## DOS boot from the firmware-backed HDD
+
+The Model 80 booted MS-DOS to `C>` and answered `VER` with
+`MS-DOS Version 6.22` on 86Box fork commit `76b0af4a0`.
+The floppy drive was empty. The fixture used a disposable copy of
+`msdos/out/compat-freeze-base.img`, padded to 583 × 7 × 35 sectors,
+with the configured Reference Diskette VM's NVRAM. The copy used
+a CHS MBR that selects drive `80h`, partition-start CHS 0/1/32
+for RBA 63, and a FAT BPB matching the BIOS's 64-head, 32-sector
+translation. The existing EDD-only test MBR was unsuitable for this BIOS.
+The DOS fixture reported missing HIMEM and EMM386 paths from CONFIG.SYS
+and continued to the command interpreter.
+
+Before the fix, the BIOS was waiting at `DC00:09E3` after submitting
+Read Data `4601 0079 0238 0000`. The MCU had staged 32 of 121 sectors
+and was waiting for its buffer DMA acknowledgement. The new DMA
+implementation drains and acknowledges each full 16 KiB buffer and
+the partial final buffer. Direct MCA reads of 33, 64, 121, and 128
+sectors matched the seeded data byte for byte.
