@@ -147,13 +147,17 @@ def verify_sector_read(automation, write=False, protected=False, count=1):
     address = 0x20000
     rba = 7 if write else 3
     if write:
-        automation.command(f"memw {address:#x} {SECTOR_PATTERN.hex()}")
+        for index in range(count):
+            automation.command(
+                f"memw {address + index * 512:#x} {sector_pattern(index).hex()}"
+            )
         transfer_sector(
             automation,
             address,
             rba,
             reading=False,
             expected_isr=0x0C if protected else 1,
+            count=count,
         )
         if protected:
             print("Firmware rejected Write Data on a write-protected disk")
@@ -228,8 +232,10 @@ def main():
     modes.add_argument("--sector-read", action="store_true")
     modes.add_argument("--multi-read", type=int, choices=range(2, 33), metavar="COUNT")
     modes.add_argument("--sector-write", action="store_true")
+    modes.add_argument("--multi-write", type=int, choices=range(2, 33), metavar="COUNT")
     parser.add_argument("--write-protected", action="store_true")
     args = parser.parse_args()
+    writing = args.sector_write or bool(args.multi_write)
     if args.write_protected and not args.sector_write:
         parser.error("--write-protected requires --sector-write")
     with tempfile.TemporaryDirectory(prefix="esdi-mca-vm-") as directory:
@@ -240,7 +246,7 @@ def main():
             or args.config_healthy
             or args.sector_read
             or args.multi_read
-            or args.sector_write
+            or writing
         ):
             disk = vm / "test-drive.img"
             with disk.open("wb") as stream:
@@ -251,7 +257,7 @@ def main():
                         stream.write(sector_pattern(index))
             config += f"""
 [Hard disks]
-hdd_01_parameters = 35, 7, 583, {int(args.write_protected or not args.sector_write)}, esdi
+hdd_01_parameters = 35, 7, 583, {int(args.write_protected or not writing)}, esdi
 hdd_01_fn = {disk}
 hdd_01_esdi_channel = 0
 """
@@ -297,7 +303,7 @@ hdd_01_esdi_channel = 0
                             or args.wrap
                             or args.sector_read
                             or args.multi_read
-                            or args.sector_write
+                            or writing
                         ):
                             a.command("step 10000")
                         for slot in range(8):
@@ -338,28 +344,33 @@ hdd_01_esdi_channel = 0
                             verify_pos(a, slot)
                         if args.wrap:
                             verify_wrap(a)
-                        if args.sector_read or args.sector_write or args.multi_read:
+                        if args.sector_read or writing or args.multi_read:
                             verify_sector_read(
                                 a,
-                                write=args.sector_write,
+                                write=writing,
                                 protected=args.write_protected,
-                                count=args.multi_read or 1,
+                                count=args.multi_read or args.multi_write or 1,
                             )
                         a.command("quit")
                         proc.wait(timeout=10)
-                        if args.sector_write:
+                        if writing:
                             with disk.open("rb") as stream:
                                 stream.seek(7 * 512)
+                                count = args.multi_write or 1
                                 expected = (
                                     bytes(512)
                                     if args.write_protected
-                                    else SECTOR_PATTERN
-                                )
-                                if stream.read(512) != expected:
-                                    raise RuntimeError(
-                                        "Written sector did not persist in the image"
+                                    else b"".join(
+                                        sector_pattern(index) for index in range(count)
                                     )
-                            print("Verified RBA 7 after VM shutdown")
+                                )
+                                if stream.read(count * 512) != expected:
+                                    raise RuntimeError(
+                                        "Written data did not persist in the image"
+                                    )
+                            print(
+                                f"Verified {count} sector(s) from RBA 7 after VM shutdown"
+                            )
                     finally:
                         a.close()
                 finally:
