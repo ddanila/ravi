@@ -170,3 +170,21 @@ through the controller wrap test and then reported ESDI Read Write
 Test error `01046310`. The command trace showed Run Diagnostic Test
 `0612h` with selectors 4 and 3, each followed by Get Diagnostic
 Status Block `0614h`.
+
+## Secondary-map track formatting
+
+The baseline LLFORMAT trace repeated the firmware track-building loop
+on cylinder 580 after its last user-cylinder progress interrupt.
+Fork commit `d4ab6ca50` adds reserved area `20h` track formatting
+and writes the firmware's secondary defect sectors from its buffer
+to the reserved image area. LLFORMAT now reaches terminal interrupt
+`0Eh`, but still displays the manufacturer defect-area error.
+
+With the same change, a direct Format Unit with the Update Secondary
+Map modifier (`0616 0400`) returned `ISR=01h` and status
+`0716 0100 1900 0000 0000 0000 0000`. The user-area markers cleared
+through RBA 131432 and the guard at RBA 141311 survived. The MCU trace
+passed the secondary-map copy writes and returned with carry clear at
+`2E45h`. LLFORMAT's first command uses `1400h`, which also requests
+periodic interrupts. Its error still needs to be traced at the
+terminal status block. The board continues to synthesize map reads.
