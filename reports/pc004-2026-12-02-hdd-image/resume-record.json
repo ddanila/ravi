@@ -1,0 +1,29 @@
+{
+  "status": "paused_by_user_after_clean_batch_boundary",
+  "date": "2026-12-02",
+  "verified_bytes": 37355520,
+  "total_bytes": 73400320,
+  "percent": 50.892857142857146,
+  "verified_batches": 570,
+  "next_lba": 72960,
+  "prefix_sha256": "815374d899d15320e37ebe4665956a88f3d317373a2b26df8c816e77ff0e9410",
+  "loader_state": "RAVI responding OK at 9600 baud; capture process exited; port closed",
+  "image_path": "/Users/ddanila/fun/ravi/reports/pc004-2026-12-02-hdd-image/disk.img",
+  "journal_path": "/Users/ddanila/fun/ravi/reports/pc004-2026-12-02-hdd-image/batches.jsonl",
+  "hdd_writes": false,
+  "remaining_estimate_minutes_at_previous_rate": 61.69546140440927,
+  "resume_command": ".venv/bin/python tools/ps2_basic/image_esdi.py --port /dev/cu.usbserial-2110 --output reports/pc004-2026-12-02-hdd-image",
+  "working_directory": "/Users/ddanila/fun/ravi",
+  "resume_behavior": "Validates saved batches against SHA256 journal and verifies disk MBR identity, then resumes at next LBA. Transfers at 115200 baud using 64 KiB memory batches. Do not start another serial tool concurrently.",
+  "after_power_off_steps": [
+    "Leave HDD data cable on controller J2 (J3 caused previous failure).",
+    "Boot the RAVI loader diskette and wait for READY.",
+    "Dead battery may require restoring saved CMOS using the command below. This writes CMOS only, not HDD.",
+    "After CMOS restore, warm restart with Ctrl+Alt+Delete while keeping power on; boot RAVI again. Confirm controller configuration and disk readiness before resuming.",
+    "Serial device name may change after reconnection; verify it first."
+  ],
+  "cmos_restore_command": ".venv/bin/python tools/ps2_basic/cmos_backup.py restore --port /dev/cu.usbserial-2110 --backup reports/pc004-2026-12-02-cmos-backup/backup --output reports/pc004-resume-cmos-restore --apply",
+  "preservation": "disk.img is local-only and gitignored. Preserve this file with batches.jsonl. Reports and journal committed to git do not contain the raw image.",
+  "analysis_reports": "reports/pc004-2026-12-02-hdd-archaeology",
+  "next_work": "Resume full logical disk capture including free space, then continue archive/deleted-content analysis. No HDD writes or format authorized."
+}
