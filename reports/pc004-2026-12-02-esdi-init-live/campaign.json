@@ -1,0 +1,42 @@
+{
+  "complete": false,
+  "results": [
+    {
+      "profile": "baseline",
+      "report": "baseline/result.json",
+      "capture_success": true,
+      "device_configuration_success": false
+    },
+    {
+      "profile": "device0",
+      "report": "device0/result.json",
+      "capture_success": true,
+      "device_configuration_success": false
+    },
+    {
+      "profile": "bios-handshake",
+      "report": "bios-handshake/result.json",
+      "capture_success": true,
+      "device_configuration_success": false
+    },
+    {
+      "profile": "settled-query",
+      "report": "settled-query/result.json",
+      "capture_success": true,
+      "device_configuration_success": false
+    },
+    {
+      "profile": "bios-reset",
+      "report": "bios-reset/result.json",
+      "capture_success": true,
+      "device_configuration_success": null
+    },
+    {
+      "profile": "bios-reset-query",
+      "report": "bios-reset-query/result.json",
+      "capture_success": false,
+      "device_configuration_success": false
+    }
+  ],
+  "error": "bios-reset-query: transport/protocol/cleanup failure; campaign stopped"
+}

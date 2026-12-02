@@ -1,0 +1,282 @@
+{
+  "machine": "PC004",
+  "date": "2026-12-02",
+  "scope": "Nondestructive ESDI configuration/status queries and adapter resets; no HDD writes, format, DMA transfers, CMOS writes, or option-ROM calls.",
+  "findings": [
+    "Initial baseline, device0-only, strict handshake, and settling-only configuration queries all completed with device0 error 16h and no geometry.",
+    "Short hardware reset completed EA/0100. Configuration query after reset timed out (stage 4), including strict handshake plus settling delay and separately uploaded queries.",
+    "Wait-pending did not yield a delayed completion; observed BSR 20h command-in-progress.",
+    "Long hardware reset completed EA/0100 but did not restore configuration-query responses.",
+    "Final long reset cleared outstanding command. Adapter firmware query succeeded with 06E9 0000 3034 3030 0000 0000.",
+    "Final device-status queries succeeded: device0 0908 0000 1800 followed by six zero words; device1 0928 0000 0100 followed by six zero words. These are status responses, not usable geometry or successful media reads.",
+    "Every capture restored POS2/POS3 14h/27h and returned OK from a newly uploaded probe. Serial loader remains available."
+  ],
+  "limitations": [
+    "Campaigns stopped at protocol timeouts; remaining profiles, including burst/fairness settings, were not executed.",
+    "Reset acknowledgement establishes adapter response, not recovery of drive configuration access.",
+    "No HDD sectors were read and no diagnosis of the physical cause is established."
+  ],
+  "offline_tests": {
+    "run": 62,
+    "skipped": 5,
+    "result": "OK"
+  },
+  "captures": [
+    {
+      "report": "reports/pc004-2026-12-02-esdi-after-long/device0/result.json",
+      "profile": "device0",
+      "success": false,
+      "stages": [
+        1,
+        4,
+        255
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-final-adapter/result.json",
+      "profile": null,
+      "success": true,
+      "stages": [
+        1,
+        0,
+        255
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-final-reset/result.json",
+      "profile": null,
+      "success": true,
+      "stages": [
+        1,
+        0,
+        255
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-final-status/result.json",
+      "profile": null,
+      "success": true,
+      "stages": [
+        1,
+        0,
+        0
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-init-live/baseline/result.json",
+      "profile": "baseline",
+      "success": true,
+      "stages": [
+        0,
+        0,
+        0
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-init-live/bios-handshake/result.json",
+      "profile": "bios-handshake",
+      "success": true,
+      "stages": [
+        1,
+        0,
+        255
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-init-live/bios-reset/result.json",
+      "profile": "bios-reset",
+      "success": true,
+      "stages": [
+        1,
+        0,
+        255
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-init-live/bios-reset-query/result.json",
+      "profile": "bios-reset-query",
+      "success": false,
+      "stages": [
+        1,
+        0,
+        4
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-init-live/device0/result.json",
+      "profile": "device0",
+      "success": true,
+      "stages": [
+        1,
+        0,
+        255
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-init-live/settled-query/result.json",
+      "profile": "settled-query",
+      "success": true,
+      "stages": [
+        1,
+        0,
+        255
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-init-pos/bios-reset/result.json",
+      "profile": "bios-reset",
+      "success": true,
+      "stages": [
+        1,
+        0,
+        255
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-init-pos/device0/result.json",
+      "profile": "device0",
+      "success": false,
+      "stages": [
+        1,
+        4,
+        255
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-init-recovery/result.json",
+      "profile": null,
+      "success": false,
+      "stages": [
+        4,
+        255,
+        255
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-init-settled/bios-reset/result.json",
+      "profile": "bios-reset",
+      "success": true,
+      "stages": [
+        1,
+        0,
+        255
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-init-settled/bios-reset-settled-query/result.json",
+      "profile": "bios-reset-settled-query",
+      "success": false,
+      "stages": [
+        1,
+        0,
+        4
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    },
+    {
+      "report": "reports/pc004-2026-12-02-esdi-long-recovery/result.json",
+      "profile": null,
+      "success": true,
+      "stages": [
+        1,
+        0,
+        255
+      ],
+      "restoration": [
+        20,
+        39,
+        0
+      ],
+      "return_probe": "OK\r\n"
+    }
+  ]
+}

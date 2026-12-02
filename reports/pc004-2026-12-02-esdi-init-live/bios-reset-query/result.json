@@ -1,0 +1,129 @@
+{
+  "init_profile": "bios-reset-query",
+  "init_definitions": {
+    "HARD_RESET": 1,
+    "BIOS_RESET_PULSE": 1,
+    "RESET_THEN_QUERY": 1,
+    "QUERY": 1,
+    "DEVICE_ZERO_ONLY": 1
+  },
+  "started_utc": "2026-12-02T12:18:52.563814+00:00",
+  "success": false,
+  "query": true,
+  "device_status": false,
+  "soft_reset": false,
+  "hard_reset": true,
+  "wait_pending": false,
+  "read_verify": false,
+  "seek_zero": false,
+  "translate_zero": false,
+  "read_probe": false,
+  "header_probe": false,
+  "buffer_probe": false,
+  "buffer_dma": 0,
+  "pattern": 42240,
+  "restore_buffer": null,
+  "adapter": false,
+  "adapter_wrap": false,
+  "adapter_diag_status": false,
+  "backend": "basic",
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "bios_disk_count": 0,
+  "payload_sha256": "ad632fb63218b691ea9886047967abefe5f2322cbff145b8132485ad6162874a",
+  "port94": 255,
+  "port96": 112,
+  "status": 0,
+  "slots": [
+    {
+      "slot": 1,
+      "id": "FCFF",
+      "pos": "ff fc fe ff fe ff ff ff"
+    },
+    {
+      "slot": 2,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 3,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 4,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 5,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 6,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 7,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 8,
+      "id": "DDFF",
+      "pos": "ff dd 14 27 ff ff ff ff"
+    }
+  ],
+  "records": [
+    {
+      "stage": 1,
+      "initial_bsr": 0,
+      "isr": 255,
+      "pre_eoi_bsr": 255,
+      "word_count": 255,
+      "words": [],
+      "eoi": 255
+    },
+    {
+      "stage": 0,
+      "initial_bsr": 89,
+      "isr": 234,
+      "pre_eoi_bsr": 16,
+      "word_count": 1,
+      "words": [
+        "0100"
+      ],
+      "eoi": 226
+    },
+    {
+      "stage": 4,
+      "initial_bsr": 0,
+      "isr": 255,
+      "pre_eoi_bsr": 255,
+      "word_count": 255,
+      "words": [],
+      "eoi": 255
+    }
+  ],
+  "restoration": [
+    20,
+    39,
+    0
+  ],
+  "return_probe": "OK\r\n",
+  "device_configuration_success": false,
+  "capture_success": false,
+  "finished_utc": "2026-12-02T12:19:50.692470+00:00"
+}

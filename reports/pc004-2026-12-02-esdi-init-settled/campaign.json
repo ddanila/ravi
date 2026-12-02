@@ -1,0 +1,18 @@
+{
+  "complete": false,
+  "results": [
+    {
+      "profile": "bios-reset",
+      "report": "bios-reset/result.json",
+      "capture_success": true,
+      "device_configuration_success": null
+    },
+    {
+      "profile": "bios-reset-settled-query",
+      "report": "bios-reset-settled-query/result.json",
+      "capture_success": false,
+      "device_configuration_success": false
+    }
+  ],
+  "error": "bios-reset-settled-query: transport/protocol/cleanup failure; campaign stopped"
+}
