@@ -1,0 +1,35 @@
+{
+  "started_utc": "2026-12-02T14:08:07.249903+00:00",
+  "operation": "device",
+  "success": true,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "payload_sha256": "a061c5a9d35c42c18ea24e5238e36418bcef021d838ce75e021d45d99b09b7ef",
+  "marker": "42470a1c",
+  "registers": {
+    "operation": "1C0A",
+    "flags": "0213",
+    "ax": "201F",
+    "bx": "0000",
+    "cx": "0000",
+    "dx": "0080",
+    "es": "2000",
+    "di": "0000"
+  },
+  "bios_carry": true,
+  "bios_ah": 32,
+  "bios_success": false,
+  "buffer_first_32": "00 07 03 0e 00 00 00 00 00 00 00 00 00 00 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5",
+  "return_probe": "OK\r\n",
+  "finished_utc": "2026-12-02T14:08:18.123281+00:00"
+}

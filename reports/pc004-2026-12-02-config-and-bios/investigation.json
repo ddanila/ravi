@@ -1,0 +1,144 @@
+{
+  "configuration": {
+    "extended_cmos_size": 2048,
+    "two_reads_identical": true,
+    "sha256": "805681b9dd8e6e2f8cd72555d64e7de061ebaa8dd6bcc39334fa3a9a7446ed3f",
+    "access": {
+      "index_low": "0x74",
+      "index_high": "0x75",
+      "data_read_only": "0x76"
+    },
+    "observed_esdi_record": {
+      "offset": "0x0F5",
+      "bytes": "ff dd 02 55 17",
+      "adapter_id": "DDFF",
+      "pos_bytes": "55 17",
+      "matches_live_pos": true
+    },
+    "observed_slot_record_stride": "0x23",
+    "record_layout_status": "Inferred from repeated IDs and length/POS fields; not a complete format specification.",
+    "main_cmos_captured": false,
+    "restore_implemented": false,
+    "restore_requirements": [
+      "Capture main CMOS configuration fields without assuming readback of the write-only NMI mask.",
+      "Qualify CRC algorithm and protected ranges for this exact BIOS.",
+      "Resolve memory POST errors before designating a known-good restore profile.",
+      "Restore only the qualified hardware/slot configuration; reboot for POST to apply POS and initialize option ROM."
+    ],
+    "reference": "IBM Model 80 Technical Reference April 1987, pages 2-51..2-53, 4-183..4-194",
+    "source_url": "https://www.ardent-tool.com/docs/pdf/PS2_Model_80_Technical_Reference_Apr87.pdf"
+  },
+  "memory_observation": "FCFF memory expansion adapter POS2 changed from FE (enable bit clear) to F9 (enable bit set) after automatic setup. Earlier tests do not establish correctness under the new mapping. This is not a diagnosis of the POST failure.",
+  "bios_queries": {
+    "parameters": {
+      "registers": {
+        "operation": "0800",
+        "flags": "0207",
+        "ax": "0700",
+        "bx": "0000",
+        "cx": "0000",
+        "dx": "0000",
+        "es": "2000",
+        "di": "0000"
+      },
+      "bios_carry": true,
+      "bios_ah": 7,
+      "bios_success": false,
+      "return_probe": "OK\r\n",
+      "buffer_all_unchanged_a5": true,
+      "response_sha256": "d8603bbd58155771b9bb5c750e7c0373099170b5d5bffe9200fb2905c609c031"
+    },
+    "read-first": {
+      "registers": {
+        "operation": "0201",
+        "flags": "0A13",
+        "ax": "803C",
+        "bx": "0000",
+        "cx": "0001",
+        "dx": "0080",
+        "es": "2000",
+        "di": "0000"
+      },
+      "bios_carry": true,
+      "bios_ah": 128,
+      "bios_success": false,
+      "return_probe": "OK\r\n",
+      "buffer_all_unchanged_a5": true,
+      "response_sha256": "42eba004017b52a54ac4f12893a112d5dc6a121c880d7c1454263b73c8a038e5"
+    },
+    "pos": {
+      "registers": {
+        "operation": "1C0C",
+        "flags": "0283",
+        "ax": "BB02",
+        "bx": "0000",
+        "cx": "0000",
+        "dx": "0080",
+        "es": "2000",
+        "di": "0000"
+      },
+      "bios_carry": true,
+      "bios_ah": 187,
+      "bios_success": false,
+      "return_probe": "OK\r\n",
+      "buffer_all_unchanged_a5": true,
+      "response_sha256": "5ae7aece2514b629b121f8421108bb268da12c59ed98dc02cda7e943d5aec595"
+    },
+    "adapter": {
+      "registers": {
+        "operation": "1C0B",
+        "flags": "0296",
+        "ax": "0001",
+        "bx": "0000",
+        "cx": "0000",
+        "dx": "0080",
+        "es": "2000",
+        "di": "0000"
+      },
+      "bios_carry": false,
+      "bios_ah": 0,
+      "bios_success": true,
+      "return_probe": "OK\r\n",
+      "buffer_all_unchanged_a5": false,
+      "response_sha256": "ffd1d79d5d2c72509b3516324f6255aabaca21debe2f5c234515092a085ca0be"
+    },
+    "device": {
+      "registers": {
+        "operation": "1C0A",
+        "flags": "0213",
+        "ax": "201F",
+        "bx": "0000",
+        "cx": "0000",
+        "dx": "0080",
+        "es": "2000",
+        "di": "0000"
+      },
+      "bios_carry": true,
+      "bios_ah": 32,
+      "bios_success": false,
+      "return_probe": "OK\r\n",
+      "buffer_all_unchanged_a5": false,
+      "response_sha256": "4a1d0b358e0a71f2613ed0cfad3cd8086a5557b7e99b8d6b19c63c91246b2803"
+    },
+    "read-first-retry": {
+      "registers": {
+        "operation": "0201",
+        "flags": "0A13",
+        "ax": "8034",
+        "bx": "0000",
+        "cx": "0001",
+        "dx": "0080",
+        "es": "2000",
+        "di": "0000"
+      },
+      "bios_carry": true,
+      "bios_ah": 128,
+      "bios_success": false,
+      "return_probe": "OK\r\n",
+      "buffer_all_unchanged_a5": true,
+      "response_sha256": "b997f7948ed1295f740e03eae0da26995555444fc5ded1a85a1b55c128a22fd1"
+    }
+  },
+  "safety": "No HDD write, format, explicit reset, manual POS changes or CMOS data writes. BIOS INT13 calls used only AH08, AX1C0C/1C0B/1C0A, and AX0201. IBM BIOS owns timeouts. All calls returned and passed fresh RAVI probes.",
+  "validation": "8 Unicorn/NASM tests passed: read-only call and I/O allowlists, guards, buffer bounds via asserted BIOS address, UART timeout, error return and register restoration. Ruff and diff checks passed."
+}

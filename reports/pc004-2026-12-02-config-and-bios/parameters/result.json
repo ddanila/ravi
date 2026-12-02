@@ -1,0 +1,35 @@
+{
+  "started_utc": "2026-12-02T14:06:11.302393+00:00",
+  "operation": "parameters",
+  "success": true,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "payload_sha256": "a132db7c663508d49cc9cfa7839e713e46bc6c17ff721c83e21430ff870f57dc",
+  "marker": "42470008",
+  "registers": {
+    "operation": "0800",
+    "flags": "0207",
+    "ax": "0700",
+    "bx": "0000",
+    "cx": "0000",
+    "dx": "0000",
+    "es": "2000",
+    "di": "0000"
+  },
+  "bios_carry": true,
+  "bios_ah": 7,
+  "bios_success": false,
+  "buffer_first_32": "a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5",
+  "return_probe": "OK\r\n",
+  "finished_utc": "2026-12-02T14:06:22.135523+00:00"
+}
