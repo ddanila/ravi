@@ -1,0 +1,21 @@
+{
+  "user_reported_POST_errors": [
+    164,
+    10480
+  ],
+  "user_reported_201_absent": true,
+  "restart_method": "User restart after instruction to use Ctrl+Alt+Delete; physical method not independently observed",
+  "restore_applied_on_POST": true,
+  "memory_slot_1_POS": "ff fc f9 02 fe c3 ff ff",
+  "ESDI_slot_8_POS": "ff dd 55 17 ff ff ff ff",
+  "bios_disk_count": 1,
+  "first_sector_read": {
+    "carry": true,
+    "AX": "803C",
+    "AH": "80",
+    "all_512_buffer_bytes_unchanged": true,
+    "data_recovered": false
+  },
+  "receiver_return_probe": "OK",
+  "HDD_writes": false
+}

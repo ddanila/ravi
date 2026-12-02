@@ -1108,6 +1108,10 @@ write, reselect, read. Tests now require a fresh selection for each RTC access.
 The corrected physical restore in
 `reports/pc004-2026-12-02-cmos-restore-reseated-v2` passed all five steps,
 independent double captures, both CRCs and the full configuration comparison.
-The original failed attempt is retained alongside it. Reboot validation is still
-pending. Adapter POS remains in its pre-reboot state until POST reapplies CMOS.
+The original failed attempt is retained alongside it. The subsequent restart applied the saved adapter configuration: memory slot 1
+POS F9/02/FE/C3, ESDI slot 8 POS 55/17, and BIOS disk count 1. See
+`reports/pc004-2026-12-02-post-restore-reboot`. The owner reported only 164 and
+10480, with no 201 on this restart. A read of C0/H0/S1 still returned AH=80h
+with all 512 buffer bytes unchanged. Restoring configuration did not resolve
+the disk fault.
 No HDD operations occur in this recovery path.
