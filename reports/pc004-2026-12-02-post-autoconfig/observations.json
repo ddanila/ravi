@@ -1,0 +1,19 @@
+{
+  "photo": "/Users/ddanila/Downloads/PXL_20261202_135041188.jpg",
+  "screen_lines": [
+    "01664 KB OK",
+    "201",
+    "-111",
+    "164",
+    "10480"
+  ],
+  "photo_caveat": "The meaning of the right-aligned -111 has not been established; do not assume a standalone POST 111.",
+  "configuration": "ESDI POS2/POS3 changed from 14/27 to 55/17; adapter enabled. INT13 and INT76 now point into DC00 IBM ESDI option ROM. BIOS disk count changed from 0 to 1; this does not establish successful media access.",
+  "memory_adapter": "FCFF is Memory Expansion Adapter per @FCFF.ADF from Reference Diskette 1.12. POS changed from ff fc fe ff fe ff ff ff to ff fc f9 02 fe c3 ff ff.",
+  "boot_delay_inference": "Long delay with HDD LED is consistent with ESDI POST initialization/retries now that its BIOS is active; exact operation and timeout not captured.",
+  "safety": "Only map and POS inventory plus serial return probe were executed this turn. No HDD commands, writes, formats, resets, or configuration changes.",
+  "sources": [
+    "https://www.scosales.com/ta/kb/103591.html",
+    "https://www.ibm.com/support/pages/troubleshooting-post-error-codes"
+  ]
+}

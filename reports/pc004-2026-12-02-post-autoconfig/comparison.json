@@ -1,0 +1,20 @@
+{
+  "reports/pc004-2026-12-02-reference-floppy/batched/map.bin": {
+    "int13": "F000:EC59",
+    "int41": "F000:26E8",
+    "int46": "F000:26E8",
+    "int76": "F000:26E8",
+    "disk_count": 0,
+    "disk_status": 0,
+    "equipment_word": "0x4223"
+  },
+  "reports/pc004-2026-12-02-post-autoconfig/inventory/map.bin": {
+    "int13": "DC00:04AE",
+    "int41": "F000:26E8",
+    "int46": "F000:26E8",
+    "int76": "DC00:09F4",
+    "disk_count": 1,
+    "disk_status": 0,
+    "equipment_word": "0x4223"
+  }
+}

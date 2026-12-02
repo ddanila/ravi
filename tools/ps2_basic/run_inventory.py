@@ -54,7 +54,9 @@ def main():
             send.transfer(fd, build("map.asm"), execute=True)
             snapshot = receive(fd, length=1296)
             (args.output / "map.bin").write_bytes(snapshot)
-            report["map"] = validate_map(snapshot, backend=args.backend)
+            report["map"] = validate_map(
+                snapshot, backend=args.backend, scratch_regions=()
+            )
             report["bios_disk_count"] = snapshot[16 + 0x75]
             payload = build("pos.asm")
             report["payload_sha256"] = hashlib.sha256(payload).hexdigest()
