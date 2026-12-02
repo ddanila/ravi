@@ -1,0 +1,66 @@
+{
+  "started_utc": "2026-12-02T15:20:18.052495+00:00",
+  "success": true,
+  "backend": "basic",
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "bios_disk_count": 0,
+  "payload_sha256": "5076665e0d98ecfb2a706e015c144466928d8052178390a5314d50ee3fee71c9",
+  "port94": 255,
+  "port96": 112,
+  "status": 0,
+  "slots": [
+    {
+      "slot": 1,
+      "id": "FCFF",
+      "pos": "ff fc fe ff fe ff ff ff"
+    },
+    {
+      "slot": 2,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 3,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 4,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 5,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 6,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 7,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 8,
+      "id": "DDFF",
+      "pos": "ff dd 14 27 ff ff ff ff"
+    }
+  ],
+  "return_probe": "OK\r\n",
+  "finished_utc": "2026-12-02T15:20:27.854815+00:00"
+}

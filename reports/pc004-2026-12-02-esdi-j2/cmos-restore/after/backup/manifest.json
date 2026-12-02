@@ -1,0 +1,54 @@
+{
+  "schema": "ravi.pc004.cmos.v1",
+  "created_utc": "2026-12-02T15:22:11.168702+00:00",
+  "files": {
+    "main-cmos.bin": {
+      "bytes": 64,
+      "sha256": "10cc13078ba5bd10ea1d7e2717607f5215a689a49008d968f107c9848e82f837"
+    },
+    "extended-cmos.bin": {
+      "bytes": 2048,
+      "sha256": "805681b9dd8e6e2f8cd72555d64e7de061ebaa8dd6bcc39334fa3a9a7446ed3f"
+    },
+    "bios-identity.bin": {
+      "bytes": 16,
+      "sha256": "4e220c856ec53fa12f45e7c4fa5e21d491dce8733b1019261bf338b03b38e1b6"
+    },
+    "slot-ids.bin": {
+      "bytes": 16,
+      "sha256": "05aae97baeca824ff17ddd8c86f13e4ce822df0e76504f16048265529242561d"
+    }
+  },
+  "double_capture_configuration_equal": true,
+  "main_changed_offsets": [
+    0,
+    2
+  ],
+  "all_64_main_bytes_accessible": true,
+  "password_area_locked": false,
+  "crc": {
+    "algorithm": "CRC-16/CCITT, polynomial 1021h, init FFFFh, no reflection or xorout; stored big-endian",
+    "main": {
+      "range": "10h..31h",
+      "stored_at": "32h..33h",
+      "value": "cb5d"
+    },
+    "extended": {
+      "range": "000h..160h",
+      "stored_at": "161h..162h",
+      "value": "0d85",
+      "scope": "Qualified for this PC004 snapshot; not a universal PS/2 layout"
+    },
+    "valid": {
+      "main": true,
+      "extended": true
+    }
+  },
+  "restore_policy": {
+    "extended": "Restore all 2048 bytes, with byte readback; CRC copied unchanged.",
+    "main": "Restore writable bytes, including snapshot clock; RTC C/D are read-only and skipped. B is written last to unfreeze the clock.",
+    "hardware": "Require the same BIOS identity and the same adapter IDs in the same slots. No live POS programming; reboot applies saved configuration.",
+    "nmi": "Normal post-boot RAVI policy: NMI enabled on exit, index 0Dh. Port70 mask is write-only; no false readback claim.",
+    "limitation": "This preserves the current configuration, including unresolved memory/disk POST faults. It does not repair hardware or replace a failing battery."
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "apply": true,
+  "success": true,
+  "steps": [
+    {
+      "kind": 0,
+      "start": 0,
+      "response": "4352533100000000",
+      "payload_sha256": "b66ce134d9ad2bf2a1d8cf18739535d3f52b07a6313c078bf8c2511e41608380"
+    },
+    {
+      "kind": 0,
+      "start": 512,
+      "response": "4352533100000002",
+      "payload_sha256": "05503c34749e48a01a8b49c3ecb940d32819c394271199ab74a3814c4e3b122f"
+    },
+    {
+      "kind": 0,
+      "start": 1024,
+      "response": "4352533100000004",
+      "payload_sha256": "e4dddc6cc52fd82cdd03cc6a881a401c85dbb3ab8e55407850f21312a6f137d3"
+    },
+    {
+      "kind": 0,
+      "start": 1536,
+      "response": "4352533100000006",
+      "payload_sha256": "734aec80904fd09232016a88a90a04e17a29cbb338052420660548d33f9cda2f"
+    },
+    {
+      "kind": 1,
+      "start": 0,
+      "response": "4352533100010000",
+      "payload_sha256": "7da3fb2a492f4e1cfd3b7f31d9beff63cfcddf0cdfc64840df2904562cbc353b"
+    }
+  ],
+  "backup": "/Users/ddanila/fun/ravi/reports/pc004-2026-12-02-cmos-backup/backup",
+  "return_probe": "OK\r\n",
+  "whole_image_verified": true
+}
