@@ -2,10 +2,15 @@
 ; Optional verified positioning always attempts return to track zero.
 ; Default: no DMA transfer or media write; scratch 20000..223FF.
 ; WRITE_BOOT opts into C0/H0/R1; WRITE_TRACK opts into one full DMA track.
+; BATCH_TRACKS=1..6 uses staged data/readback at 30000..3D7FF, writes and
+; compares adjacent tracks before cleanup, and requires a 2048-byte code slot.
 ; Success leaves controller idle; timeout resets it. Always stops both motors.
 ; IRQ6 remains routed to original BIOS; pending completion IRQ is delivered
 ; after POPF, as for a normal diskette completion. No PIC/IVT changes.
 bits 16
+%ifndef BATCH_TRACKS
+%define BATCH_TRACKS 0
+%endif
 %ifndef POSITION
 %define POSITION 0
 %endif
@@ -86,6 +91,9 @@ bits 16
 %endif
 %if FORMAT_TRACK && (!DMA_TRANSFER || !READ_DATA || !POSITION || WRITE_DATA || RATE != 0)
 %error Format requires positioned 500kbps DMA operation
+%endif
+%if BATCH_TRACKS && (!WRITE_TRACK || FORMAT_TRACK || HEAD != 0 || BATCH_TRACKS < 1 || BATCH_TRACKS > 6 || CYLINDER*2+BATCH_TRACKS > 160)
+%error Batches require 1..6 full tracks starting at head zero within the disk
 %endif
 %ifndef HEAD_LOAD
 %define HEAD_LOAD 0x10
@@ -238,6 +246,8 @@ mov dx, 0x3f0
 in al, dx
 mov [bx+audit_sense_sra], al
 %endif
+batch_command:
+mov byte [bx+count], 0
 mov byte [bx+stage], 2
 %if READ_DATA
 %if DMA_TRANSFER
@@ -321,6 +331,74 @@ jc failed
 %if AUDIT
 mov byte [bx+audit_active], 0
 %endif
+%if BATCH_TRACKS
+; Every command must complete successfully and consume the full DMA count.
+mov al,[bx+result]
+and al,0xf8
+jnz failed
+cmp word [bx+result+1],0
+jne failed
+mov al,0x52
+out 0x18,al
+in al,0x1a
+mov ah,al
+in al,0x1a
+cmp ax,0xffff
+jne failed
+cmp byte [bx+batch_phase],0
+jne batch_read_done
+mov byte [bx+batch_phase],1
+mov byte [bx+read_command],0x46
+jmp batch_command
+batch_read_done:
+; Compare actual readback against the uploaded image, then retain actual bytes.
+push ds
+mov ax,0x3000
+mov ds,ax
+mov si,[cs:bx+batch_offset]
+xor di,di
+mov cx,DATA_BYTES/2
+repe cmpsw
+pop ds
+jne failed
+push ds
+push es
+mov ax,0x2000
+mov ds,ax
+mov ax,0x3000
+mov es,ax
+xor si,si
+mov di,[cs:bx+batch_offset]
+mov cx,DATA_BYTES/2
+rep movsw
+pop es
+pop ds
+inc byte [bx+batch_verified]
+cmp byte [bx+batch_verified],BATCH_TRACKS
+je batch_complete
+add word [bx+batch_offset],DATA_BYTES
+mov byte [bx+batch_phase],0
+mov byte [bx+read_command],0x45
+xor byte [bx+read_command+1],4
+xor byte [bx+read_command+3],1
+jnz batch_command
+inc byte [bx+read_command+2]
+mov al,0x0f
+call put
+jc failed
+xor al,al
+call put
+jc failed
+mov al,[bx+read_command+2]
+call put
+jc failed
+call seek_completion
+jc failed
+cmp ah,[bx+read_command+2]
+jne failed
+jmp batch_command
+batch_complete:
+%endif
 mov byte [bx+stage], 0
 jmp cleanup
 refused:
@@ -399,7 +477,13 @@ jnz send_loop
 %if READ_DATA
 ; Refusal never initialized scratch; transmit zeros rather than arbitrary RAM.
 xor si, si
+%if BATCH_TRACKS
+mov ax,0x3000
+mov es,ax
+mov di,DATA_BYTES*BATCH_TRACKS
+%else
 mov di, DATA_BYTES
+%endif
 send_data:
 xor al, al
 cmp byte [bx+stage], 1
@@ -600,18 +684,50 @@ ret
 dma_prepare:
 mov al, 0x92
 out 0x18, al
+%if BATCH_TRACKS
+cmp byte [bx+dma_active],0
+jne batch_dma_saved
+%endif
 lea di, [bx+dma_before]
 call dma_snapshot
+%if BATCH_TRACKS
+batch_dma_saved:
+%endif
 mov byte [bx+dma_active], 1
 ; Same compatibility programming as E000:0D71 in installed BIOS.
+%if BATCH_TRACKS
+mov al,0x4a
+cmp byte [bx+batch_phase],0
+je batch_dma_mode
+mov al,0x46
+batch_dma_mode:
+%else
 mov al, 0x46 + (WRITE_DATA || FORMAT_TRACK)*4
+%endif
 out 0x0c, al
 out 0x0b, al
+%if BATCH_TRACKS
+xor ax,ax
+cmp byte [bx+batch_phase],0
+jne batch_dma_address
+mov ax,[bx+batch_offset]
+batch_dma_address:
+out 0x04,al
+mov al,ah
+out 0x04,al
+mov al,2
+cmp byte [bx+batch_phase],0
+jne batch_dma_page
+mov al,3
+batch_dma_page:
+out 0x81,al
+%else
 xor al, al
 out 0x04, al
 out 0x04, al
 mov al, 2
 out 0x81, al
+%endif
 mov ax, DATA_BYTES-1
 out 0x05, al
 mov al, ah
@@ -684,7 +800,9 @@ db SECTOR+SECTORS-1, 0x1b, 0xff
 %endif
 %endif
 packet:
-%if FORMAT_TRACK
+%if BATCH_TRACKS
+db 'FDB1', RATE
+%elif FORMAT_TRACK
 db 'FDF2', RATE
 %elif WRITE_TRACK
 db 'FDW2', RATE
@@ -727,7 +845,15 @@ dma_after: times 6 db 0
 dma_remaining: dw 0
 dma_active: db 0
 %endif
+%if BATCH_TRACKS
+batch_verified: db 0
+db BATCH_TRACKS
+%endif
 packet_end:
+%if BATCH_TRACKS
+batch_phase: db 0
+batch_offset: dw 0
+%endif
 %if POSITION
 seek_st0: db 0
 %endif
@@ -736,5 +862,5 @@ audit_active: db 0
 audit_previous: db 0
 %endif
 %ifndef P2_MONITOR
-times 1024-($-$$) db 0
+times (1024*(1+(BATCH_TRACKS>0)))-($-$$) db 0
 %endif

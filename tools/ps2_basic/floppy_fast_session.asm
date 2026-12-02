@@ -1,9 +1,31 @@
 ; Temporary 115200 session for qualified, bounded floppy payloads only.
-; Fixed scratch: 20000..223ff track data, 24000..243ff code.
-; S + 1024 code bytes + 9216 data bytes, each echoed from RAM; G commits.
+; Default scratch: 20000..223ff track data, 24000..243ff code.
+; Batch variant: 30000..3d7ff data and 24000..247ff code.
+; S + CODE_BYTES + STAGE_BYTES, each echoed from RAM; G commits.
 ; Every payload returns FN. X, invalid input, UART error or idle timeout
 ; restores 9600, emits FS, and returns to the original receiver.
 bits 16
+%ifndef CODE_BYTES
+%define CODE_BYTES 1024
+%endif
+%ifndef STAGE_BYTES
+%define STAGE_BYTES 9216
+%endif
+%ifndef STAGE_SEG
+%define STAGE_SEG 0x2000
+%endif
+%if CODE_BYTES != 1024 && CODE_BYTES != 2048
+%error Unsupported code block size
+%endif
+%if STAGE_BYTES < 9216 || STAGE_BYTES > 55296 || STAGE_BYTES % 9216
+%error Unsupported staging block size
+%endif
+%if STAGE_SEG != 0x2000 && STAGE_SEG != 0x3000
+%error Unsupported staging segment
+%endif
+%if STAGE_SEG == 0x2000 && STAGE_BYTES != 9216
+%error Large staging blocks require segment 3000
+%endif
 pushf
 pushad
 push ds
@@ -26,13 +48,13 @@ jc finish
 mov ax,0x2400
 mov es,ax
 xor di,di
-mov si,1024
+mov si,CODE_BYTES
 call block
 jc finish
-mov ax,0x2000
+mov ax,STAGE_SEG
 mov es,ax
 xor di,di
-mov si,9216
+mov si,STAGE_BYTES
 call block
 jc finish
 call rx

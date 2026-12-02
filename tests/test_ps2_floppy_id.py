@@ -34,6 +34,7 @@ class FloppyIdTests(unittest.TestCase):
         format_track=False,
         write_track=False,
         seek_spin=None,
+        batch=0,
     ):
         write = write or write_track
         with tempfile.TemporaryDirectory() as directory:
@@ -54,6 +55,7 @@ class FloppyIdTests(unittest.TestCase):
                     f"-DREAD_DATA={int(read)}",
                     f"-DWRITE_BOOT={int(write and not write_track)}",
                     f"-DWRITE_TRACK={int(write_track)}",
+                    f"-DBATCH_TRACKS={batch}",
                     f"-DDMA_TRANSFER={int(dma)}",
                     f"-DFORMAT_TRACK={int(format_track)}",
                     f"-DSECTORS={sectors}",
@@ -70,14 +72,14 @@ class FloppyIdTests(unittest.TestCase):
                 check=True,
             )
             payload = binary.read_bytes()
-        self.assertEqual(len(payload), 1024)
+        self.assertEqual(len(payload), 2048 if batch else 1024)
         machine = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_16)
         machine.mem_map(0, 0x100000)
         # Deliberately nonzero entry offset and DS/ES distinct from CS.
-        start = 0x31800
+        start = 0x24800 if batch else 0x31800
         machine.mem_write(start, payload)
         machine.mem_write(0x9000, b"\x00\x01\x00\x20")
-        machine.reg_write(x86.UC_X86_REG_CS, 0x3000)
+        machine.reg_write(x86.UC_X86_REG_CS, 0x2400 if batch else 0x3000)
         values = {
             "EAX": 0xABCD1234,
             "EBX": 0xABCD4321,
@@ -108,7 +110,13 @@ class FloppyIdTests(unittest.TestCase):
         )
         if format_track:
             sector = bytes(v for r in range(1, 19) for v in (cylinder, head, r, 2))
-        if write:
+        batch_data = b"".join(
+            bytes((v + t * 31) & 255 for v in sector) for t in range(batch)
+        )
+        media = {}
+        if batch:
+            machine.mem_write(0x30000, batch_data)
+        elif write:
             machine.mem_write(0x20000, sector)
         data_fifo = []
         settling = 0
@@ -177,8 +185,11 @@ class FloppyIdTests(unittest.TestCase):
                 elif port == 0x0C:
                     dma_flip = 0
                 elif port == 0x0B:
-                    self.assertEqual(value, 0x4A if write or format_track else 0x46)
-                    dma_regs[5] = 0x04 if write or format_track else 0x0C
+                    if batch:
+                        self.assertIn(value, (0x46, 0x4A))
+                    else:
+                        self.assertEqual(value, 0x4A if write or format_track else 0x46)
+                    dma_regs[5] = 0x04 if value == 0x4A else 0x0C
                 elif port in (0x04, 0x05):
                     dma_regs[(0 if port == 4 else 3) + dma_flip] = value
                     dma_flip ^= 1
@@ -231,21 +242,52 @@ class FloppyIdTests(unittest.TestCase):
                         if command[0] in (0x46, 0x45, 0x4D):
                             if dma:
                                 self.assertFalse(dma_masked)
+                                track = (
+                                    (command[2] - cylinder) * 2 + command[3]
+                                    if batch
+                                    else 0
+                                )
+                                address = (
+                                    0x30000 + track * 9216
+                                    if batch and command[0] == 0x45
+                                    else 0x20000
+                                )
                                 self.assertEqual(
-                                    int.from_bytes(dma_regs[:3], "little"), 0x20000
+                                    int.from_bytes(dma_regs[:3], "little"), address
                                 )
                                 self.assertEqual(
                                     int.from_bytes(dma_regs[3:5], "little"),
                                     len(sector) - 1,
                                 )
-                                if write or format_track:
+                                if batch:
+                                    if command[0] == 0x45:
+                                        actual = bytes(
+                                            emulator.mem_read(address, len(sector))
+                                        )
+                                        self.assertEqual(
+                                            actual,
+                                            batch_data[
+                                                track * 9216 : (track + 1) * 9216
+                                            ],
+                                        )
+                                        media[track] = actual
+                                    else:
+                                        actual = media[track]
+                                        if failure == "verify" or (
+                                            failure == "verify_after_2" and track == 2
+                                        ):
+                                            actual = (
+                                                bytes([actual[0] ^ 255]) + actual[1:]
+                                            )
+                                        emulator.mem_write(address, actual)
+                                elif write or format_track:
                                     self.assertEqual(
-                                        bytes(emulator.mem_read(0x20000, len(sector))),
+                                        bytes(emulator.mem_read(address, len(sector))),
                                         sector,
                                     )
                                 else:
-                                    emulator.mem_write(0x20000, sector)
-                                dma_regs[:3] = (0x20000 + len(sector)).to_bytes(
+                                    emulator.mem_write(address, sector)
+                                dma_regs[:3] = (address + len(sector)).to_bytes(
                                     3, "little"
                                 )
                                 dma_regs[3:5] = b"\xff\xff"
@@ -317,7 +359,10 @@ class FloppyIdTests(unittest.TestCase):
             self.assertTrue(
                 0x8F80 <= address
                 and address + size <= 0x9000
-                or start <= address < start + 1024
+                or start <= address < start + len(payload)
+                or batch
+                and 0x30000 <= address
+                and address + size <= 0x30000 + len(batch_data)
                 or read
                 and 0x20000 <= address
                 and address + size <= 0x20000 + 512 * sectors
@@ -332,9 +377,30 @@ class FloppyIdTests(unittest.TestCase):
             else 0
         )
         if uart_ready:
+            if batch:
+                self.assertEqual(
+                    output[46:48],
+                    bytes(
+                        [
+                            2
+                            if failure == "verify_after_2"
+                            else 0
+                            if failure
+                            else batch,
+                            batch,
+                        ]
+                    ),
+                )
+                del output[46:48]
             self.assertEqual(
                 len(output),
-                (24 + len(sector) if read else 30 if audit else 22)
+                (
+                    24 + (len(batch_data) if batch else len(sector))
+                    if read
+                    else 30
+                    if audit
+                    else 22
+                )
                 + (7 if position else 0)
                 + (15 if dma else 0),
             )
@@ -354,7 +420,9 @@ class FloppyIdTests(unittest.TestCase):
                 del output[24:39]
             self.assertEqual(
                 output[:5],
-                b"FDF2\x00"
+                b"FDB1\x00"
+                if batch
+                else b"FDF2\x00"
                 if format_track
                 else b"FDW2\x00"
                 if write_track
@@ -376,7 +444,7 @@ class FloppyIdTests(unittest.TestCase):
                     self.assertEqual(
                         int.from_bytes(output[22:24], "little"), len(sector)
                     )
-                    self.assertEqual(output[24:], sector)
+                    self.assertEqual(output[24:], batch_data if batch else sector)
         else:
             self.assertEqual(output, b"")
         if failure == "busy":
@@ -426,7 +494,7 @@ class FloppyIdTests(unittest.TestCase):
                     self.assertEqual(output[25:27], bytes([0x46 | head * 8]) * 2)
             self.assertEqual(
                 reset,
-                failure == "timeout"
+                failure in ("timeout", "verify", "verify_after_2")
                 or extra
                 or seek_failure in ("wrong_pcn", "error", "timeout"),
             )
@@ -610,4 +678,55 @@ class FloppyIdTests(unittest.TestCase):
             dma=True,
             write_track=True,
             seek_spin=1,
+        )
+
+    def test_six_track_batch(self):
+        self.emulate(
+            read=True,
+            position=True,
+            cylinder=77,
+            sectors=18,
+            sector_start=1,
+            dma=True,
+            write_track=True,
+            batch=6,
+        )
+
+    def test_batch_readback_mismatch_recovers(self):
+        self.emulate(
+            read=True,
+            position=True,
+            cylinder=77,
+            sectors=18,
+            sector_start=1,
+            dma=True,
+            write_track=True,
+            batch=6,
+            failure="verify",
+        )
+
+    def test_batch_controller_timeout_recovers(self):
+        self.emulate(
+            read=True,
+            position=True,
+            cylinder=77,
+            sectors=18,
+            sector_start=1,
+            dma=True,
+            write_track=True,
+            batch=6,
+            failure="timeout",
+        )
+
+    def test_batch_stops_after_partial_verification(self):
+        self.emulate(
+            read=True,
+            position=True,
+            cylinder=77,
+            sectors=18,
+            sector_start=1,
+            dma=True,
+            write_track=True,
+            batch=6,
+            failure="verify_after_2",
         )

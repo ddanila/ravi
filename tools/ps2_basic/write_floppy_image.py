@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import os
+import signal
 import subprocess
 import tempfile
 import termios
@@ -22,7 +23,7 @@ SOURCE = Path(__file__).parent
 TRACK_BYTES = 18 * 512
 
 
-def build(name, destination, **defines):
+def build(name, destination, max_bytes=1024, **defines):
     subprocess.run(
         [
             "nasm",
@@ -36,7 +37,7 @@ def build(name, destination, **defines):
         check=True,
     )
     payload = destination.read_bytes()
-    if len(payload) > 1024:
+    if len(payload) > max_bytes:
         raise ValueError("Payload exceeds receiver block")
     return payload
 
@@ -69,17 +70,23 @@ def decode(raw, kind):
 
 
 class FastSession:
-    def __init__(self, fd):
+    def __init__(self, fd, code_bytes=1024, data_bytes=TRACK_BYTES):
         self.fd = fd
         self.boundary = True
+        self.code_bytes = code_bytes
+        self.data_bytes = data_bytes
 
     def call(self, payload, data, response_bytes):
-        if not self.boundary or len(payload) > 1024 or len(data) != TRACK_BYTES:
+        if (
+            not self.boundary
+            or len(payload) > self.code_bytes
+            or len(data) != self.data_bytes
+        ):
             raise ValueError("Invalid session state or block size")
         self.boundary = False
         if os.write(self.fd, b"S") != 1 or exact(self.fd, 1, 3) != b"S":
             raise RuntimeError("Fast session handshake failed")
-        block = payload.ljust(1024, b"\0") + data
+        block = payload.ljust(self.code_bytes, b"\0") + data
         for offset in range(0, len(block), 64):
             chunk = block[offset : offset + 64]
             if os.write(self.fd, chunk) != len(chunk):
@@ -112,6 +119,13 @@ def main():
     parser.add_argument("--tracks", type=int, default=160)
     parser.add_argument("--probe-only", action="store_true")
     args = parser.parse_args()
+    stop_requested = False
+
+    def request_stop(signum, frame):
+        nonlocal stop_requested
+        stop_requested = True
+
+    signal.signal(signal.SIGINT, request_stop)
     image = args.image.read_bytes()
     if len(image) != 1474560 or not 1 <= args.tracks <= 160:
         parser.error("Requires a 1.44 MB image and 1..160 tracks")
@@ -173,6 +187,8 @@ def main():
             report["initial_fast_probe_seconds"] = time.monotonic() - started
             readback = bytearray()
             for track in range(args.tracks if not args.probe_only else 0):
+                if stop_requested:
+                    raise InterruptedError("Stopped at a verified track boundary")
                 expected = image[track * TRACK_BYTES : (track + 1) * TRACK_BYTES]
                 record = {
                     "track": track,

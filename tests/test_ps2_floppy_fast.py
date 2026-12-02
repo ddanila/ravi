@@ -12,7 +12,7 @@ from unicorn import x86_const as x86
 
 
 class FastFloppyTests(unittest.TestCase):
-    def emulate(self, scenario):
+    def emulate(self, scenario, large=False):
         with tempfile.TemporaryDirectory() as work:
             binaries = {}
             for name in ("floppy_fast_session", "probe"):
@@ -22,6 +22,15 @@ class FastFloppyTests(unittest.TestCase):
                         "nasm",
                         "-f",
                         "bin",
+                        *(
+                            [
+                                "-DCODE_BYTES=2048",
+                                "-DSTAGE_SEG=0x3000",
+                                "-DSTAGE_BYTES=55296",
+                            ]
+                            if large
+                            else []
+                        ),
                         f"tools/ps2_basic/{name}.asm",
                         "-o",
                         str(binary),
@@ -31,7 +40,9 @@ class FastFloppyTests(unittest.TestCase):
                 binaries[name] = binary.read_bytes()
         payload = binaries["floppy_fast_session"]
         self.assertLessEqual(len(payload), 1024)
-        block = binaries["probe"].ljust(1024, b"\0") + bytes(range(256)) * 36
+        block = binaries["probe"].ljust(2048 if large else 1024, b"\0") + bytes(
+            range(256)
+        ) * (216 if large else 36)
         incoming = deque(
             b"S" + block + b"GX"
             if scenario == "success"
@@ -98,7 +109,10 @@ class FastFloppyTests(unittest.TestCase):
                 or 0x20000 <= address
                 and address + size <= 0x22400
                 or 0x24000 <= address
-                and address + size <= 0x24400,
+                and address + size <= (0x24800 if large else 0x24400)
+                or large
+                and 0x30000 <= address
+                and address + size <= 0x3D800,
                 hex(address),
             )
 
@@ -107,7 +121,7 @@ class FastFloppyTests(unittest.TestCase):
         m.hook_add(uc.UC_HOOK_MEM_READ, tick, None, 0x46C, 0x46F)
         m.hook_add(uc.UC_HOOK_MEM_WRITE, write)
         m.hook_add(uc.UC_HOOK_CODE, code)
-        m.emu_start(0xF49, 0xF0100, count=3000000)
+        m.emu_start(0xF49, 0xF0100, count=12000000)
         self.assertEqual(m.reg_read(x86.UC_X86_REG_CS), 0xF000)
         for k, v in regs.items():
             if k != "CS":
@@ -140,3 +154,6 @@ class FastFloppyTests(unittest.TestCase):
 
     def test_idle_recovers(self):
         self.emulate("idle")
+
+    def test_large_staged_batch(self):
+        self.emulate("success", large=True)
