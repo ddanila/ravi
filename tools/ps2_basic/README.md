@@ -1067,3 +1067,38 @@ retain the existing exact disabled-inventory guard and POS restoration.
 report for the configured-BIOS path, emulator limitations and reproduction.
 
 The [firmware-backed 86Box progress report](../../reports/pc004-2026-12-01-esdi-mcu-reset/README.md) records the verified 80C31 reset probe, the first unresolved adapter self-test, and the remaining work through IBM low-level format and DOS boot.
+
+## PC004 complete CMOS backup and guarded recovery
+
+The preserved snapshot is in
+`reports/pc004-2026-12-02-cmos-backup/backup`: all 64 main CMOS bytes and all
+2,048 extended CMOS bytes, plus BIOS identity, slot IDs and a SHA-256 manifest.
+Two independent captures agree on configuration; only clock/RTC status bytes
+changed. The password area was unlocked. Both stored CRCs validate (main CB5D,
+extended 0D85). This preserves the current configuration, including unresolved
+memory/disk POST faults; it does not repair those faults.
+
+Boot the RAVI serial diskette and use the same cards in the same slots. From the
+repository root, first run the non-writing guard check (use a new output directory):
+
+```sh
+.venv/bin/python tools/ps2_basic/cmos_backup.py restore \
+  --port /dev/cu.usbserial-2110 \
+  --backup reports/pc004-2026-12-02-cmos-backup/backup \
+  --output reports/pc004-cmos-recovery-check
+```
+
+To restore, use another new output directory and add `--apply`. The tool first
+captures the current contents, restores extended CMOS in four verified chunks,
+then restores writable main CMOS, and independently captures/verifies the result.
+It restores the snapshot clock as well. Read-only RTC registers C/D are skipped.
+A mismatch stops the operation without an automatic retry or reboot. Reboot after
+a successful restore to apply the saved adapter configuration. This needs the
+RAVI diskette, Python and NASM, but no IBM Reference Diskette. A failing battery
+still needs replacement for retention across power-off.
+
+Validation: 12 Unicorn/host tests pass, covering the archived snapshot, refusal
+guards, readback failures, UART timeouts, RTC cleanup and register preservation.
+The archived live dry-run passed and returned `OK`; an actual CMOS restore and
+subsequent reboot have not been tested on hardware. No HDD operations occur in
+this recovery path.

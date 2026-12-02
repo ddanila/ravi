@@ -1,0 +1,14 @@
+{
+  "apply": false,
+  "success": true,
+  "steps": [
+    {
+      "kind": 0,
+      "start": 0,
+      "response": "4352533100000000",
+      "payload_sha256": "27c8c3057c95bcb1543e9ac6e2d706df9e0470ee612bddd80a79a3a6fb8140a8"
+    }
+  ],
+  "backup": "/Users/ddanila/fun/ravi/reports/pc004-2026-12-02-cmos-backup/backup",
+  "return_probe": "OK\r\n"
+}

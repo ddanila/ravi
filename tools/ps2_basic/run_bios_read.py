@@ -30,7 +30,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("operation", choices=["nvram", *OPERATIONS])
+    parser.add_argument("operation", choices=["nvram", "cmos", *OPERATIONS])
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     report = {
@@ -69,13 +69,15 @@ def main():
             report["map"] = validate_map(
                 snapshot,
                 scratch_regions=()
-                if args.operation == "nvram"
+                if args.operation in ("nvram", "cmos")
                 else ((0x20000, 0x20200),),
             )
             if report["map"]["registers"]["entry_offset"] != 0x949:
                 raise ValueError("Requires RAVI entry at 0060:0949")
             if args.operation == "nvram":
                 payload = build("nvram_read.asm")
+            elif args.operation == "cmos":
+                payload = build("cmos_read.asm")
             else:
                 payload = build(
                     "esdi_bios_read.asm", f"-DOPERATION={OPERATIONS[args.operation]}"
@@ -93,6 +95,19 @@ def main():
                 data = receive(fd, length=2048)
                 (args.output / "extended-cmos.bin").write_bytes(data)
                 report["sha256"] = hashlib.sha256(data).hexdigest()
+            elif args.operation == "cmos":
+                if marker != b"C641":
+                    raise ValueError(f"Unexpected CMOS marker: {marker!r}")
+                data = marker + receive(fd, length=84)
+                (args.output / "response.bin").write_bytes(data)
+                report.update(port61=data[4], port92=data[5], status=data[6])
+                report["bios_identity"] = data[8:24].hex()
+                report["password_area_locked"] = bool(data[5] & 8)
+                if data[6]:
+                    report["refused"] = "Parity/channel-check latch is pending"
+                else:
+                    (args.output / "cmos.bin").write_bytes(data[24:])
+                    report["sha256"] = hashlib.sha256(data[24:]).hexdigest()
             elif marker == b"NO13":
                 report["refused"] = "Installed IBM BIOS identity/vector guard failed"
             else:

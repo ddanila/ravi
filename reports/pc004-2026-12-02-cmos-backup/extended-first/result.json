@@ -1,0 +1,22 @@
+{
+  "started_utc": "2026-12-02T14:25:24.463181+00:00",
+  "operation": "nvram",
+  "success": true,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "payload_sha256": "aad194b5dd7d633c71a92c0c8e3e200f93dd26b39b08bd7d6039123f4d1aac3c",
+  "marker": "4e565231",
+  "sha256": "805681b9dd8e6e2f8cd72555d64e7de061ebaa8dd6bcc39334fa3a9a7446ed3f",
+  "return_probe": "OK\r\n",
+  "finished_utc": "2026-12-02T14:25:36.080017+00:00"
+}
