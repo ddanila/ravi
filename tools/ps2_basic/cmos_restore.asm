@@ -5,6 +5,8 @@
 ; restoring writable bytes, write saved B last. Snapshot clock is restored too.
 ; Requires normal post-boot NMI policy; leave NMI enabled, RTC index D.
 ; CRS1 + status(0 OK,1 guard refusal,2 verify error) + kind + START word.
+; Main CMOS uses the installed IBM BIOS write sequence: OUT70, OUT71,
+; then reselect the index for an independent read. Never read before writing.
 ; No reset or live POS changes. Only POS selectors, CMOS and UART are written.
 bits 16
 org 0x949
@@ -107,11 +109,11 @@ mov al,bh
 out 0x75,al
 %else
 ; Freeze calendar updates before changing the snapshot's date/time.
+mov ah,[data+11]
+or ah,0x80
 mov al,0x8b
 out 0x70,al
-in al,0x71
-mov al,[data+11]
-or al,0x80
+mov al,ah
 out 0x71,al
 xor bx,bx
 .main:
@@ -120,12 +122,16 @@ jb .write
 cmp bl,13
 jbe .next
 .write:
+mov ah,[data+bx]
 mov al,bl
 or al,0x80
 out 0x70,al
-in al,0x71
-mov al,[data+bx]
+mov al,ah
 out 0x71,al
+mov al,bl
+or al,0x80
+out 0x70,al
+nop
 in al,0x71
 cmp al,[data+bx]
 jne .main_error
@@ -138,12 +144,15 @@ jmp .main_finish
 mov byte [result+4],2
 .main_finish:
 ; Never return with the RTC frozen, including the readback failure path.
+mov ah,[data+11]
+and ah,0x7f
 mov al,0x8b
 out 0x70,al
-in al,0x71
-mov al,[data+11]
-and al,0x7f
+mov al,ah
 out 0x71,al
+mov al,0x8b
+out 0x70,al
+nop
 in al,0x71
 cmp al,[data+11]
 je .unmasked

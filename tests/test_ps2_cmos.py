@@ -212,6 +212,7 @@ class RestoreTests(unittest.TestCase):
             if port == 0x76:
                 return extended[state["extindex"]]
             if port == 0x71:
+                self.assertTrue(state["needs_read"], "CMOS access requires fresh index")
                 state["needs_read"] = False
                 return main[state["index"] & 63]
             self.assertEqual(port, 0x3FD)
@@ -219,7 +220,8 @@ class RestoreTests(unittest.TestCase):
 
         def pout(em, port, size, value, unused):
             self.assertEqual(size, 1)
-            self.assertFalse(state["needs_read"])
+            if state["needs_read"]:
+                self.assertEqual(port, 0x71)
             if port == 0x3F8:
                 output.append(value)
                 return
@@ -241,6 +243,8 @@ class RestoreTests(unittest.TestCase):
             index = state["index"] & 63 if port == 0x71 else state["extindex"]
             writes.append((port, index, value))
             if port == 0x71:
+                self.assertTrue(state["needs_read"], "CMOS write requires fresh index")
+                state["needs_read"] = False
                 self.assertNotIn(index, (12, 13))
                 if fault != "readback" or index != fail_at:
                     main[index] = value

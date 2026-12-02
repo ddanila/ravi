@@ -1099,6 +1099,15 @@ still needs replacement for retention across power-off.
 
 Validation: 12 Unicorn/host tests pass, covering the archived snapshot, refusal
 guards, readback failures, UART timeouts, RTC cleanup and register preservation.
-The archived live dry-run passed and returned `OK`; an actual CMOS restore and
-subsequent reboot have not been tested on hardware. No HDD operations occur in
-this recovery path.
+The archived live dry-run passed and returned `OK`. The first physical restore
+exposed a main-CMOS access sequencing bug: immediate readback appeared to pass,
+but the independent capture caught unchanged diagnostic status and clock.
+The corrected sequence matches the installed BIOS (F000:083Eh/2436h): select,
+write, reselect, read. Tests now require a fresh selection for each RTC access.
+
+The corrected physical restore in
+`reports/pc004-2026-12-02-cmos-restore-reseated-v2` passed all five steps,
+independent double captures, both CRCs and the full configuration comparison.
+The original failed attempt is retained alongside it. Reboot validation is still
+pending. Adapter POS remains in its pre-reboot state until POST reapplies CMOS.
+No HDD operations occur in this recovery path.
