@@ -1,0 +1,83 @@
+{
+  "snapshot_bytes": 30408704,
+  "snapshot_sha256": "93d49c639af38f69bc4f198febfd236dfe10543e09918b05f85861aa317190c3",
+  "candidate_count": 2073,
+  "method": "Scan printable ASCII plus CP866 Cyrillic byte runs, keeping offsets; at least two Cyrillic words of length four and ten Cyrillic word characters total. Heuristic produces false positives, especially graphics and binary tables. No decoding of compressed archives.",
+  "findings": [
+    "Free FAT12 cluster 123 contains an apparent saved antivirus-output fragment for drive A: with zero files checked, infected, repaired or erased. This does not establish a successful scan or absence of viruses.",
+    "Free cluster 52 contains ANTI-DIR program messages and 1991 Dialog copyright. Embedded messages are not evidence of an actual virus detection.",
+    "Free cluster 12 contains Russian keyboard-driver help.",
+    "Other readable text includes UniKbd 2.0 instructions, ARCView documentation, AIDSTEST version 1135 documentation dated 6 March 1995, and Volkov Commander documentation/change notes.",
+    "No clearly personal prose document identified by this pass. Compressed, fragmented and differently encoded documents can be missed."
+  ],
+  "examples": [
+    {
+      "offset": 249131,
+      "text": "(C) CopyRight 1991 Научный Центр СП \"Диалог\". Тел. (095) 137-01-50."
+    },
+    {
+      "offset": 539659,
+      "text": "Исправлено файлов:  0"
+    },
+    {
+      "offset": 539682,
+      "text": " - строк каталогов: 0"
+    },
+    {
+      "offset": 539705,
+      "text": "Стерто файлов:      0"
+    },
+    {
+      "offset": 539732,
+      "text": "Проверка диска A:"
+    },
+    {
+      "offset": 539755,
+      "text": "Проверено файлов:      0"
+    },
+    {
+      "offset": 539781,
+      "text": "Заражено файлов:       0"
+    },
+    {
+      "offset": 539807,
+      "text": " - начальных секторов: 0"
+    },
+    {
+      "offset": 539833,
+      "text": "Следов вирусов DIR:    0"
+    },
+    {
+      "offset": 539861,
+      "text": "Исправлено файлов:  0"
+    },
+    {
+      "offset": 539884,
+      "text": " - строк каталогов: 0"
+    },
+    {
+      "offset": 539907,
+      "text": "Стерто файлов:      0"
+    },
+    {
+      "offset": 1721998,
+      "text": " Клавиатурный дpайвеp кириллицы UniKbd  ред. 2.0  --  Бунич Л.Г."
+    },
+    {
+      "offset": 1722064,
+      "text": " Чтобы получить инструкцию, дайте команду:  Unikbd/?"
+    },
+    {
+      "offset": 1722118,
+      "text": " Пеpеход на русские буквы - правый Shift, на английские - левый Shift."
+    },
+    {
+      "offset": 6423618,
+      "text": "   Номер версии                              - 1135"
+    },
+    {
+      "offset": 6423671,
+      "text": "   Дата изготовления                         - 06 марта 1995 г."
+    }
+  ]
+}
