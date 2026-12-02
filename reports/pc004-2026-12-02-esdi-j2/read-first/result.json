@@ -1,0 +1,36 @@
+{
+  "started_utc": "2026-12-02T15:24:28.782429+00:00",
+  "operation": "read-first",
+  "success": true,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "payload_sha256": "13bbf99c549c260d1ede883861d2126086fc92d704a175feeaf3add10fc2c271",
+  "marker": "42470102",
+  "registers": {
+    "operation": "0201",
+    "flags": "0296",
+    "ax": "0001",
+    "bx": "0000",
+    "cx": "0001",
+    "dx": "0080",
+    "es": "2000",
+    "di": "0000"
+  },
+  "bios_carry": false,
+  "bios_ah": 0,
+  "bios_success": true,
+  "buffer_first_32": "fa 33 c0 8e d0 bc 00 7c 8b f4 50 07 50 1f fb fc bf 00 06 b9 00 01 f2 a5 ea 1d 06 00 00 be be 07",
+  "sector_sha256": "5b256240a023b79116ed825567329f994446f84a69b45700888c3f49da709a3c",
+  "return_probe": "OK\r\n",
+  "finished_utc": "2026-12-02T15:24:39.055568+00:00"
+}

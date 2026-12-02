@@ -1,0 +1,37 @@
+{
+  "user_reported_POST_errors": [
+    164
+  ],
+  "physical_change": "Owner powered off and moved narrow ESDI data cable from controller J3 to J2; drive remains after control-cable twist",
+  "CMOS_restored_and_rebooted": true,
+  "first_sector_reads_successful": 2,
+  "identical": true,
+  "MBR_signature": "55aa",
+  "MBR_sha256": "5b256240a023b79116ed825567329f994446f84a69b45700888c3f49da709a3c",
+  "partitions": [
+    {
+      "entry": 1,
+      "active": true,
+      "type_hex": "01",
+      "start_lba": 32,
+      "sectors": 20448,
+      "bytes": 10469376
+    },
+    {
+      "entry": 2,
+      "active": false,
+      "type_hex": "05",
+      "start_lba": 20480,
+      "sectors": 122880,
+      "bytes": 62914560
+    }
+  ],
+  "BIOS_logical_geometry": {
+    "cylinders": 70,
+    "heads": 64,
+    "sectors_per_track": 32,
+    "bytes": 73400320
+  },
+  "HDD_writes": false,
+  "limitation": "Only MBR read; remaining media and filesystems not verified"
+}
