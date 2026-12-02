@@ -75,7 +75,8 @@ PROFILES = {
 # Keep the original campaign's behavior. New diagnostic captures and long waits
 # require an explicitly named profile.
 DEFAULT_PROFILES = tuple(
-    name for name, defs in PROFILES.items()
+    name
+    for name, defs in PROFILES.items()
     if not defs.get("TIMEOUT_ABORT") and not defs.get("ROM_DUMP")
 )
 

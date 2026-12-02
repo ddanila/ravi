@@ -1,16 +1,21 @@
 """Exercise temporary baud switching, echo, timeout and register restoration."""
 
+import shutil
 import struct
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-import unicorn as uc
-from unicorn import x86_const as x86
+try:
+    import unicorn as uc
+    from unicorn import x86_const as x86
+except ModuleNotFoundError:
+    uc = None
 
 
 class BaudTests(unittest.TestCase):
+    @unittest.skipUnless(uc and shutil.which("nasm"), "requires unicorn and NASM")
     def emulate(self, timeout=False, divisor=3):
         with tempfile.TemporaryDirectory() as work:
             binary = Path(work) / "test.bin"

@@ -114,7 +114,9 @@ def main():
     args = parser.parse_args()
     profile_defs = definitions(args.init_profile) if args.init_profile else {}
     if profile_defs.get("ROM_DUMP") and args.backend != "basic":
-        parser.error("ROM capture is qualified only for the existing basic/boot-loader ABI")
+        parser.error(
+            "ROM capture is qualified only for the existing basic/boot-loader ABI"
+        )
     if args.init_profile:
         if any(
             (

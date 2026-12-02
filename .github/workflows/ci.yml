@@ -2,9 +2,19 @@ name: RAVI contracts
 on:
   push:
     branches: [main]
-    paths-ignore: ['**/*.md']
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!reports/**'
+      - 'reports/pc004-2026-11-30-fpu-ulsi/arithmetic.bin'
+      - 'reports/pc004-2026-12-02-cmos-backup/backup/**'
   pull_request:
-    paths-ignore: ['**/*.md']
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!reports/**'
+      - 'reports/pc004-2026-11-30-fpu-ulsi/arithmetic.bin'
+      - 'reports/pc004-2026-12-02-cmos-backup/backup/**'
   workflow_dispatch:
 permissions:
   contents: read
