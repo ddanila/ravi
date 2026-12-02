@@ -1,0 +1,28 @@
+{
+  "snapshot_bytes": 26148864,
+  "snapshot_sha256": "3c82bdb52df0f28c2f32675f3bdeb180cbc2512d56e2a0bc835d58e899ad2e28",
+  "findings": [
+    "Recovered deleted PROGMAN.EXE contains Windows Program Manager 3.1 and has an MZ/NE Windows executable header; full integrity not independently validated.",
+    "Recovered deleted CLOCK.INI contains window position and options.",
+    "Recovered deleted CONTROL.INI contains color schemes, [installed] 3.1=yes, and mcicmv50.drv=[MCI]CorelMOVE Player; this is a configuration reference, not proof the player binary survives.",
+    "Former orphan directory entries now resolve under WINDOWS as more directory clusters are captured.",
+    "Allocated WINDOWS/WIN.ARJ and WIN.A01 through WIN.A04 entries suggest a multipart archive. WIN.ARJ records 1995-11-27 10:07:52 and 1456361 bytes. Archive contents not yet validated."
+  ],
+  "recovered": [
+    {
+      "path": "/Users/ddanila/fun/ravi/build/pc004-archaeology/recovered/deleted-progman.exe",
+      "bytes": 115312,
+      "sha256": "81ab580d6fb9a22d727a58c77125deb4825186c6656f7368375ad429463d67e4"
+    },
+    {
+      "path": "/Users/ddanila/fun/ravi/build/pc004-archaeology/recovered/deleted-clock.ini",
+      "bytes": 69,
+      "sha256": "f0d529372812620e63df1220fb39e1d3c17da144649f816df6bbfd51c92dc17c"
+    },
+    {
+      "path": "/Users/ddanila/fun/ravi/build/pc004-archaeology/recovered/deleted-control.ini",
+      "bytes": 3722,
+      "sha256": "f16eee52b26fcf58d970d12399ab06a57f68d985000c04f399a4878b23bad37b"
+    }
+  ]
+}
