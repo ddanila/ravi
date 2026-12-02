@@ -206,3 +206,33 @@ comparison. This investigation does not assume a defective cable or drive.
   files were not changed. The previous ESDI audit extraction script was formatted.
 - The existing firmware-inspection hash/byte assertions pass again. No physical
   qualification is claimed for any new experiment or the DOS utility.
+
+## Planned direct option-ROM initialization from the loader
+
+Can IBM's adapter BIOS discover drive 0 when invoked from the running loader,
+with temporary MCA settings and without a Reference Diskette or power cycle?
+This experiment is pending in both 86Box and PC004. The existing BIOS query
+utility assumes startup has already run.
+
+1. Rehearse on the firmware-backed Model 80 with the adapter initially disabled
+   and its BIOS uninstalled. Record slot ID, POS, BIOS disk count and INT 13h
+   and INT 76h vectors. Save the loader state needed to regain control.
+2. Select conflict-free temporary POS settings, enable the adapter and map
+   its ROM. Record its address, declared length, checksum and hash. Inspect
+   the actual entry code and establish the POST caller's register, stack,
+   interrupt and return conventions before constructing the loader call.
+3. Invoke startup once. Record whether it returns, the resulting vectors and
+   BIOS disk count. If the ESDI handler installed, issue read-only AH=08h and
+   AX=1C0Ah queries. Record carry, AH and the returned configuration. Collect
+   these observations before resetting the adapter or restoring POS.
+4. Compare a healthy emulated drive with the missing Command Complete fault.
+   Verify the loader can recover, including restoring any vectors that point
+   into the option ROM before unmapping it. Then repeat on PC004 after
+   checking its ROM revision and mapping. Leave saved setup and disk contents
+   intact.
+
+Drive detection and a successful configuration query on PC004 would show that
+the live IBM startup path is sufficient. A matching 16h after verified startup
+would narrow the investigation to drive-configuration acquisition. A failed
+ROM call or missing BIOS handler is a separate outcome and cannot establish
+what the drive returned.
