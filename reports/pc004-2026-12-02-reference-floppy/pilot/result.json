@@ -1,0 +1,55 @@
+{
+  "success": true,
+  "image_sha256": "d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5",
+  "baud": 115200,
+  "tracks": [
+    {
+      "track": 0,
+      "cylinder": 0,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000001000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000001000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    }
+  ],
+  "probe_only": false,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "initial_fast_probe": true,
+  "initial_fast_probe_seconds": 0.9471058333292603,
+  "verified_bytes": 9216,
+  "readback_sha256": "0824734624e324f437e61c5d932b368ca3a1f8795725eb5378a20a0ed85ed502",
+  "full_image_verified": false,
+  "return_probe": "OK\r\n"
+}

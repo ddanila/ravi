@@ -1,0 +1,118 @@
+{
+  "success": true,
+  "image_sha256": "d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5",
+  "baud": 115200,
+  "batch_tracks": 6,
+  "first_track": 108,
+  "verified_prefix": "reports/pc004-2026-12-02-reference-floppy/full/readback.img",
+  "batches": [
+    {
+      "first_track": 108,
+      "tracks": 6,
+      "success": true,
+      "seconds": 16.776503167115152,
+      "stage": 0,
+      "fdc_result": "04000039010102",
+      "verified_tracks": 6,
+      "restored": true
+    },
+    {
+      "first_track": 114,
+      "tracks": 6,
+      "success": true,
+      "seconds": 16.97855274938047,
+      "stage": 0,
+      "fdc_result": "0400003c010102",
+      "verified_tracks": 6,
+      "restored": true
+    },
+    {
+      "first_track": 120,
+      "tracks": 6,
+      "success": true,
+      "seconds": 16.97280816733837,
+      "stage": 0,
+      "fdc_result": "0400003f010102",
+      "verified_tracks": 6,
+      "restored": true
+    },
+    {
+      "first_track": 126,
+      "tracks": 6,
+      "success": true,
+      "seconds": 16.97759895771742,
+      "stage": 0,
+      "fdc_result": "04000042010102",
+      "verified_tracks": 6,
+      "restored": true
+    },
+    {
+      "first_track": 132,
+      "tracks": 6,
+      "success": true,
+      "seconds": 16.96978920791298,
+      "stage": 0,
+      "fdc_result": "04000045010102",
+      "verified_tracks": 6,
+      "restored": true
+    },
+    {
+      "first_track": 138,
+      "tracks": 6,
+      "success": true,
+      "seconds": 17.164545584470034,
+      "stage": 0,
+      "fdc_result": "04000048010102",
+      "verified_tracks": 6,
+      "restored": true
+    },
+    {
+      "first_track": 144,
+      "tracks": 6,
+      "success": true,
+      "seconds": 17.168766957707703,
+      "stage": 0,
+      "fdc_result": "0400004b010102",
+      "verified_tracks": 6,
+      "restored": true
+    },
+    {
+      "first_track": 150,
+      "tracks": 6,
+      "success": true,
+      "seconds": 17.174707874655724,
+      "stage": 0,
+      "fdc_result": "0400004e010102",
+      "verified_tracks": 6,
+      "restored": true
+    },
+    {
+      "first_track": 156,
+      "tracks": 4,
+      "success": true,
+      "seconds": 14.146587999537587,
+      "stage": 0,
+      "fdc_result": "04000050010102",
+      "verified_tracks": 4,
+      "restored": true
+    }
+  ],
+  "probe_only": false,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "staged_probe_seconds": 5.286445625126362,
+  "verified_bytes": 1474560,
+  "readback_sha256": "d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5",
+  "full_image_verified": true,
+  "return_probe": "OK\r\n"
+}

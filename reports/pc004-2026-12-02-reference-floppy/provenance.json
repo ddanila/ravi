@@ -1,0 +1,73 @@
+{
+  "machine": "PC004",
+  "image": "IBM Model 70/80 Reference Diskette 1.12",
+  "source_image": "build/pc004-reference-comparison/reference-1.12.img",
+  "expected_sha256": "d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5",
+  "writer_commit": "ff60717",
+  "authorization": "User inserted a new floppy and explicitly authorized wiping it. HDD writes remain prohibited.",
+  "drive": 0,
+  "geometry": {
+    "cylinders": 80,
+    "heads": 2,
+    "sectors_per_track": 18,
+    "bytes_per_sector": 512
+  },
+  "transport": {
+    "baud": 115200,
+    "chunk_bytes": 64,
+    "each_upload": "1024-byte code block and 9216-byte data block echoed from target RAM before G commit",
+    "recovery": "Bounded idle/error return to original 9600 receiver"
+  },
+  "verification": "Independent full-track read after each write; exact byte comparison and final complete readback SHA-256. Stop on framing or restoration failure.",
+  "floppy_retries": "Up to three writes and three reads per write; format the affected floppy track only after unsuccessful write/readback and before retry.",
+  "scratch_regions": [
+    [
+      "0x20000",
+      "0x22400"
+    ],
+    [
+      "0x24000",
+      "0x24400"
+    ]
+  ],
+  "scratch_note": "Bounds are end-exclusive. IVT targets in either range reject execution; other upper-memory vectors are left untouched.",
+  "hdd_access": false,
+  "boot_tested": false,
+  "references": [
+    "https://www.ardent-tool.com/docs/pdf/PS2_Model_80_Technical_Reference_Apr87.pdf"
+  ],
+  "next_action_after_success": "Restart with the Reference Diskette inserted and inspect the IBM startup/configuration screens. Do not select fixed-disk preparation, low-level format, or media-writing diagnostics.",
+  "batch_writer_commit": "8691c14",
+  "completed_via": "batched/result.json",
+  "batch_resume": {
+    "verified_prefix_tracks": 108,
+    "first_track_rewritten": 109,
+    "batch_tracks": 6,
+    "staged_bytes": 55296,
+    "code_bytes": 2048,
+    "scratch_regions": [
+      [
+        "0x20000",
+        "0x22400"
+      ],
+      [
+        "0x24000",
+        "0x24800"
+      ],
+      [
+        "0x30000",
+        "0x3d800"
+      ]
+    ],
+    "recovery_evidence": "switch-recovery.json",
+    "note": "The initial host loop was deliberately interrupted after 109 tracks were verified. Its exit marker was not confirmed; a subsequent passive wait and complete 9600 probe independently established recovery before resuming. The first 108 verified tracks were retained; tracks 109 onward were written and verified by the batch routine."
+  },
+  "full_image_verified": true,
+  "readback_sha256": "d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5",
+  "reference_contents_confirmed": [
+    "@DDFF.ADF",
+    "SC.EXE",
+    "COMMAND.COM"
+  ],
+  "final_serial_baud": 9600
+}

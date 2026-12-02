@@ -1,0 +1,24 @@
+{
+  "success": true,
+  "image_sha256": "d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5",
+  "baud": 115200,
+  "tracks": [],
+  "probe_only": true,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "initial_fast_probe": true,
+  "initial_fast_probe_seconds": 0.9477788750082254,
+  "readback_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "full_image_verified": false,
+  "return_probe": "OK\r\n"
+}

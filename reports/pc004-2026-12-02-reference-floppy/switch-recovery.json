@@ -1,0 +1,7 @@
+{
+  "reason": "Stop old host loop to switch to six-track batches",
+  "disk_commands_issued": false,
+  "passive_received_hex": "ef00",
+  "return_probe": "OK\r\n",
+  "success": true
+}

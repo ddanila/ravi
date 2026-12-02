@@ -31,13 +31,13 @@
   ],
   "current_loader_baud": 9600,
   "persistent_baud_change": false,
-  "bulk_transfer_qualified": false,
-  "qualification_limit": "4096-byte echo per speed, using 64-byte chunks; full image transfer and floppy writing at higher baud remain to be implemented and verified.",
+  "bulk_transfer_qualified": true,
+  "qualification_limit": "Qualified 64-byte echoed chunks at 115200 with 54 KiB staged data and 2 KiB code per bounded call. The full Reference Diskette image was written and independently read back, with an exact final SHA-256 match. This does not qualify arbitrary code or persistent baud switching.",
   "disk_access_during_tests": false,
   "next_experiment": {
     "purpose": "Compare ESDI initialization and read-only BIOS queries after booting IBM Reference Diskette environment.",
     "preserve": "Existing serial-loader diskette",
-    "target_media": "Separate spare diskette; insertion not yet confirmed",
+    "target_media": "User-authorized spare floppy, now written and verified with Reference Diskette 1.12",
     "hdd_constraint": "No HDD write or format operations",
     "images": [
       {
@@ -50,6 +50,8 @@
         "bytes": 1474560,
         "sha256": "831a0cce40b6f93c538b3c7ca6ff461767a289a7e68a79f3e2f552980f53abd5"
       }
-    ]
-  }
+    ],
+    "remaining": "Physical boot and configuration screens have not yet been tested on PC004."
+  },
+  "bulk_transfer_evidence": "../pc004-2026-12-02-reference-floppy/batched/result.json"
 }

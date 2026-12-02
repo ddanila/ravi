@@ -1,0 +1,3195 @@
+{
+  "success": false,
+  "image_sha256": "d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5",
+  "baud": 115200,
+  "tracks": [
+    {
+      "track": 0,
+      "cylinder": 0,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000001000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000001000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 1,
+      "cylinder": 0,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000001010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000001010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 2,
+      "cylinder": 1,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000002000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000002000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 3,
+      "cylinder": 1,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000002010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000002010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 4,
+      "cylinder": 2,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000003000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000003000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 5,
+      "cylinder": 2,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000003010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000003010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 6,
+      "cylinder": 3,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000004000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000004000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 7,
+      "cylinder": 3,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000004010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000004010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 8,
+      "cylinder": 4,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000005000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000005000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 9,
+      "cylinder": 4,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000005010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000005010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 10,
+      "cylinder": 5,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000006000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000006000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 11,
+      "cylinder": 5,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000006010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000006010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 12,
+      "cylinder": 6,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000007000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000007000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 13,
+      "cylinder": 6,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000007010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000007010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 14,
+      "cylinder": 7,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000008000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000008000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 15,
+      "cylinder": 7,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000008010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000008010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 16,
+      "cylinder": 8,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000009000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000009000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 17,
+      "cylinder": 8,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000009010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000009010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 18,
+      "cylinder": 9,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000000a000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000000a000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 19,
+      "cylinder": 9,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400000a010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400000a010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 20,
+      "cylinder": 10,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000000b000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000000b000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 21,
+      "cylinder": 10,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400000b010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400000b010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 22,
+      "cylinder": 11,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000000c000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000000c000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 23,
+      "cylinder": 11,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400000c010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400000c010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 24,
+      "cylinder": 12,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000000d000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000000d000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 25,
+      "cylinder": 12,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400000d010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400000d010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 26,
+      "cylinder": 13,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000000e000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000000e000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 27,
+      "cylinder": 13,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400000e010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400000e010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 28,
+      "cylinder": 14,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000000f000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000000f000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 29,
+      "cylinder": 14,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400000f010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400000f010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 30,
+      "cylinder": 15,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000010000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000010000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 31,
+      "cylinder": 15,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000010010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000010010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 32,
+      "cylinder": 16,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000011000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000011000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 33,
+      "cylinder": 16,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000011010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000011010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 34,
+      "cylinder": 17,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000012000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000012000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 35,
+      "cylinder": 17,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000012010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000012010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 36,
+      "cylinder": 18,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000013000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000013000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 37,
+      "cylinder": 18,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000013010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000013010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 38,
+      "cylinder": 19,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000014000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000014000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 39,
+      "cylinder": 19,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000014010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000014010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 40,
+      "cylinder": 20,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000015000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000015000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 41,
+      "cylinder": 20,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000015010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000015010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 42,
+      "cylinder": 21,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000016000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000016000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 43,
+      "cylinder": 21,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000016010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000016010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 44,
+      "cylinder": 22,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000017000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000017000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 45,
+      "cylinder": 22,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000017010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000017010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 46,
+      "cylinder": 23,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000018000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000018000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 47,
+      "cylinder": 23,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000018010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000018010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 48,
+      "cylinder": 24,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000019000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000019000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 49,
+      "cylinder": 24,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000019010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000019010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 50,
+      "cylinder": 25,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000001a000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000001a000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 51,
+      "cylinder": 25,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400001a010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400001a010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 52,
+      "cylinder": 26,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000001b000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000001b000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 53,
+      "cylinder": 26,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400001b010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400001b010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 54,
+      "cylinder": 27,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000001c000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000001c000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 55,
+      "cylinder": 27,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400001c010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400001c010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 56,
+      "cylinder": 28,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000001d000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000001d000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 57,
+      "cylinder": 28,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400001d010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400001d010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 58,
+      "cylinder": 29,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000001e000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000001e000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 59,
+      "cylinder": 29,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400001e010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400001e010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 60,
+      "cylinder": 30,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000001f000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000001f000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 61,
+      "cylinder": 30,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400001f010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400001f010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 62,
+      "cylinder": 31,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000020000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000020000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 63,
+      "cylinder": 31,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000020010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000020010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 64,
+      "cylinder": 32,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000021000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000021000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 65,
+      "cylinder": 32,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000021010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000021010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 66,
+      "cylinder": 33,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000022000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000022000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 67,
+      "cylinder": 33,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000022010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000022010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 68,
+      "cylinder": 34,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000023000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000023000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 69,
+      "cylinder": 34,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000023010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000023010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 70,
+      "cylinder": 35,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000024000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000024000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 71,
+      "cylinder": 35,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000024010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000024010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 72,
+      "cylinder": 36,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000025000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000025000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 73,
+      "cylinder": 36,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000025010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000025010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 74,
+      "cylinder": 37,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000026000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000026000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 75,
+      "cylinder": 37,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000026010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000026010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 76,
+      "cylinder": 38,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000027000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000027000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 77,
+      "cylinder": 38,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000027010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000027010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 78,
+      "cylinder": 39,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000028000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000028000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 79,
+      "cylinder": 39,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000028010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000028010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 80,
+      "cylinder": 40,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000029000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000029000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 81,
+      "cylinder": 40,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000029010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000029010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 82,
+      "cylinder": 41,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000002a000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000002a000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 83,
+      "cylinder": 41,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400002a010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400002a010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 84,
+      "cylinder": 42,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000002b000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000002b000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 85,
+      "cylinder": 42,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400002b010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400002b010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 86,
+      "cylinder": 43,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000002c000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000002c000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 87,
+      "cylinder": 43,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400002c010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400002c010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 88,
+      "cylinder": 44,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000002d000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000002d000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 89,
+      "cylinder": 44,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400002d010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400002d010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 90,
+      "cylinder": 45,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000002e000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000002e000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 91,
+      "cylinder": 45,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400002e010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400002e010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 92,
+      "cylinder": 46,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0000002f000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0000002f000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 93,
+      "cylinder": 46,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "0400002f010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "0400002f010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 94,
+      "cylinder": 47,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000030000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000030000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 95,
+      "cylinder": 47,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000030010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000030010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 96,
+      "cylinder": 48,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000031000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000031000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 97,
+      "cylinder": 48,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000031010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000031010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 98,
+      "cylinder": 49,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000032000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000032000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 99,
+      "cylinder": 49,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000032010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000032010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 100,
+      "cylinder": 50,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000033000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000033000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 101,
+      "cylinder": 50,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000033010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000033010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 102,
+      "cylinder": 51,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000034000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000034000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 103,
+      "cylinder": 51,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000034010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000034010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 104,
+      "cylinder": 52,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000035000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000035000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 105,
+      "cylinder": 52,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000035010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000035010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 106,
+      "cylinder": 53,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000036000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000036000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 107,
+      "cylinder": 53,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "04000036010102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "04000036010102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 108,
+      "cylinder": 54,
+      "head": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "write": {
+            "stage": 0,
+            "fdc_result": "00000037000102",
+            "restored": true,
+            "data_count": 9216,
+            "dma_remaining": 65535,
+            "success": true
+          },
+          "reads": [
+            {
+              "stage": 0,
+              "fdc_result": "00000037000102",
+              "restored": true,
+              "data_count": 9216,
+              "dma_remaining": 65535,
+              "success": true
+            }
+          ]
+        }
+      ],
+      "verified": true
+    },
+    {
+      "track": 109,
+      "cylinder": 54,
+      "head": 1,
+      "attempts": [
+        {
+          "attempt": 1
+        }
+      ]
+    }
+  ],
+  "probe_only": false,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "initial_fast_probe": true,
+  "initial_fast_probe_seconds": 0.9464057087898254,
+  "verified_bytes": 1004544,
+  "recovery_error": "9600 restoration not confirmed; stop all uploads"
+}
