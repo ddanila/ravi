@@ -1,6 +1,12 @@
-; Temporary COM1 38400 echo test. Always restores 9600 and returns FAR.
+; Temporary COM1 faster echo test. Always restores 9600 and returns FAR.
 ; Requires the existing 9600 8N1 receiver, BIOS timer ticks and a 386.
 bits 16
+%ifndef DIVISOR
+%define DIVISOR 3
+%endif
+%if DIVISOR < 1 || DIVISOR > 3
+%error Unsupported test divisor
+%endif
 pushf
 pushad
 push es
@@ -8,7 +14,7 @@ xor ax,ax
 mov es,ax
 sti
 mov ebp,[es:0x46c]
-mov al,3
+mov al,DIVISOR
 call baud
 xor bx,bx
 mov si,4096

@@ -11,7 +11,7 @@ from unicorn import x86_const as x86
 
 
 class BaudTests(unittest.TestCase):
-    def emulate(self, timeout=False):
+    def emulate(self, timeout=False, divisor=3):
         with tempfile.TemporaryDirectory() as work:
             binary = Path(work) / "test.bin"
             subprocess.run(
@@ -19,6 +19,7 @@ class BaudTests(unittest.TestCase):
                     "nasm",
                     "-f",
                     "bin",
+                    f"-DDIVISOR={divisor}",
                     "tools/ps2_basic/baud_test.asm",
                     "-o",
                     str(binary),
@@ -89,7 +90,7 @@ class BaudTests(unittest.TestCase):
                     m.reg_read(getattr(x86, "UC_X86_REG_" + name)), value, name
                 )
         self.assertEqual(m.reg_read(x86.UC_X86_REG_ESP), 0xFFF8)
-        self.assertEqual(divisors, [3, 12])
+        self.assertEqual(divisors, [divisor, 12])
         self.assertEqual(state["lcr"], 3)
         expected = b"BT\0\1" if timeout else bytes(range(256)) * 16 + b"BT\0\0"
         self.assertEqual(output, expected)
@@ -99,3 +100,9 @@ class BaudTests(unittest.TestCase):
 
     def test_timeout_and_restore(self):
         self.emulate(timeout=True)
+
+    def test_higher_speeds(self):
+        for divisor in (1, 2):
+            for timeout in (False, True):
+                with self.subTest(divisor=divisor, timeout=timeout):
+                    self.emulate(timeout=timeout, divisor=divisor)

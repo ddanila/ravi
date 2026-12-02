@@ -1,0 +1,11 @@
+{
+  "baud": 57600,
+  "bytes": 4096,
+  "chunk_bytes": 64,
+  "timeout_test": false,
+  "echo_verified": true,
+  "seconds": 0.7604804998263717,
+  "status_hex": "42540000",
+  "return_probe": "OK\r\n",
+  "success": true
+}

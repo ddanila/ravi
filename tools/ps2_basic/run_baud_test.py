@@ -1,4 +1,4 @@
-"""Temporary 38400-baud test; payload always returns to 9600."""
+"""Temporary faster-baud test; payload always returns to 9600."""
 
 import argparse
 import json
@@ -35,6 +35,9 @@ def main():
     parser.add_argument("--port", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--timeout-test", action="store_true")
+    parser.add_argument(
+        "--baud", type=int, choices=(38400, 57600, 115200), default=38400
+    )
     args = parser.parse_args()
     root = Path(__file__).parent
     with tempfile.TemporaryDirectory() as work:
@@ -42,12 +45,20 @@ def main():
         for name in ("probe", "baud_test"):
             binary = Path(work) / f"{name}.bin"
             subprocess.run(
-                ["nasm", "-f", "bin", str(root / f"{name}.asm"), "-o", str(binary)],
+                [
+                    "nasm",
+                    "-f",
+                    "bin",
+                    f"-DDIVISOR={115200 // args.baud}",
+                    str(root / f"{name}.asm"),
+                    "-o",
+                    str(binary),
+                ],
                 check=True,
             )
             binaries[name] = binary.read_bytes()
         fd = os.open(args.port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
-        report = {"baud": 38400, "bytes": 4096, "chunk_bytes": 64}
+        report = {"baud": args.baud, "bytes": 4096, "chunk_bytes": 64}
         report["timeout_test"] = args.timeout_test
         try:
             send.configure(fd)
@@ -57,7 +68,7 @@ def main():
             send.transfer(fd, binaries["baud_test"], execute=True)
             started = time.monotonic()
             try:
-                speed(fd, termios.B38400)
+                speed(fd, getattr(termios, f"B{args.baud}"))
                 data = bytes((i * 73 + i // 256) & 255 for i in range(4096))
                 if args.timeout_test:
                     data = b""
