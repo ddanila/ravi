@@ -1,7 +1,7 @@
 ; PC004 386 real-mode: bounded MFM Read ID or contiguous sectors.
 ; Optional verified positioning always attempts return to track zero.
 ; Default: no DMA transfer or media write; scratch 20000..223FF.
-; WRITE_BOOT opt-in writes only positioned C0/H0/R1 from staged scratch.
+; WRITE_BOOT opts into C0/H0/R1; WRITE_TRACK opts into one full DMA track.
 ; Success leaves controller idle; timeout resets it. Always stops both motors.
 ; IRQ6 remains routed to original BIOS; pending completion IRQ is delivered
 ; after POPF, as for a normal diskette completion. No PIC/IVT changes.
@@ -27,6 +27,10 @@ bits 16
 %ifndef WRITE_BOOT
 %define WRITE_BOOT 0
 %endif
+%ifndef WRITE_TRACK
+%define WRITE_TRACK 0
+%endif
+%define WRITE_DATA (WRITE_BOOT || WRITE_TRACK)
 %ifndef DMA_TRANSFER
 %define DMA_TRANSFER 0
 %endif
@@ -77,8 +81,11 @@ bits 16
 %if WRITE_BOOT && (!READ_DATA || HEAD != 0 || CYLINDER != 0 || SECTOR != 1 || SECTORS != 1 || !POSITION)
 %error Boot writes require positioned C0 H0 R1, one sector only
 %endif
-%if FORMAT_TRACK && (!DMA_TRANSFER || !READ_DATA || !POSITION || CYLINDER != 0 || WRITE_BOOT || RATE != 0)
-%error Format requires positioned cylinder-zero 500kbps DMA operation
+%if WRITE_TRACK && (WRITE_BOOT || !DMA_TRANSFER || !READ_DATA || !POSITION || SECTOR != 1 || SECTORS != 18 || RATE != 0)
+%error Track writes require positioned 18-sector 500kbps DMA operation
+%endif
+%if FORMAT_TRACK && (!DMA_TRANSFER || !READ_DATA || !POSITION || WRITE_DATA || RATE != 0)
+%error Format requires positioned 500kbps DMA operation
 %endif
 %ifndef HEAD_LOAD
 %define HEAD_LOAD 0x10
@@ -91,6 +98,15 @@ bits 16
 %endif
 %ifndef SPIN
 %define SPIN 3000000
+%endif
+%ifndef SEEK_SPIN
+%define SEEK_SPIN SPIN
+%endif
+%ifndef SEEK_RETRIES
+%define SEEK_RETRIES 8
+%endif
+%if SEEK_SPIN < 1 || SEEK_RETRIES < 1 || SEEK_RETRIES > 65535
+%error Invalid seek polling bounds
 %endif
 pushf
 pushad
@@ -116,13 +132,13 @@ jnz refused
 %if READ_DATA
 mov ax, 0x2000
 mov es, ax
-%if !WRITE_BOOT
+%if !WRITE_DATA
 xor di, di
 %if FORMAT_TRACK
 mov cx, 18
 mov ah, 1
 format_ids:
-mov al, 0
+mov al, CYLINDER
 stosb
 mov al, HEAD
 stosb
@@ -250,7 +266,7 @@ in al, dx
 and al, 0xe0
 cmp al, 0xc0
 je data_done
-%if WRITE_BOOT
+%if WRITE_DATA
 cmp al, 0xa0
 %else
 cmp al, 0xe0
@@ -263,7 +279,7 @@ data_ready:
 cmp di, DATA_BYTES
 jae failed
 inc dx
-%if WRITE_BOOT
+%if WRITE_DATA
 mov al, [es:di]
 out dx, al
 inc di
@@ -422,12 +438,13 @@ stc
 ret
 
 seek_completion:
-; Wait well beyond 79 conservative steps, then ask SIS for ST0/PCN.
+; Poll SIS for ST0/PCN with a bounded delay and retry budget.
+; The image writer uses shorter polls with the same aggregate wait budget.
 ; No dependence on IRQ delivery (interrupts remain disabled).
-mov bp, 8
+mov bp, SEEK_RETRIES
 seek_retry:
 mov dx, 0x3f4
-mov ecx, SPIN
+mov ecx, SEEK_SPIN
 seek_settle:
 in al, dx
 dec ecx
@@ -587,7 +604,7 @@ lea di, [bx+dma_before]
 call dma_snapshot
 mov byte [bx+dma_active], 1
 ; Same compatibility programming as E000:0D71 in installed BIOS.
-mov al, 0x46 + (WRITE_BOOT || FORMAT_TRACK)*4
+mov al, 0x46 + (WRITE_DATA || FORMAT_TRACK)*4
 out 0x0c, al
 out 0x0b, al
 xor al, al
@@ -659,7 +676,7 @@ ret
 %if FORMAT_TRACK
 read_command: db 0x4d, HEAD*4, 2, 18, 0x6c, 0xf6
 %else
-read_command: db 0x46-WRITE_BOOT, HEAD*4, CYLINDER, HEAD, SECTOR, 2
+read_command: db 0x46-WRITE_DATA, HEAD*4, CYLINDER, HEAD, SECTOR, 2
 %if DMA_TRANSFER
 db 18, 0x1b, 0xff
 %else
@@ -669,6 +686,8 @@ db SECTOR+SECTORS-1, 0x1b, 0xff
 packet:
 %if FORMAT_TRACK
 db 'FDF2', RATE
+%elif WRITE_TRACK
+db 'FDW2', RATE
 %elif WRITE_BOOT
 db 'FDW1', RATE
 %elif READ_DATA

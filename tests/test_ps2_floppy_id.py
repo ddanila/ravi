@@ -32,7 +32,10 @@ class FloppyIdTests(unittest.TestCase):
         write=False,
         dma=False,
         format_track=False,
+        write_track=False,
+        seek_spin=None,
     ):
+        write = write or write_track
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / "ram.bin"
             source = Path(__file__).parents[1] / "tools/ps2_basic/floppy_id.asm"
@@ -43,8 +46,14 @@ class FloppyIdTests(unittest.TestCase):
                     "bin",
                     "-DPOLLS=30",
                     "-DSPIN=20",
+                    *(
+                        [f"-DSEEK_SPIN={seek_spin}", "-DSEEK_RETRIES=240"]
+                        if seek_spin
+                        else []
+                    ),
                     f"-DREAD_DATA={int(read)}",
-                    f"-DWRITE_BOOT={int(write)}",
+                    f"-DWRITE_BOOT={int(write and not write_track)}",
+                    f"-DWRITE_TRACK={int(write_track)}",
                     f"-DDMA_TRANSFER={int(dma)}",
                     f"-DFORMAT_TRACK={int(format_track)}",
                     f"-DSECTORS={sectors}",
@@ -98,7 +107,7 @@ class FloppyIdTests(unittest.TestCase):
             bytes((i + n) & 255 for i in range(512)) for n in range(sectors)
         )
         if format_track:
-            sector = bytes(v for r in range(1, 19) for v in (0, head, r, 2))
+            sector = bytes(v for r in range(1, 19) for v in (cylinder, head, r, 2))
         if write:
             machine.mem_write(0x20000, sector)
         data_fifo = []
@@ -347,6 +356,8 @@ class FloppyIdTests(unittest.TestCase):
                 output[:5],
                 b"FDF2\x00"
                 if format_track
+                else b"FDW2\x00"
+                if write_track
                 else b"FDW1\x00"
                 if write
                 else b"FDR1\x00"
@@ -556,4 +567,47 @@ class FloppyIdTests(unittest.TestCase):
     def test_boot_write_seek_error_prevents_write(self):
         self.emulate(
             read=True, write=True, position=True, sector_start=1, seek_failure="error"
+        )
+
+    def test_full_track_dma_write(self):
+        self.emulate(
+            read=True,
+            position=True,
+            cylinder=79,
+            head=1,
+            sectors=18,
+            sector_start=1,
+            dma=True,
+            write_track=True,
+        )
+
+    def test_full_track_write_timeout(self):
+        self.emulate(
+            read=True,
+            position=True,
+            cylinder=79,
+            head=1,
+            sectors=18,
+            sector_start=1,
+            dma=True,
+            write_track=True,
+            failure="timeout",
+        )
+
+    def test_format_last_cylinder(self):
+        self.emulate(
+            read=True, position=True, cylinder=79, head=1, dma=True, format_track=True
+        )
+
+    def test_short_seek_polling(self):
+        self.emulate(
+            read=True,
+            position=True,
+            cylinder=79,
+            head=1,
+            sectors=18,
+            sector_start=1,
+            dma=True,
+            write_track=True,
+            seek_spin=1,
         )

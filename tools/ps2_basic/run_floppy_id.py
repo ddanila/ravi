@@ -82,7 +82,13 @@ def main():
             send.transfer(fd, build("map.asm"), execute=True)
             snapshot = receive(fd, length=1296)
             (args.output / "map.bin").write_bytes(snapshot)
-            report["map"] = validate_map(snapshot, backend=args.backend)
+            report["map"] = validate_map(
+                snapshot,
+                backend=args.backend,
+                scratch_regions=((0x20000, 0x20000 + 512 * args.sectors),)
+                if args.read_sector
+                else (),
+            )
             bda = snapshot[16:272]
             report["bda"] = {
                 "equipment_word": f"{int.from_bytes(bda[0x10:0x12], 'little'):04X}",

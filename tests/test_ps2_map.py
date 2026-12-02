@@ -55,3 +55,15 @@ class MapValidationTests(unittest.TestCase):
                 struct.pack_into("<H", data, offset, 0)
                 with self.assertRaises(ValueError):
                     validate_map(data)
+
+    def test_floppy_session_checks_both_exact_scratch_regions(self):
+        scratch = ((0x20000, 0x22400), (0x24000, 0x24400))
+        data = self.snapshot()
+        # A vector in the untouched gap must not prohibit this operation.
+        struct.pack_into("<HH", data, 272 + 4 * 0xFE, 0x321D, 0x2063)
+        validate_map(data, scratch_regions=scratch)
+        for segment in (0x2000, 0x2400):
+            with self.subTest(segment=segment):
+                struct.pack_into("<HH", data, 272 + 4 * 8, 0, segment)
+                with self.assertRaisesRegex(ValueError, "Interrupt vector"):
+                    validate_map(data, scratch_regions=scratch)
