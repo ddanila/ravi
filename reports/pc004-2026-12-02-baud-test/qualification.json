@@ -1,0 +1,55 @@
+{
+  "machine": "PC004",
+  "date": "2026-12-02",
+  "serial_format": "8N1",
+  "tested_transfers": [
+    {
+      "baud": 38400,
+      "verified_bytes": 4096,
+      "elapsed_seconds": 1.1313738329336047,
+      "uart_error_flags": 0,
+      "evidence": "result.json"
+    },
+    {
+      "baud": 57600,
+      "verified_bytes": 4096,
+      "elapsed_seconds": 0.7604804998263717,
+      "uart_error_flags": 0,
+      "evidence": "57600.json"
+    },
+    {
+      "baud": 115200,
+      "verified_bytes": 4096,
+      "elapsed_seconds": 0.38446374982595444,
+      "uart_error_flags": 0,
+      "evidence": "115200.json"
+    }
+  ],
+  "timeout_recovery_verified_baud": [
+    38400,
+    115200
+  ],
+  "current_loader_baud": 9600,
+  "persistent_baud_change": false,
+  "bulk_transfer_qualified": false,
+  "qualification_limit": "4096-byte echo per speed, using 64-byte chunks; full image transfer and floppy writing at higher baud remain to be implemented and verified.",
+  "disk_access_during_tests": false,
+  "next_experiment": {
+    "purpose": "Compare ESDI initialization and read-only BIOS queries after booting IBM Reference Diskette environment.",
+    "preserve": "Existing serial-loader diskette",
+    "target_media": "Separate spare diskette; insertion not yet confirmed",
+    "hdd_constraint": "No HDD write or format operations",
+    "images": [
+      {
+        "path": "build/pc004-reference-comparison/reference-1.12.img",
+        "bytes": 1474560,
+        "sha256": "d3cc2ad2459a35a237698909aed6de4d0106d873c3c4a4814ef9a87c3372f5f5"
+      },
+      {
+        "path": "build/pc004-reference-comparison/bios-query.img",
+        "bytes": 1474560,
+        "sha256": "831a0cce40b6f93c538b3c7ca6ff461767a289a7e68a79f3e2f552980f53abd5"
+      }
+    ]
+  }
+}
