@@ -1,0 +1,1717 @@
+[
+  {
+    "cluster": 3,
+    "image_offset": 45568,
+    "text": "aidstest.exe * /f /g /s /q /a /pc:\\aid.tst"
+  },
+  {
+    "cluster": 4,
+    "image_offset": 49664,
+    "text": "aidstest.exe a: /f /g /s /q /a /pc:\\aida.tst"
+  },
+  {
+    "cluster": 8,
+    "image_offset": 69387,
+    "text": "Russian keyboard driver. Version 1.4  (C) 1988,1989  A.Strakhov, AcademySoft."
+  },
+  {
+    "cluster": 9,
+    "image_offset": 72327,
+    "text": "You are loading the incorrect version of DBLSPACE.BIN for this"
+  },
+  {
+    "cluster": 9,
+    "image_offset": 72391,
+    "text": "version of MS-DOS. Since this configuration is untested, you"
+  },
+  {
+    "cluster": 9,
+    "image_offset": 72515,
+    "text": "to continue starting MS-DOS."
+  },
+  {
+    "cluster": 12,
+    "image_offset": 85768,
+    "text": "Russian Keyboard & Screen Driver  Version 4.21  02/12/91"
+  },
+  {
+    "cluster": 12,
+    "image_offset": 85827,
+    "text": "    Russian Keyboard Driver   Version 4.21  02/12/91"
+  },
+  {
+    "cluster": 12,
+    "image_offset": 86081,
+    "text": "Copyright (c) 1990-92 ModDem    Using option /h for help"
+  },
+  {
+    "cluster": 12,
+    "image_offset": 86198,
+    "text": "R(ussian) K(eyboard &) S(creen) D(river) for IBM PC/XT/AT/PS/2  Version 4.21"
+  },
+  {
+    "cluster": 13,
+    "image_offset": 89219,
+    "text": "(c) 1990-92 ModDem "
+  },
+  {
+    "cluster": 13,
+    "image_offset": 89494,
+    "text": "Incompatible version of resident RKSD . . ."
+  },
+  {
+    "cluster": 13,
+    "image_offset": 90025,
+    "text": "Warning! Very likely virus . . ."
+  },
+  {
+    "cluster": 39,
+    "image_offset": 195531,
+    "text": "ght (c) 1990, Mi"
+  },
+  {
+    "cluster": 52,
+    "image_offset": 247572,
+    "text": "Borland C++ - Copyright 1991 Borland Intl."
+  },
+  {
+    "cluster": 52,
+    "image_offset": 249131,
+    "text": "(C) CopyRight 1991 "
+  },
+  {
+    "cluster": 53,
+    "image_offset": 250884,
+    "text": "C:\\DOS\\mouse.com"
+  },
+  {
+    "cluster": 53,
+    "image_offset": 250902,
+    "text": "C:\\AIDSTEST\\aidstest.exe C:"
+  },
+  {
+    "cluster": 53,
+    "image_offset": 250931,
+    "text": "C:\\AIDSTEST\\aidstest.exe D:"
+  },
+  {
+    "cluster": 53,
+    "image_offset": 250960,
+    "text": "C:\\AIDSTEST\\aidstest.exe E:"
+  },
+  {
+    "cluster": 76,
+    "image_offset": 347904,
+    "text": "yright 1990 Borl"
+  },
+  {
+    "cluster": 78,
+    "image_offset": 355098,
+    "text": "ht 1990 Borland "
+  },
+  {
+    "cluster": 80,
+    "image_offset": 361572,
+    "text": "Turbo C++ - Copyright 1990 Borland Intl."
+  },
+  {
+    "cluster": 80,
+    "image_offset": 362011,
+    "text": " +BT?DV + G V X *MS-DOS"
+  },
+  {
+    "cluster": 80,
+    "image_offset": 363772,
+    "text": "Can't handle ARJ-SECURITY version %d"
+  },
+  {
+    "cluster": 81,
+    "image_offset": 367674,
+    "text": "Unknown version: %d, "
+  },
+  {
+    "cluster": 81,
+    "image_offset": 368397,
+    "text": "ARJ 2.41a Copyright (c) 1990-93 Robert K Jung. %s"
+  },
+  {
+    "cluster": 83,
+    "image_offset": 373277,
+    "text": "!PKLITE Copr. 1990-92 PKWARE Inc. All Rights Reserved"
+  },
+  {
+    "cluster": 96,
+    "image_offset": 426525,
+    "text": "!PKLITE Copr. 1990-91 PKWARE Inc. All Rights Reserved"
+  },
+  {
+    "cluster": 117,
+    "image_offset": 515340,
+    "text": "113 Copyright 19"
+  },
+  {
+    "cluster": 145,
+    "image_offset": 628563,
+    "text": "*** This is Copyright 1983-1993 Microsoft ***"
+  },
+  {
+    "cluster": 154,
+    "image_offset": 665670,
+    "text": "*** This is copyright 1984 Microsoft ***3"
+  },
+  {
+    "cluster": 166,
+    "image_offset": 713594,
+    "text": "This is the english version"
+  },
+  {
+    "cluster": 166,
+    "image_offset": 713812,
+    "text": "Microsoft (R) Mouse Driver Version 9.01"
+  },
+  {
+    "cluster": 166,
+    "image_offset": 713853,
+    "text": "Copyright (C) Microsoft Corp. 1983-1993.  All rights reserved."
+  },
+  {
+    "cluster": 166,
+    "image_offset": 714076,
+    "text": "Microsoft Mouse not found, try another 9 or 25 pin serial port"
+  },
+  {
+    "cluster": 166,
+    "image_offset": 714305,
+    "text": "See the Microsoft Mouse User's Guide for instructions on changing"
+  },
+  {
+    "cluster": 166,
+    "image_offset": 714977,
+    "text": "The mouse driver for MS-DOS cannot be loaded from an MS-DOS session"
+  },
+  {
+    "cluster": 166,
+    "image_offset": 715046,
+    "text": "within Windows. Exit Windows to load the mouse driver for MS-DOS."
+  },
+  {
+    "cluster": 167,
+    "image_offset": 718360,
+    "text": "MS Run-Time Library - Copyright (c) 1992, Microsoft Corp"
+  },
+  {
+    "cluster": 167,
+    "image_offset": 721035,
+    "text": ":DoWDosts:in{noi"
+  },
+  {
+    "cluster": 167,
+    "image_offset": 721226,
+    "text": "::DoWDosts:in{noi"
+  },
+  {
+    "cluster": 168,
+    "image_offset": 721437,
+    "text": "!PKLITE Copr. 1990-92 PKWARE Inc. All Rights Reserved"
+  },
+  {
+    "cluster": 168,
+    "image_offset": 722194,
+    "text": "(C) Copyright 1x"
+  },
+  {
+    "cluster": 267,
+    "image_offset": 1128869,
+    "text": "$error est0009: Incorrect .RTLink Startup Version."
+  },
+  {
+    "cluster": 267,
+    "image_offset": 1129037,
+    "text": "$error est0009: Incorrect .RTLink Startup Version."
+  },
+  {
+    "cluster": 267,
+    "image_offset": 1129369,
+    "text": "$.RTLink Startup Code version 5.11"
+  },
+  {
+    "cluster": 305,
+    "image_offset": 1284409,
+    "text": " has incorrect version information. "
+  },
+  {
+    "cluster": 306,
+    "image_offset": 1287624,
+    "text": " has incorrect version information. "
+  },
+  {
+    "cluster": 306,
+    "image_offset": 1288059,
+    "text": " %s11 Version: %3a%d6.%02d7%1a"
+  },
+  {
+    "cluster": 1707,
+    "image_offset": 7025660,
+    "text": "DMS DOS Version 6 (C)Copyright 1981-1993 Microsoft Corp Licensed Material - Property of Microsoft All rights reserved <"
+  },
+  {
+    "cluster": 2330,
+    "image_offset": 9576989,
+    "text": "1PKLITE Copr. 1990-92 PKWARE Inc. All Rights Reserved"
+  },
+  {
+    "cluster": 2358,
+    "image_offset": 9694774,
+    "text": "Copyright (c) Genus Microprogramming, Inc. 1988-92d"
+  },
+  {
+    "cluster": 2390,
+    "image_offset": 9825343,
+    "text": "    Undocumented DOS by Schulman et. al., published by Addison"
+  },
+  {
+    "cluster": 2390,
+    "image_offset": 9825443,
+    "text": "    NDOS looks for an installable command after alias expansion"
+  },
+  {
+    "cluster": 2390,
+    "image_offset": 9825637,
+    "text": "    NDOS first makes an INT 2Fh call to determine whether any TSR"
+  },
+  {
+    "cluster": 2390,
+    "image_offset": 9826171,
+    "text": "NDOS Reference Manual                                          324"
+  },
+  {
+    "cluster": 2391,
+    "image_offset": 9830324,
+    "text": "MemoryPMemory settings may not take full~effect until the next time you start~NeoPaint."
+  },
+  {
+    "cluster": 2392,
+    "image_offset": 9834149,
+    "text": "`Use DOS' Temp Directory"
+  },
+  {
+    "cluster": 2395,
+    "image_offset": 9843911,
+    "text": "D%%Creator: NeoPaint(TM) (C)1992-93 OSCS Software Development, Inc."
+  },
+  {
+    "cluster": 2413,
+    "image_offset": 9920573,
+    "text": "System Resources<NeoPaint:~DOS:~Expanded:~Extended:~Disk:~Overlay:~Reference:"
+  },
+  {
+    "cluster": 2414,
+    "image_offset": 9922819,
+    "text": "Version 2.2~September 7, 1993"
+  },
+  {
+    "cluster": 2414,
+    "image_offset": 9922850,
+    "text": "1992-93 OSCS Software Development, Inc.~354 NE Greenwood Avenue, Suite 108~Bend, Oregon 97701-4631~Voice: (503) 389-5489~Fax: (503) 388-8221~BBS: (503) 383-7195 (N/8/1/300-9600)"
+  },
+  {
+    "cluster": 2423,
+    "image_offset": 9958229,
+    "text": "NeoPaint Setup File*(C)1992-93 OSCS Software Development, Inc."
+  },
+  {
+    "cluster": 2424,
+    "image_offset": 9963113,
+    "text": "NEOPAINT.SET1Your serial number is not valid for this product!IFor information about upgrading, please contact the OSCS Sales Department"
+  },
+  {
+    "cluster": 2424,
+    "image_offset": 9965392,
+    "text": "Whoops...#Not enough memory to load NeoPaint!"
+  },
+  {
+    "cluster": 2426,
+    "image_offset": 9970341,
+    "text": " The driver is Microsoft"
+  },
+  {
+    "cluster": 2426,
+    "image_offset": 9970405,
+    "text": " to return to DOS...~"
+  },
+  {
+    "cluster": 2426,
+    "image_offset": 9973246,
+    "text": "Don't forget~to Register\"Thank you for~purchasing NeoPaint"
+  },
+  {
+    "cluster": 2426,
+    "image_offset": 9973905,
+    "text": ")This is an UNregistered copy of NeoPaint"
+  },
+  {
+    "cluster": 2426,
+    "image_offset": 9973947,
+    "text": "JIf you purchased a registered version of NeoPaint then a registration cardIwas included in the package. Please enter the serial number from the reg-+istration card in the space provided below.FIf you"
+  },
+  {
+    "cluster": 2427,
+    "image_offset": 9974272,
+    "text": "r distributor,Iyou may try the program for a period of up to 30 days before registering.HTo obtain a complete registered package including serial number, typesetJmanual and diskette call OSCS at (503)"
+  },
+  {
+    "cluster": 2427,
+    "image_offset": 9974883,
+    "text": "   Bend, Oregon 97701-4631EYou may also purchase NeoPaint from any one of our many dealers worldEwide. For a list of dealers see the DEALER.DOC file accompanying this"
+  },
+  {
+    "cluster": 2427,
+    "image_offset": 9975050,
+    "text": "program.IIf you would like to give a copy of this program to a friend or associateEplease do so, but you may NOT give anyone your serial number. We hope2you enjoy NeoPaint and share it with your frien"
+  },
+  {
+    "cluster": 2427,
+    "image_offset": 9977998,
+    "text": "Welcome to NeoPaint"
+  },
+  {
+    "cluster": 2429,
+    "image_offset": 9982760,
+    "text": "NeoPaint Palette File*(C)1992-93 OSCS Software Development, Inc.YStandard palette will be restored~the next time you start NeoPaint~or change video modes."
+  },
+  {
+    "cluster": 2429,
+    "image_offset": 9983941,
+    "text": "NeoPaint Palette File"
+  },
+  {
+    "cluster": 2431,
+    "image_offset": 9991094,
+    "text": "HelpeError readling NEOPAINT.HLP! File may be~missing or corrupted. Try running the~INSTALL program again.U"
+  },
+  {
+    "cluster": 2431,
+    "image_offset": 9993163,
+    "text": "HelpeError readling NEOPAINT.HLP! File may be~missing or corrupted. Try running the~INSTALL program again."
+  },
+  {
+    "cluster": 2432,
+    "image_offset": 9996386,
+    "text": "Not enough memory to load help.eUnable to load NEOPAINT.HLP! File may be~missing or corrupted. Try running the~INSTALL program again.U"
+  },
+  {
+    "cluster": 2433,
+    "image_offset": 10001554,
+    "text": "Save.~The original version of this image contained (~colors. It has since been converted to "
+  },
+  {
+    "cluster": 2434,
+    "image_offset": 10006388,
+    "text": "Unregistered VersionU"
+  },
+  {
+    "cluster": 2443,
+    "image_offset": 10042814,
+    "text": "NeoPaint Pattern File*(C)1992-93 OSCS Software Development, Inc.IStandard fill patterns will be restored~the next time you start NeoPaint."
+  },
+  {
+    "cluster": 2443,
+    "image_offset": 10043776,
+    "text": "NeoPaint Pattern FileU"
+  },
+  {
+    "cluster": 2449,
+    "image_offset": 10065319,
+    "text": "Invalid DOS function!"
+  },
+  {
+    "cluster": 2465,
+    "image_offset": 10129920,
+    "text": "NeoPaint v.2.2 complete image editing/paint"
+  },
+  {
+    "cluster": 2465,
+    "image_offset": 10129965,
+    "text": "program for DOS! Includes powerful features"
+  },
+  {
+    "cluster": 2465,
+    "image_offset": 10130191,
+    "text": "Requires: DOS 3.1+; 640K +; Hard disk; mouse;"
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10134470,
+    "text": "start NeoPaint by depressing the NeoPaint icon or button. If you"
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10134536,
+    "text": "purchased NeoPaint after installing QuikMenu the first time, you must"
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10134607,
+    "text": "first set up a NeoPaint program icon using the Modify/Add/Software Icon"
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10134680,
+    "text": "feature in QuikMenu. The Location line should read C:\\NEOPAINT and"
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10134748,
+    "text": "the Command line should read NEOPAINT"
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10134789,
+    "text": "   <B>Note:<b> if you installed NeoPaint to a different directory during"
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10135075,
+    "text": "setting up a software icon/button for NeoPaint."
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10135167,
+    "text": "   NeoPaint will work with a Microsoft, Logitech or fully compatible"
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10135379,
+    "text": "MOUSE.COM) must be loaded before running NeoPaint. Please refer to"
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10136912,
+    "text": "   Some features in NeoPaint are accessed by clicking twice on an icon,"
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10137056,
+    "text": "programs. In NeoPaint, the first click selects an item, the second click"
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10137722,
+    "text": "principle works for other NeoPaint menu functions as well, and can be a"
+  },
+  {
+    "cluster": 2466,
+    "image_offset": 10137983,
+    "text": "   This menu box is located at the top, center portion of the NeoPaint"
+  },
+  {
+    "cluster": 2467,
+    "image_offset": 10138125,
+    "text": "limit your working surface and color choices. NeoPaint automatically"
+  },
+  {
+    "cluster": 2467,
+    "image_offset": 10138477,
+    "text": "drawing currently loaded must be closed. NeoPaint will prompt you to do"
+  },
+  {
+    "cluster": 2467,
+    "image_offset": 10140201,
+    "text": "   This box is located on the left side of the NeoPaint screen. Clicking"
+  },
+  {
+    "cluster": 2472,
+    "image_offset": 10161534,
+    "text": "limited to 2 or 16 pure colors, NeoPaint approximates other shades by"
+  },
+  {
+    "cluster": 2473,
+    "image_offset": 10163389,
+    "text": "   NeoPaint uses the RGB color model to control color balance and"
+  },
+  {
+    "cluster": 2473,
+    "image_offset": 10164313,
+    "text": "   The drawing workspace occupies most of NeoPaint's screen. This is the"
+  },
+  {
+    "cluster": 2474,
+    "image_offset": 10168465,
+    "text": "{H700 (Image Conversion)"
+  },
+  {
+    "cluster": 2474,
+    "image_offset": 10168531,
+    "text": "   NeoPaint looks at each image file it is asked to load to determine"
+  },
+  {
+    "cluster": 2474,
+    "image_offset": 10168664,
+    "text": "available, use the <L>Video Mode=H125<l> selector at the top of the NeoPaint"
+  },
+  {
+    "cluster": 2474,
+    "image_offset": 10169252,
+    "text": "the reduced-color image version."
+  },
+  {
+    "cluster": 2474,
+    "image_offset": 10169508,
+    "text": "format, so you may load it several times and only Save the version"
+  },
+  {
+    "cluster": 2474,
+    "image_offset": 10169720,
+    "text": "   Note that image file format conversions are accomplished using the"
+  },
+  {
+    "cluster": 2474,
+    "image_offset": 10169791,
+    "text": "NeoPaint <L>SAVE AS=H601<l> command."
+  },
+  {
+    "cluster": 2474,
+    "image_offset": 10170400,
+    "text": "window. NeoPaint will suggest default dimensions for your new image,"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10171022,
+    "text": "   The files which are listed have been sorted from your DOS directory"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10171094,
+    "text": "using the three letter DOS extension. They are sorted alphabetically"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10171235,
+    "text": "used by NeoPaint is displayed on Open's title bar. You may display"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10171771,
+    "text": "of the file formats supported by NeoPaint. If you check one of these,"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10171842,
+    "text": "NeoPaint will automatically jump to the DOS subdirectory in which that"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10172129,
+    "text": "NeoPaint. Click on the arrow under Drives: to drop down the list of"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10172436,
+    "text": "to that subdirectory. If you wish to go back one step in the DOS"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10172950,
+    "text": "<T5><L>MENU=H139<l><T20><L>IMAGE CONVERSION=H700<l>"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10173450,
+    "text": "just created; to save your edited version under a different name, thus"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10173661,
+    "text": "the original, you must supply a filename at the line prompt. NeoPaint"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10174282,
+    "text": "need not type in the three letter DOS extension as NeoPaint will assign"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10174355,
+    "text": "these for you. NeoPaint will not allow you to use the following"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10174420,
+    "text": "characters in the name you type as DOS reserves these characters for"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10174662,
+    "text": "   Choosing Close will unload the current image from NeoPaint. If you"
+  },
+  {
+    "cluster": 2475,
+    "image_offset": 10174733,
+    "text": "have made any edits to the image, NeoPaint will ask if you wish to save"
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10174976,
+    "text": "eral image windows loaded into NeoPaint, you may close"
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10175106,
+    "text": "any edits you have made, before NeoPaint clears the workspace."
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10175590,
+    "text": "   If you have altered the colors on NeoPaint's <L>Palette=H550<l>, you may"
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10175741,
+    "text": "new palette a file name consisting of up to eight characters. NeoPaint"
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10175813,
+    "text": "will assign the DOS extension .PAL to the name you supply."
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10176338,
+    "text": "with the DOS extension .PAT and should have been generated by NeoPaint."
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10176411,
+    "text": "NeoPaint cannot use pattern files generated by other programs."
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10176557,
+    "text": "   If you have customized the <L>Pattern=H560<l> in NeoPaint, you may wish to"
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10176779,
+    "text": "pattern file. NeoPaint will automatically add the DOS extension .PAT"
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10176945,
+    "text": "each time you start NeoPaint."
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10177186,
+    "text": "size, quality, DOS output port information, and paper orientation. You"
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10177832,
+    "text": "NeoPaint INSTALLATION diskette."
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10177867,
+    "text": "   The Port menu lists the DOS printer ports. You may also write the"
+  },
+  {
+    "cluster": 2476,
+    "image_offset": 10179004,
+    "text": "   Exit will return you to DOS. If any files are still open in which"
+  },
+  {
+    "cluster": 2477,
+    "image_offset": 10179074,
+    "text": "edits have taken place, NeoPaint will give you an opportunity to Save"
+  },
+  {
+    "cluster": 2477,
+    "image_offset": 10180209,
+    "text": "temporarily, onto the NeoPaint <L>Clipboard=H156<l>. If desired, you may use"
+  },
+  {
+    "cluster": 2477,
+    "image_offset": 10181856,
+    "text": "cause NeoPaint to assume that you have decided to leave the pasted area"
+  },
+  {
+    "cluster": 2478,
+    "image_offset": 10183476,
+    "text": "   You may display the NeoPaint Clipboard as a reminder of its current"
+  },
+  {
+    "cluster": 2478,
+    "image_offset": 10186679,
+    "text": "distorted. When this box is checked, NeoPaint will come as close as"
+  },
+  {
+    "cluster": 2479,
+    "image_offset": 10187703,
+    "text": "for your color monitor, NeoPaint uses a <L>RGB=H551<l> color model, which means"
+  },
+  {
+    "cluster": 2479,
+    "image_offset": 10189620,
+    "text": "   If you are new to NeoPaint, you may wish to experiment with each"
+  },
+  {
+    "cluster": 2480,
+    "image_offset": 10192338,
+    "text": "how various NeoPaint features will work. The commands are:"
+  },
+  {
+    "cluster": 2481,
+    "image_offset": 10195456,
+    "text": "y of the image file types supported by NeoPaint."
+  },
+  {
+    "cluster": 2481,
+    "image_offset": 10196286,
+    "text": "fill. The Direction option tells NeoPaint where to place the colors in"
+  },
+  {
+    "cluster": 2481,
+    "image_offset": 10198499,
+    "text": "will use when you load NeoPaint. You may also specify the dimensions and"
+  },
+  {
+    "cluster": 2481,
+    "image_offset": 10198722,
+    "text": "   <R>Directories<r> will allow you to change the DOS subdirectories"
+  },
+  {
+    "cluster": 2481,
+    "image_offset": 10198792,
+    "text": "NeoPaint uses to store Fonts, Stamps and other information. NeoPaint may"
+  },
+  {
+    "cluster": 2481,
+    "image_offset": 10198938,
+    "text": "can specify a certain directory, or indicate that NeoPaint should use an"
+  },
+  {
+    "cluster": 2481,
+    "image_offset": 10199084,
+    "text": "specify does not exist, NeoPaint will not create a directory or move"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10199743,
+    "text": "   NeoPaint's <L>Undo=H151<l> feature allows you to restore your image to its"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10200690,
+    "text": "version has been corrupted or contains unwanted edits. If this feature"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10200762,
+    "text": "is enabled, NeoPaint will write a copy of the file to the disk in its"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10200833,
+    "text": "original state, prior to saving the latest edited version (using the"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10201059,
+    "text": "backup files (files ending in the DOS extension .BAK), even large hard"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10201422,
+    "text": "this box is checked, NeoPaint will write a backup copy of each edited"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10201590,
+    "text": "   NeoPaint will beep when you try to perform an invalid action. You may"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10201664,
+    "text": "switch this off. If the Beep When Error Occurs box is checked, NeoPaint"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10202057,
+    "text": "   NeoPaint is installed with this feature disabled. If you need the"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10202279,
+    "text": "   NeoPaint will attempt to use all the free Memory which is available"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10202351,
+    "text": "in your system. If for some reason you need to keep NeoPaint from"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10202556,
+    "text": "recommended that you NOT limit NeoPaint's access to memory. Doing"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10202623,
+    "text": "this may slow down your system while working in NeoPaint. In any case,"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10202695,
+    "text": "NeoPaint needs some memory, you cannot uncheck all the memory boxes."
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10202835,
+    "text": "   Clicking on the Help Menu Button will present you with NeoPaint's"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10203091,
+    "text": "<T6><L>ABOUT NEOPAINT=H121<l> screen."
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10203263,
+    "text": "NeoPaint function, it is often more convenient to first use the Help"
+  },
+  {
+    "cluster": 2482,
+    "image_offset": 10203333,
+    "text": "command to search for answers before resorting to NeoPaint's printed"
+  },
+  {
+    "cluster": 2483,
+    "image_offset": 10204166,
+    "text": "searching, and NeoPaint will then try to match your request."
+  },
+  {
+    "cluster": 2483,
+    "image_offset": 10204396,
+    "text": "production NeoPaint's documentation, will be included on the disk as an"
+  },
+  {
+    "cluster": 2483,
+    "image_offset": 10204469,
+    "text": "ASCII file named README.DOC. You may view this text from within NeoPaint"
+  },
+  {
+    "cluster": 2483,
+    "image_offset": 10204656,
+    "text": "   This command will detail some of the hardware which NeoPaint has"
+  },
+  {
+    "cluster": 2483,
+    "image_offset": 10204791,
+    "text": "{H121 (ABOUT NEOPAINT Command)"
+  },
+  {
+    "cluster": 2483,
+    "image_offset": 10204825,
+    "text": "<R>About NeoPaint<r>"
+  },
+  {
+    "cluster": 2483,
+    "image_offset": 10204920,
+    "text": "copyright and version information about NeoPaint."
+  },
+  {
+    "cluster": 2483,
+    "image_offset": 10207029,
+    "text": "   A selected area may be <L>Cut=H152<l> or <L>Copied=153<l> to the NeoPaint"
+  },
+  {
+    "cluster": 2488,
+    "image_offset": 10226560,
+    "text": "   The Stamp icon represents one of NeoPaint's most powerful, yet easy"
+  },
+  {
+    "cluster": 2489,
+    "image_offset": 10228370,
+    "text": "valid DOS <L>filename=H601<l> characters."
+  },
+  {
+    "cluster": 2489,
+    "image_offset": 10229390,
+    "text": "Rename button. You will be asked to supply a new DOS <L>filename=H601<l> composed"
+  },
+  {
+    "cluster": 2492,
+    "image_offset": 10241854,
+    "text": "release the button and your object will be drawn. NeoPaint will draw a"
+  },
+  {
+    "cluster": 2492,
+    "image_offset": 10242158,
+    "text": "versions of the first two which give you a chance to adjust the object's"
+  },
+  {
+    "cluster": 2493,
+    "image_offset": 10245697,
+    "text": "<L>ABOUT NEOPAINT=H121<l>"
+  },
+  {
+    "cluster": 2493,
+    "image_offset": 10246714,
+    "text": "<L>Image Conversion=H700<l>"
+  },
+  {
+    "cluster": 2494,
+    "image_offset": 10248704,
+    "text": "To order NeoPaint 2.2 by mail, please complete the following form "
+  },
+  {
+    "cluster": 2494,
+    "image_offset": 10249083,
+    "text": "               YES! I would like to purchase NeoPaint"
+  },
+  {
+    "cluster": 2494,
+    "image_offset": 10249631,
+    "text": " I heard about NeoPaint from: ____________________________________"
+  },
+  {
+    "cluster": 2494,
+    "image_offset": 10249741,
+    "text": "___  Copy(s) of NeoPaint.          X   $ 45.00         $__________"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10252802,
+    "text": "               NeoPaint - Version 2.2"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10252841,
+    "text": "     (C)1992-93 OSCS Software Development, Inc."
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10252967,
+    "text": "* About NeoPaint"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10252985,
+    "text": "* New Features in Version 1.1"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10253016,
+    "text": "* New Features in Version 2.0/2.1/2.2"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10253103,
+    "text": "* Starting NeoPaint"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10253182,
+    "text": "* Optimizing NeoPaint"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10253235,
+    "text": "* Microsoft Windows Considerations"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10253410,
+    "text": "* Registering NeoPaint"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10253516,
+    "text": "NeoPaint is the ultimate image editing program for DOS!"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10253684,
+    "text": "$45 (U.S.), NeoPaint sets a new standard in"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10253729,
+    "text": "price/performance. NeoPaint is as simple to use as any"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10253900,
+    "text": "still, NeoPaint is NOT a Microsoft Windows program, so"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10253956,
+    "text": "it's easy to install, set up and use. NeoPaint's state of"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10254139,
+    "text": "When you compare NeoPaint with high end graphics packages"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10254257,
+    "text": "NeoPaint gives you tremendous power at any price!"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10254310,
+    "text": "NEOPAINT FEATURES:"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10255784,
+    "text": "   Reduction/Conversion are supported"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10256290,
+    "text": "The following features were new to version 1.1:"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10256757,
+    "text": "   conventional (DOS), expanded (EMS), extended (XMS)"
+  },
+  {
+    "cluster": 2495,
+    "image_offset": 10256840,
+    "text": "The following features are new to version 2.0/2.1/2.2:"
+  },
+  {
+    "cluster": 2496,
+    "image_offset": 10256898,
+    "text": "o  Enhanced printer drivers. NeoPaint now includes"
+  },
+  {
+    "cluster": 2496,
+    "image_offset": 10258765,
+    "text": "   This replaces the separate tools used in version 1.x."
+  },
+  {
+    "cluster": 2496,
+    "image_offset": 10258825,
+    "text": "o  Version 2 now supports the international characters"
+  },
+  {
+    "cluster": 2496,
+    "image_offset": 10259910,
+    "text": "To use NeoPaint you will need the following:"
+  },
+  {
+    "cluster": 2496,
+    "image_offset": 10260281,
+    "text": "o  MS-DOS, PC-DOS 3.1 (or higher) or DR-DOS"
+  },
+  {
+    "cluster": 2496,
+    "image_offset": 10260328,
+    "text": "o  Microsoft, Logitech or compatible pointing device"
+  },
+  {
+    "cluster": 2496,
+    "image_offset": 10260482,
+    "text": "NeoPaint will run on any computer system equipped with a"
+  },
+  {
+    "cluster": 2496,
+    "image_offset": 10260598,
+    "text": "card. To operate NeoPaint in 256 color, 800x600 or"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10261141,
+    "text": "STARTING NEOPAINT"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10261237,
+    "text": "NeoPaint in the directory C:\\NEOPAINT. If you installed"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10261294,
+    "text": "NeoPaint in a different DOS subdirectory, then substitute"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10261353,
+    "text": "that name for C:\\NEOPAINT below."
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10261446,
+    "text": "   before running NeoPaint. Please refer to your mouse's"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10261544,
+    "text": "o  To change to the NeoPaint directory, at the DOS"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10261596,
+    "text": "   prompt (C:\\), type CD\\NEOPAINT and press Enter. This"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10261653,
+    "text": "   places you in the NeoPaint subdirectory."
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10261752,
+    "text": "   NeoPaint can be started from the DOS command line by"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10261809,
+    "text": "   typing NEOPAINT followed by the Enter key."
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10261983,
+    "text": "NeoPaint. An option consists of a slash (/) followed by"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10262095,
+    "text": "LOADING NEOPAINT'S OVERLAY INTO EXPANDED MEMORY"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10262211,
+    "text": "EXAMPLE:  NEOPAINT /E"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10262236,
+    "text": "PURPOSE:  NeoPaint's overlay file (NEOPAINT.OVR) can be"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10262350,
+    "text": "          execution of some NeoPaint functions. When"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10262404,
+    "text": "          exiting NeoPaint the overlay is removed from"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10262648,
+    "text": "EXAMPLE:  NEOPAINT /V"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10262673,
+    "text": "PURPOSE:  NeoPaint has the ability to use a VESA"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10262779,
+    "text": "          NeoPaint will attempt to autodetect the"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10263257,
+    "text": "EXAMPLE:  NEOPAINT /Sf:\\users\\cindy.set"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10263300,
+    "text": "PURPOSE:  Normally NeoPaint stores its setup information"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10263358,
+    "text": "          in the NEOPAINT.SET file in the NeoPaint"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10263785,
+    "text": "          users to load NeoPaint with their own"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10263985,
+    "text": "          she might start NeoPaint by typing:"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10264034,
+    "text": "          NEOPAINT /Sc:\\paint\\cindy.set"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10264155,
+    "text": "You can also load images into Neopaint directly from the"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10264213,
+    "text": "DOS command line. Simply run NeoPaint with the names of"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10264328,
+    "text": "NEOPAINT  C:\\PCX\\VANGOGH.PCX  C:\\GIF\\IRISES.GIF"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10264379,
+    "text": "You may load as many files as will fit on the DOS command"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10264547,
+    "text": "Included as part of the NeoPaint Package is a simple"
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10264710,
+    "text": "them into PCX format files which may be used in NeoPaint."
+  },
+  {
+    "cluster": 2497,
+    "image_offset": 10264771,
+    "text": "To load NeoGrab, at the DOS prompt type:"
+  },
+  {
+    "cluster": 2498,
+    "image_offset": 10265290,
+    "text": "however, work with Microsoft Windows."
+  },
+  {
+    "cluster": 2498,
+    "image_offset": 10266780,
+    "text": "OPTIMIZING NEOPAINT"
+  },
+  {
+    "cluster": 2498,
+    "image_offset": 10266824,
+    "text": "NeoPaint has been designed to run acceptably on a wide"
+  },
+  {
+    "cluster": 2498,
+    "image_offset": 10266880,
+    "text": "range of DOS based systems and will automatically try and"
+  },
+  {
+    "cluster": 2498,
+    "image_offset": 10267101,
+    "text": "affect how NeoPaint can perform. Graphics programs by"
+  },
+  {
+    "cluster": 2498,
+    "image_offset": 10267617,
+    "text": "   NeoPaint. Using EMS memory can dramatically speed up"
+  },
+  {
+    "cluster": 2498,
+    "image_offset": 10267674,
+    "text": "   many NeoPaint functions including rotating, flipping"
+  },
+  {
+    "cluster": 2498,
+    "image_offset": 10268251,
+    "text": "   NeoPaint's performance."
+  },
+  {
+    "cluster": 2498,
+    "image_offset": 10268281,
+    "text": "o  Do not run NeoPaint as a DOS application under"
+  },
+  {
+    "cluster": 2498,
+    "image_offset": 10268332,
+    "text": "   Windows. Windows will slow NeoPaint's execution, as"
+  },
+  {
+    "cluster": 2498,
+    "image_offset": 10268437,
+    "text": "   resources while NeoPaint is running."
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10269585,
+    "text": "   system. NeoPaint supports both the XMS and EMS"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10269716,
+    "text": "   NeoPaint. Cards containing chipsets compatible with"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10269886,
+    "text": "   be addressed directly by NeoPaint."
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10270076,
+    "text": "NeoPaint comes with a variety of fonts. Additional fonts"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10270346,
+    "text": "(used by the DOS version of Ventura Publisher) may also"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10270403,
+    "text": "be used to create fonts for NeoPaint. Simply follow the"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10270518,
+    "text": "the fonts to your NeoPaint directory and rename them so"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10270648,
+    "text": "MICROSOFT WINDOWS CONSIDERATIONS"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10270718,
+    "text": "NeoPaint may be run as a DOS application under Windows"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10270823,
+    "text": "recommending that you use NeoPaint under Windows, and"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10270931,
+    "text": "quicker DOS environment. However, should you need to work"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10271014,
+    "text": "o  NeoPaint does not support the Windows clipboard, OLE,"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10271072,
+    "text": "   etc. If you need to bring an image from NeoPaint into"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10271179,
+    "text": "   importing the saved NeoPaint image file directly."
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10271285,
+    "text": "   images will support one or more of NeoPaint's image"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10271529,
+    "text": "   cause Windows to corrupt the NeoPaint screen. You"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10271583,
+    "text": "   will need to exit NeoPaint to be able to continue."
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10271697,
+    "text": "   DOS programs it runs. This may cause problems in such"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10271857,
+    "text": "o  NeoPaint under Windows will tend to run noticeably"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10271912,
+    "text": "   slower than when run as a DOS application."
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10272034,
+    "text": "If your mouse behaves strangely when using NeoPaint, you"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10272466,
+    "text": "NeoPaint is designed to read and write the popular PCX,"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10272580,
+    "text": "of images during the design phase of NeoPaint. However,"
+  },
+  {
+    "cluster": 2499,
+    "image_offset": 10273045,
+    "text": "program. With NeoPaint we employed what we believed to be"
+  },
+  {
+    "cluster": 2500,
+    "image_offset": 10273512,
+    "text": "would be a tremendous task for NeoPaint to support all"
+  },
+  {
+    "cluster": 2500,
+    "image_offset": 10274078,
+    "text": "NeoPaint, upload the file to our BBS (503) 383-7195"
+  },
+  {
+    "cluster": 2500,
+    "image_offset": 10274596,
+    "text": "You can use NeoPaint to create 320x200x256 screens! In"
+  },
+  {
+    "cluster": 2500,
+    "image_offset": 10274652,
+    "text": "fact you can create screens of any size using NeoPaint."
+  },
+  {
+    "cluster": 2500,
+    "image_offset": 10274932,
+    "text": "colors. You can easily run NeoPaint in 640x480, 800x600"
+  },
+  {
+    "cluster": 2500,
+    "image_offset": 10275160,
+    "text": "in lower resolutions, try simulating them with NeoPaint's"
+  },
+  {
+    "cluster": 2500,
+    "image_offset": 10275438,
+    "text": "NeoPaint images into their source code. For product"
+  },
+  {
+    "cluster": 2500,
+    "image_offset": 10277075,
+    "text": "o  Operating system (DOS) version number."
+  },
+  {
+    "cluster": 2501,
+    "image_offset": 10277705,
+    "text": "REGISTERING NEOPAINT"
+  },
+  {
+    "cluster": 2501,
+    "image_offset": 10277751,
+    "text": "If you purchased NeoPaint in a shrink wrapped box with an"
+  },
+  {
+    "cluster": 2501,
+    "image_offset": 10278249,
+    "text": "If you received NeoPaint from a friend, BBS, catalog or"
+  },
+  {
+    "cluster": 2501,
+    "image_offset": 10278639,
+    "text": "MasterCard over the phone. The purchase price of NeoPaint"
+  },
+  {
+    "cluster": 2501,
+    "image_offset": 10279167,
+    "text": "You may also purchase NeoPaint from any one of our many"
+  },
+  {
+    "cluster": 2501,
+    "image_offset": 10279982,
+    "text": "NeoShow - Graphical Slide Show Editor for DOS"
+  },
+  {
+    "cluster": 2501,
+    "image_offset": 10281095,
+    "text": "   Makes a great companion product to NeoPaint."
+  },
+  {
+    "cluster": 2501,
+    "image_offset": 10281193,
+    "text": "   A commercial version, which includes a run time com-"
+  },
+  {
+    "cluster": 2501,
+    "image_offset": 10281416,
+    "text": "QuikMenu - Graphical Desktop for DOS"
+  },
+  {
+    "cluster": 2502,
+    "image_offset": 10281564,
+    "text": "   without the arcane syntax associated with DOS and"
+  },
+  {
+    "cluster": 2502,
+    "image_offset": 10281671,
+    "text": "   systems. QuikMenu takes complex DOS commands and"
+  },
+  {
+    "cluster": 2502,
+    "image_offset": 10282642,
+    "text": "   can perform most common DOS functions, as well as"
+  },
+  {
+    "cluster": 2502,
+    "image_offset": 10282696,
+    "text": "   several functions you cannot do with DOS. File"
+  },
+  {
+    "cluster": 2502,
+    "image_offset": 10283312,
+    "text": "   icon, means you may never need to see the DOS prompt"
+  },
+  {
+    "cluster": 2502,
+    "image_offset": 10284158,
+    "text": "   Commercial versions. The commercial version, QuikMenu"
+  },
+  {
+    "cluster": 2502,
+    "image_offset": 10284537,
+    "text": "   Price: Shareware version (QuikMenu 1.07): $35.00"
+  },
+  {
+    "cluster": 2502,
+    "image_offset": 10284590,
+    "text": "          Commercial version (QuikMenu III): $89.95 "
+  },
+  {
+    "cluster": 2503,
+    "image_offset": 10285630,
+    "text": "1)    UNregistered versions of this product may NOT be sold by way of "
+  },
+  {
+    "cluster": 2503,
+    "image_offset": 10285986,
+    "text": "3)    UNregistered versions of this product may be listed and sold by"
+  },
+  {
+    "cluster": 2503,
+    "image_offset": 10286075,
+    "text": "4)    UNregistered versions of this product may be uploaded to BBS's."
+  },
+  {
+    "cluster": 2503,
+    "image_offset": 10286148,
+    "text": "5)    UNregistered versions of this product may be given to friends and"
+  },
+  {
+    "cluster": 2503,
+    "image_offset": 10286313,
+    "text": "      the full registered version/package is purchased from OSCS by the"
+  },
+  {
+    "cluster": 2503,
+    "image_offset": 10286502,
+    "text": "Copyright (C)1992 OSCS Software Development, Inc."
+  },
+  {
+    "cluster": 2503,
+    "image_offset": 10287352,
+    "text": "MS Run-Time Library - Copyright (c) 1992, Microsoft Corp"
+  },
+  {
+    "cluster": 2503,
+    "image_offset": 10287411,
+    "text": "This program requires DOS 3.1 or later"
+  },
+  {
+    "cluster": 2503,
+    "image_offset": 10287738,
+    "text": "Version of compressed drive not supported."
+  },
+  {
+    "cluster": 2503,
+    "image_offset": 10288028,
+    "text": "Requires STACKER Version 2 or greater."
+  },
+  {
+    "cluster": 2503,
+    "image_offset": 10289232,
+    "text": "Norton Speed Disk"
+  },
+  {
+    "cluster": 2504,
+    "image_offset": 10289693,
+    "text": "1PKLITE Copr. 1990-92 PKWARE Inc. All Rights Reserved"
+  },
+  {
+    "cluster": 2524,
+    "image_offset": 10373865,
+    "text": "      the full registered version/package is purchased from OSCS by the"
+  },
+  {
+    "cluster": 2524,
+    "image_offset": 10374054,
+    "text": "Copyright (C)1992 OSCS Software Development, Inc."
+  },
+  {
+    "cluster": 2543,
+    "image_offset": 10451366,
+    "text": "Copyright (C)1992 OSCS Software Development, Inc."
+  },
+  {
+    "cluster": 2550,
+    "image_offset": 10478080,
+    "text": "NeoPaint Setup File"
+  },
+  {
+    "cluster": 2550,
+    "image_offset": 10478101,
+    "text": "(C)1992-93 OSCS Software Development, Inc."
+  },
+  {
+    "cluster": 2550,
+    "image_offset": 10478216,
+    "text": "PCXDir=C:\\NEOPAINT\\NEOPAINT"
+  },
+  {
+    "cluster": 2550,
+    "image_offset": 10478245,
+    "text": "GIFDir=C:\\NEOPAINT\\NEOPAINT"
+  },
+  {
+    "cluster": 2550,
+    "image_offset": 10478274,
+    "text": "TIFDir=C:\\NEOPAINT\\NEOPAINT"
+  },
+  {
+    "cluster": 2550,
+    "image_offset": 10478303,
+    "text": "PATDir=C:\\NEOPAINT\\NEOPAINT"
+  },
+  {
+    "cluster": 2550,
+    "image_offset": 10478332,
+    "text": "PALDir=C:\\NEOPAINT\\NEOPAINT"
+  },
+  {
+    "cluster": 2550,
+    "image_offset": 10478361,
+    "text": "FontDir=C:\\NEOPAINT\\NEOPAINT"
+  },
+  {
+    "cluster": 2550,
+    "image_offset": 10478391,
+    "text": "StampDir=C:\\NEOPAINT\\NEOPAINT"
+  },
+  {
+    "cluster": 2550,
+    "image_offset": 10478422,
+    "text": "TempDir=C:\\NEOPAINT\\NEOPAINT"
+  },
+  {
+    "cluster": 2550,
+    "image_offset": 10478469,
+    "text": "DefaultFontName=C:\\NEOPAINT\\NEOPAINT\\BOX18.GFT"
+  }
+]

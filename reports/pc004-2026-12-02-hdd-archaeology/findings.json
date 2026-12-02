@@ -1,0 +1,66 @@
+{
+  "scope": {
+    "snapshot_bytes": 16580608,
+    "snapshot_sha256": "26d5ca65c6adb9cd2cc0d2f1eda04f61ef2953643c2a2971c49580322c508b0e",
+    "total_disk_bytes": 73400320,
+    "method": "Read-only local analysis of journal-verified prefix; live serial capture left running. No HDD writes. Sleuth Kit fls/fsstat/istat/icat and direct FAT parsing.",
+    "limitations": [
+      "First partition complete; second partition partial; later extended partition not yet in snapshot.",
+      "DOS timestamps are recorded metadata, not independently verified dates.",
+      "Deleted FAT chains can be lost; contiguous recovery is provisional unless independently validated.",
+      "Free-cluster strings are fragments and do not prove an intact file or installed application."
+    ]
+  },
+  "vag1": {
+    "start_lba": 32,
+    "filesystem": "FAT12",
+    "label": "VAG1",
+    "cluster_bytes": 4096,
+    "data_clusters": 2549,
+    "free_clusters": 542,
+    "free_bytes": 2220032,
+    "nonzero_free_clusters": 542,
+    "fat_copies_identical": true,
+    "bad_cluster_markers": 0
+  },
+  "findings": [
+    {
+      "kind": "confirmed_deleted_content",
+      "description": "Deleted NeoPaint 2.2 README recovered from FAT-free clusters 2495 through 2502, identical byte-for-byte to live VAG2 NEOPAINT/README.DOC.",
+      "deleted_inode": 298379,
+      "live_inode": 520,
+      "bytes": 31959,
+      "sha256": "8e2c338cc9dbea86030785b42b3a747a32a68058454c4562480a815ef7983e6d",
+      "recorded_timestamp": "1993-09-07 17:00",
+      "interpretation": "Deleted and surviving installations may reflect a move or reinstall; sequence is not proven."
+    },
+    {
+      "kind": "deleted_content",
+      "description": "Readable 456-byte NeoPaint 2.2 FILE_ID.DIZ distribution description recovered.",
+      "inode": 298376
+    },
+    {
+      "kind": "live_configuration",
+      "description": "Russian CP866 AUTOEXEC.BAT with named maintainer Valentin A. Gordeev, Russian keyboard instructions, floppy-virus warnings, mouse driver, AIDSTEST invocation and VC launcher. AIDSTEST directory entry is deleted although startup still references it.",
+      "inode": 12,
+      "recorded_timestamp": "1995-12-14 13:04:34"
+    },
+    {
+      "kind": "free_space_fragment",
+      "description": "Free cluster 53 contains startup commands invoking AIDSTEST on C:, D: and E:, whereas current AUTOEXEC invokes it only on C:. Cluster contains mixed material, not a fully recovered old startup file.",
+      "cluster": 53
+    },
+    {
+      "kind": "free_space_fragments",
+      "description": "Other unallocated content includes AIDSTEST command lines, Russian keyboard driver strings, ARJ 2.41a, Microsoft Mouse Driver 9.01, and PKLITE signatures. See offset-indexed string hits."
+    },
+    {
+      "kind": "deleted_directory_metadata",
+      "description": "VAG2 orphan/deleted entries consistent with a Windows 3.x installation include _ROGMAN.EXE, _INFILE.EXE, _OTEPAD.EXE and program-group files. Contents not verified in this snapshot.",
+      "example_inode": 28590,
+      "example_recorded_timestamp": "1992-03-10 03:10:00",
+      "example_size": 115312
+    }
+  ],
+  "local_recovered_files": "/Users/ddanila/fun/ravi/build/pc004-archaeology/recovered"
+}
