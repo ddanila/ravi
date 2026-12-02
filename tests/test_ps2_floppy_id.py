@@ -145,7 +145,14 @@ class FloppyIdTests(unittest.TestCase):
             return (0x46 | head * 8) if port == 0x3F0 else 0
 
         def port_write(emulator, port, size, value, data):
-            nonlocal reset, stalled, recal_count, dma_function, dma_pointer, dma_masked, dma_flip
+            nonlocal \
+                reset, \
+                stalled, \
+                recal_count, \
+                dma_function, \
+                dma_pointer, \
+                dma_masked, \
+                dma_flip
             self.assertEqual(size, 1)
             if dma and port in (0x18, 0x1A, 0x0C, 0x0B, 0x04, 0x81, 0x05, 0x0A):
                 if port == 0x18:
@@ -193,9 +200,17 @@ class FloppyIdTests(unittest.TestCase):
                 self.assertEqual(value, data_fifo.pop(0))
                 return
             command.append(value)
-            length = {3: 3, 4: 2, 0x4A: 2, 0x46: 9, 0x45: 9, 0x4D: 6, 8: 1, 7: 2, 15: 3}.get(
-                command[0]
-            )
+            length = {
+                3: 3,
+                4: 2,
+                0x4A: 2,
+                0x46: 9,
+                0x45: 9,
+                0x4D: 6,
+                8: 1,
+                7: 2,
+                15: 3,
+            }.get(command[0])
             self.assertIsNotNone(length, "Unexpected controller opcode")
             if len(command) == length:
                 commands.append(command[:])
@@ -207,13 +222,23 @@ class FloppyIdTests(unittest.TestCase):
                         if command[0] in (0x46, 0x45, 0x4D):
                             if dma:
                                 self.assertFalse(dma_masked)
-                                self.assertEqual(int.from_bytes(dma_regs[:3], "little"), 0x20000)
-                                self.assertEqual(int.from_bytes(dma_regs[3:5], "little"), len(sector)-1)
+                                self.assertEqual(
+                                    int.from_bytes(dma_regs[:3], "little"), 0x20000
+                                )
+                                self.assertEqual(
+                                    int.from_bytes(dma_regs[3:5], "little"),
+                                    len(sector) - 1,
+                                )
                                 if write or format_track:
-                                    self.assertEqual(bytes(emulator.mem_read(0x20000, len(sector))), sector)
+                                    self.assertEqual(
+                                        bytes(emulator.mem_read(0x20000, len(sector))),
+                                        sector,
+                                    )
                                 else:
                                     emulator.mem_write(0x20000, sector)
-                                dma_regs[:3] = (0x20000 + len(sector)).to_bytes(3, "little")
+                                dma_regs[:3] = (0x20000 + len(sector)).to_bytes(
+                                    3, "little"
+                                )
                                 dma_regs[3:5] = b"\xff\xff"
                             else:
                                 data_fifo.extend(sector + (b"X" if extra else b""))
@@ -301,7 +326,8 @@ class FloppyIdTests(unittest.TestCase):
             self.assertEqual(
                 len(output),
                 (24 + len(sector) if read else 30 if audit else 22)
-                + (7 if position else 0) + (15 if dma else 0),
+                + (7 if position else 0)
+                + (15 if dma else 0),
             )
             if position:
                 offset = 24 if read else 30 if audit else 22
@@ -319,7 +345,13 @@ class FloppyIdTests(unittest.TestCase):
                 del output[24:39]
             self.assertEqual(
                 output[:5],
-                b"FDF2\x00" if format_track else b"FDW1\x00" if write else b"FDR1\x00" if read else b"FDI1\x00",
+                b"FDF2\x00"
+                if format_track
+                else b"FDW1\x00"
+                if write
+                else b"FDR1\x00"
+                if read
+                else b"FDI1\x00",
             )
             self.assertEqual(output[5], expected_stage)
             if (
@@ -356,8 +388,9 @@ class FloppyIdTests(unittest.TestCase):
             if audit:
                 expected_commands.append([4, head * 4])
             expected_commands.append(
-                [0x4D, head * 4, 2, 18, 0x6C, 0xF6] if format_track else
-                [
+                [0x4D, head * 4, 2, 18, 0x6C, 0xF6]
+                if format_track
+                else [
                     0x45 if write else 0x46,
                     head * 4,
                     cylinder,
@@ -409,7 +442,14 @@ class FloppyIdTests(unittest.TestCase):
         self.emulate(dma=True, read=True, write=True, position=True, sector_start=1)
 
     def test_dma_boot_write_timeout(self):
-        self.emulate(dma=True, read=True, write=True, position=True, sector_start=1, failure="timeout")
+        self.emulate(
+            dma=True,
+            read=True,
+            write=True,
+            position=True,
+            sector_start=1,
+            failure="timeout",
+        )
 
     def test_dma_format_head_zero(self):
         self.emulate(dma=True, read=True, format_track=True, position=True)
@@ -418,7 +458,9 @@ class FloppyIdTests(unittest.TestCase):
         self.emulate(dma=True, read=True, format_track=True, position=True, head=1)
 
     def test_dma_format_timeout_returns(self):
-        self.emulate(dma=True, read=True, format_track=True, position=True, failure="timeout")
+        self.emulate(
+            dma=True, read=True, format_track=True, position=True, failure="timeout"
+        )
 
     def test_id_and_return(self):
         self.emulate()

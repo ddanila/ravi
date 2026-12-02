@@ -4,16 +4,18 @@ on:
     branches: [main]
     paths:
       - 'src/**'
-      - 'tests/**'
-      - 'tools/**'
+      - 'tests/test_robotron1715w*.py'
+      - 'tools/qualify_robotron1715w.py'
+      - 'tools/robotron1715w-emulator.json'
       - 'pyproject.toml'
       - 'Makefile'
       - '.github/workflows/robotron1715w.yml'
   pull_request:
     paths:
       - 'src/**'
-      - 'tests/**'
-      - 'tools/**'
+      - 'tests/test_robotron1715w*.py'
+      - 'tools/qualify_robotron1715w.py'
+      - 'tools/robotron1715w-emulator.json'
       - 'pyproject.toml'
       - 'Makefile'
       - '.github/workflows/robotron1715w.yml'

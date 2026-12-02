@@ -151,7 +151,9 @@ def main():
                 raise RuntimeError("BASIC return probe failed; no further commands")
             report["return_probe"] = "OK"
             if not report["dma_registers_restored"] or raw[30]:
-                raise RuntimeError("DMA/position restoration failed; no further commands")
+                raise RuntimeError(
+                    "DMA/position restoration failed; no further commands"
+                )
         finally:
             os.close(fd)
         # A complete, framed controller error is still followed by readback, not a retry.

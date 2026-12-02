@@ -21,7 +21,9 @@ def main():
     parser.add_argument("--rate", type=int, choices=(0,), default=0)
     parser.add_argument("--head", type=int, choices=(0, 1), default=0)
     parser.add_argument("--format-track", action="store_true", required=True)
-    parser.add_argument("--dma", action="store_true", help="Position and format with channel-2 DMA")
+    parser.add_argument(
+        "--dma", action="store_true", help="Position and format with channel-2 DMA"
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"started_utc": datetime.now(timezone.utc).isoformat(), "success": False}
@@ -39,8 +41,17 @@ def main():
                     f"-DRATE={args.rate}",
                     f"-DHEAD={args.head}",
                     "-DREAD_DATA=1",
-                    *(["-DDMA_TRANSFER=1", "-DFORMAT_TRACK=1", "-DPOSITION=1",
-                       "-DHEAD_LOAD=254", "-DSPIN=300000"] if args.dma else []),
+                    *(
+                        [
+                            "-DDMA_TRANSFER=1",
+                            "-DFORMAT_TRACK=1",
+                            "-DPOSITION=1",
+                            "-DHEAD_LOAD=254",
+                            "-DSPIN=300000",
+                        ]
+                        if args.dma
+                        else []
+                    ),
                     str(source / name),
                     "-o",
                     str(binary),
@@ -66,7 +77,9 @@ def main():
             (args.output / "payload.bin").write_bytes(payload)
             report["payload_sha256"] = hashlib.sha256(payload).hexdigest()
             send.transfer(fd, payload, execute=True)
-            data = receive(fd, length=118 if args.dma else 24, timeout=300 if args.dma else 120)
+            data = receive(
+                fd, length=118 if args.dma else 24, timeout=300 if args.dma else 120
+            )
             (args.output / "status.bin").write_bytes(data)
             if data[:4] != (b"FDF2" if args.dma else b"FDF1"):
                 raise ValueError("Invalid floppy snapshot")
@@ -104,11 +117,15 @@ def main():
                     "activated": bool(data[45]),
                 }
                 report["position_restore_failed"] = data[30]
-                expected_ids = bytes(v for r in range(1, 19) for v in (0, args.head, r, 2))
+                expected_ids = bytes(
+                    v for r in range(1, 19) for v in (0, args.head, r, 2)
+                )
                 report["format_success"] &= (
-                    report["dma"]["registers_restored"] and data[30] == 0
+                    report["dma"]["registers_restored"]
+                    and data[30] == 0
                     and report["dma"]["remaining_count"] == 65535
-                    and report["dma"]["activated"] and data[46:] == expected_ids
+                    and report["dma"]["activated"]
+                    and data[46:] == expected_ids
                 )
             send.transfer(fd, build("probe.asm"), execute=True)
             response = receive(fd)
