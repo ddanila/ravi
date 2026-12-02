@@ -65,6 +65,8 @@ class EsdiTests(unittest.TestCase):
         m = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_16)
         m.mem_map(0, 0x100000)
         m.mem_write(0xF49, payload)
+        rom_fixture = bytes(range(256)) * 32
+        m.mem_write(0xDC000, rom_fixture)
         m.mem_write(0x105F4, struct.pack("<HH", 0x100, 0xF000))
         regs = dict(
             CS=0x60,
@@ -116,6 +118,9 @@ class EsdiTests(unittest.TestCase):
         m.mem_write(0x20000, sector if buffer_dma == 2 else b"X" * (blocks * 512))
 
         def pin(em, port, size, data):
+            if port == 0xA1:
+                self.assertTrue((experiment or {}).get("ENABLE_IRQ"))
+                return 0xBF if fault == "irq_unmasked" else 0xFF
             if port == 0x1A:
                 self.assertTrue(buffer_dma)
                 value = dma_regs[dma_function[0]][dma_index[0]]
@@ -129,6 +134,9 @@ class EsdiTests(unittest.TestCase):
                 self.assertTrue(8 <= current[0] <= 15)
                 return pos[(current[0] - 8) * 8 + port - 0x100]
             if port == 0x3FD:
+                if (experiment or {}).get("ROM_DUMP") and len(output) < 8192:
+                    self.assertEqual(pos[58:60], bytes([0x15, 0x27]))
+                    return 0x20
                 if buffer_dma:
                     self.assertEqual(
                         {k: bytes(v) for k, v in dma_regs.items()}, dma_original
@@ -164,7 +172,13 @@ class EsdiTests(unittest.TestCase):
                     return 0x10
                 if fault == "command_full" and command:
                     return 4
-                if fault == "no_irq" and len(cmds):
+                if (
+                    fault in ("no_irq", "query_abort_timeout", "abort_busy")
+                    and len(cmds)
+                    and not aborts
+                ):
+                    return 0x30 if fault == "abort_busy" else 0x20
+                if fault == "query_abort_timeout" and aborts:
                     return 0x20
                 if accepting[0]:
                     if fault == "busy_lost":
@@ -246,6 +260,9 @@ class EsdiTests(unittest.TestCase):
                         words.extend([0x01F1 if buffer_dma == 1 else 0x01F0])
                 return
             if port == 0x3512:
+                if (experiment or {}).get("ENABLE_IRQ"):
+                    self.assertIn(val, (0, 1))
+                    return
                 self.assertTrue(hard_reset)
                 self.assertEqual(size, 1)
                 self.assertEqual(val, 0x80 if len(resets) % 2 == 0 else 0)
@@ -268,8 +285,13 @@ class EsdiTests(unittest.TestCase):
                     isr[0] = 0xEA
                     words.append(0x0100)
                 elif val == (0xE3 if read_probe == 3 else 3):
-                    self.assertTrue(read_probe)
-                    self.assertEqual(isr[0], 0xEB if read_probe == 3 else 0x0B)
+                    self.assertTrue(
+                        read_probe or (experiment or {}).get("TIMEOUT_ABORT")
+                    )
+                    if (experiment or {}).get("TIMEOUT_ABORT"):
+                        words.clear()
+                    else:
+                        self.assertEqual(isr[0], 0xEB if read_probe == 3 else 0x0B)
                     aborts.append(val)
                     pending[0] = True
                     interrupted[0] = False
@@ -346,6 +368,9 @@ class EsdiTests(unittest.TestCase):
         if fault == "uart":
             self.assertEqual(output, b"")
             return
+        if (experiment or {}).get("ROM_DUMP") and fault != "inventory":
+            self.assertEqual(output[:8192], rom_fixture)
+            del output[:8192]
         self.assertEqual(
             len(output), (202 + blocks * 512 * buffer_output) if buffer_dma else 194
         )
@@ -368,6 +393,10 @@ class EsdiTests(unittest.TestCase):
         if fault == "inventory":
             self.assertTrue(all(p == 0x96 for p, v in port_writes))
             return
+        if fault == "irq_unmasked":
+            self.assertTrue(all(p == 0x96 for p, v in port_writes))
+            self.assertEqual(cmds, [])
+            return bytes(output)
         self.assertEqual(output[191:], bytes([0x14, 0x27, 0]))
         if hard_reset and fault != "inventory":
             self.assertEqual(
@@ -383,7 +412,34 @@ class EsdiTests(unittest.TestCase):
                 ),
             )
         if experiment:
-            if fault == "second_reset_busy":
+            if experiment.get("ROM_DUMP"):
+                self.assertEqual(cmds, [])
+                self.assertEqual(acks, [])
+                self.assertEqual(output[71], 255)
+                self.assertTrue(all(p in (0x96, 0x102, 0x103) for p, v in port_writes))
+                return bytes(output)
+            if experiment.get("ENABLE_IRQ"):
+                self.assertEqual([v for p, v in port_writes if p == 0x3512], [1, 0])
+            if experiment.get("TIMEOUT_ABORT") and fault in (
+                "no_irq",
+                "query_abort_timeout",
+                "abort_busy",
+            ):
+                self.assertEqual(cmds, [(0x0609, 0)])
+                self.assertEqual(output[111], 4)
+                self.assertEqual(output[114], 0x30 if fault == "abort_busy" else 0x20)
+                self.assertEqual(aborts, [] if fault == "abort_busy" else [3])
+                self.assertEqual(
+                    output[151],
+                    2
+                    if fault == "abort_busy"
+                    else 4
+                    if fault == "query_abort_timeout"
+                    else 0,
+                )
+                if fault == "no_irq":
+                    self.assertEqual(output[153], 9)
+            elif fault == "second_reset_busy":
                 self.assertEqual(cmds, [])
                 self.assertEqual(output[111], 2)
                 self.assertEqual(output[151], 255)
@@ -492,6 +548,8 @@ class EsdiTests(unittest.TestCase):
             defs = definitions(name)
             if "SETTLE_POLLS" in defs:
                 defs["SETTLE_POLLS"] = 20
+            if "QUIET_SETTLE" in defs:
+                defs["QUIET_SETTLE"] = 20
             with self.subTest(profile=name):
                 self.emulate(
                     query=bool(defs["QUERY"]),
@@ -499,6 +557,31 @@ class EsdiTests(unittest.TestCase):
                     hard_reset=bool(defs.get("HARD_RESET")),
                     experiment=defs,
                 )
+
+    def test_timeout_abort_and_irq_cleanup(self):
+        for irq in (0, 1):
+            for fault in ("no_irq", "query_abort_timeout", "abort_busy"):
+                with self.subTest(irq=irq, fault=fault):
+                    self.emulate(
+                        query=True,
+                        fault=fault,
+                        experiment={
+                            "DEVICE_ZERO_ONLY": 1,
+                            "TIMEOUT_ABORT": 1,
+                            "ENABLE_IRQ": irq,
+                        },
+                    )
+
+    def test_irq_comparison_refuses_unmasked_irq14(self):
+        self.emulate(
+            query=True,
+            fault="irq_unmasked",
+            experiment={
+                "DEVICE_ZERO_ONLY": 1,
+                "TIMEOUT_ABORT": 1,
+                "ENABLE_IRQ": 1,
+            },
+        )
 
     def test_strict_handshake_faults(self):
         for fault in ("busy_lost", "first_full"):

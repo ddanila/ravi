@@ -71,7 +71,13 @@
 %ifndef TEMP_POS3
 %define TEMP_POS3 0x2f
 %endif
-%if (TEMP_POS2 != 0x15 && TEMP_POS2 != 0x55) || (TEMP_POS3 != 0x2f && TEMP_POS3 != 0x1f)
+%ifndef ROM_DUMP
+%define ROM_DUMP 0
+%endif
+%if ROM_DUMP && (QUERY || HARD_RESET || SOFT_RESET || BUFFER_DMA || TEMP_POS3 != 0x27)
+%error ROM capture only maps the original DC000 window and issues no commands
+%endif
+%if (TEMP_POS2 != 0x15 && TEMP_POS2 != 0x55) || (TEMP_POS3 != 0x2f && TEMP_POS3 != 0x1f && !(ROM_DUMP && TEMP_POS3 == 0x27))
 %error POS experiments only vary fairness/burst; keep DMA5, primary I/O, ROM disabled
 %endif
 %ifndef RESET_COUNT
@@ -100,6 +106,30 @@
 %endif
 %ifndef RESET_THEN_QUERY
 %define RESET_THEN_QUERY 0
+%endif
+%ifndef TIMEOUT_ABORT
+%define TIMEOUT_ABORT 0
+%endif
+%ifndef ENABLE_IRQ
+%define ENABLE_IRQ 0
+%endif
+%ifndef QUERY_WAIT_MULT
+%define QUERY_WAIT_MULT 20
+%endif
+%ifndef QUIET_SETTLE
+%define QUIET_SETTLE 0
+%endif
+%if QUIET_SETTLE < 0 || QUIET_SETTLE > 300000000 || (QUIET_SETTLE && !TIMEOUT_ABORT)
+%error Quiet settling is bounded and restricted to a configuration-only experiment
+%endif
+%if QUERY_WAIT_MULT < 1 || QUERY_WAIT_MULT > 60 || (QUERY_WAIT_MULT != 20 && !TIMEOUT_ABORT)
+%error Extended wait is bounded and restricted to timeout-abort configuration query
+%endif
+%if TIMEOUT_ABORT && (!QUERY || !DEVICE_ZERO_ONLY || RESET_THEN_QUERY || READ_PROBE || READ_VERIFY || ADAPTER_ONLY || INFO_CMD != 9)
+%error Timeout abort is restricted to a standalone drive-zero configuration query
+%endif
+%if ENABLE_IRQ && (!TIMEOUT_ABORT || BUFFER_DMA || HARD_RESET || SOFT_RESET)
+%error IRQ comparison requires standalone timeout-abort configuration query
 %endif
 %if SETTLE_POLLS < 0 || SETTLE_POLLS > 1000000
 %error Settle delay outside qualified bound
@@ -183,6 +213,14 @@ mov cx, 64
 %endif
 repe cmpsb
 jne captured
+%if ENABLE_IRQ
+; Require IRQ14 already masked. Never change PIC state or install a handler.
+; CPU IF remains clear until adapter output is disabled on every exit.
+in al, 0xa1
+mov [bx+buffer+110], al
+test al, 0x40
+jz captured
+%endif
 mov al, 15
 out 0x96, al
 mov dx, 0x103
@@ -193,9 +231,29 @@ mov al, TEMP_POS2
 out dx, al
 xor al, al
 out 0x96, al
+%if ROM_DUMP
+push ds
+mov ax, 0xdc00
+mov ds, ax
+xor si, si
+mov cx, 8192
+rom_byte:
+lodsb
+call tx
+jc rom_sent
+loop rom_byte
+rom_sent:
+pop ds
+jmp restore
+%endif
 lea di, [bx+buffer+71]
 call completion
 jc restore
+%if ENABLE_IRQ
+mov dx, 0x3512
+mov al, 1
+out dx, al
+%endif
 %if SOFT_RESET || HARD_RESET
 %if RESET_COUNT > 1
 mov bp, RESET_COUNT
@@ -290,6 +348,13 @@ jnz reset_again
 %endif
 %endif
 %if QUERY
+%if QUIET_SETTLE
+; Leave adapter enabled, with no I/O polling and no media commands, while its
+; processor initializes. Loop count is not a wall-clock claim; host times it.
+mov ecx, QUIET_SETTLE
+quiet_settle:
+a32 loop quiet_settle
+%endif
 %if SETTLE_POLLS
 ; Keep POS enabled continuously during this bounded adapter settling interval.
 mov dx, 0x3512
@@ -308,6 +373,38 @@ lea di, [bx+buffer+151]
 lea di, [bx+buffer+111]
 %endif
 call query
+%if TIMEOUT_ABORT
+cmp byte [di], 4
+jne restore
+lea di, [bx+buffer+151]
+mov dx, 0x3512
+in al, dx
+mov [di+1], al
+; A completion that won the race must be drained, not aborted.
+test al, 1
+jnz completion_after_timeout
+test al, 0xd4                ; refuse DMA, interrupt pending, Busy or CIR full
+jnz abort_refused
+inc dx
+mov al, 3                   ; Abort device 0; never a media-write command
+out dx, al
+mov dx, 0x3512
+mov ecx, 5 * POLL_LIMIT
+timeout_abort_wait:
+in al, dx
+test al, 1
+jnz completion_after_timeout
+a32 loop timeout_abort_wait
+mov byte [di], 4
+mov [di+3], al
+jmp restore
+abort_refused:
+mov byte [di], 2
+jmp restore
+completion_after_timeout:
+call completion
+jmp restore
+%endif
 %if READ_PROBE
 cmp byte [di], 5
 jne restore
@@ -452,6 +549,11 @@ call query
 %endif
 %endif
 restore:
+%if ENABLE_IRQ
+mov dx, 0x3512
+xor al, al
+out dx, al                  ; disable IRQ and DMA before restoring POS and IF
+%endif
 mov al, 15
 out 0x96, al
 mov dx, 0x102
@@ -639,13 +741,16 @@ xor ax, ax
 out dx, ax
 %endif
 mov dx, 0x3512
-mov ecx, 20 * POLL_LIMIT
+mov ecx, QUERY_WAIT_MULT * POLL_LIMIT
 q_irq:
 in al, dx
 test al, 1
 jnz completion
 a32 loop q_irq
 mov byte [di], 4
+%if TIMEOUT_ABORT
+mov [di+3], al               ; final BSR before abort, not an EOI sample
+%endif
 stc
 ret
 %endif

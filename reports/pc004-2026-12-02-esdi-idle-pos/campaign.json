@@ -1,0 +1,12 @@
+{
+  "complete": false,
+  "results": [
+    {
+      "profile": "device0",
+      "report": "device0/result.json",
+      "capture_success": false,
+      "device_configuration_success": false
+    }
+  ],
+  "error": "device0: transport/protocol/cleanup failure; campaign stopped"
+}

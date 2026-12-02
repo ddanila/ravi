@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from esdi_init_profiles import PROFILES
+from esdi_init_profiles import DEFAULT_PROFILES, PROFILES
 
 
 def run_campaign(port, backend, output, profiles, invoke=subprocess.run):
@@ -67,7 +67,7 @@ def main():
     parser.add_argument("--backend", choices=("basic", "monitor"), default="basic")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
-        "--profiles", nargs="+", choices=tuple(PROFILES), default=list(PROFILES)
+        "--profiles", nargs="+", choices=tuple(PROFILES), default=list(DEFAULT_PROFILES)
     )
     args = parser.parse_args()
     run_campaign(args.port, args.backend, args.output, args.profiles)

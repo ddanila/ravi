@@ -196,10 +196,22 @@ def command_sender(bios, scenario="ready", words=(0x0609, 0)):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bios-directory", type=Path, required=True)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--bios-directory", type=Path)
+    inputs.add_argument("--rom-file", type=Path, help="PC004 captured 8 KiB option ROM")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    bios = load_bios(args.bios_directory)
+    if args.rom_file:
+        bios = args.rom_file.read_bytes()
+        if (
+            hashlib.sha256(bios).hexdigest()
+            != "d69be6698bd90c196202c0c754d8b38871859b018b5f19c9332e773b4c7b9510"
+        ):
+            raise ValueError(
+                "Unrecognized physical option ROM; lab entry points are revision-specific"
+            )
+    else:
+        bios = load_bios(args.bios_directory)
     report = {
         "scope": "Actual x86 BIOS; synthetic INT13 services and controller ports; no 8031/drive emulation",
         "bios_sha256": hashlib.sha256(bios).hexdigest(),

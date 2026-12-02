@@ -1,0 +1,38 @@
+--- tests/disk/esdi_mcu_reset.c
++++ tests/disk/esdi_mcu_late.c
+@@ -299,7 +299,7 @@
+         int failed_substep = 0;
+         int query_sent = 0;
+         unsigned status_wait = 0;
+-        for (unsigned cycle = 0; cycle < 10000000; cycle++) {
++        for (unsigned cycle = 0; cycle < 200000000; cycle++) {
+             if (cpu->mPC >= sizeof(rom))
+                 return EXIT_FAILURE;
+             if (model_buffer && !test_mailbox && cpu->mPC == 0x0c74) {
+@@ -329,7 +329,7 @@
+             }
+             if (test_mailbox && board.mailbox.interrupt_pending) {
+                 if (!reset_observed) {
+-                    printf("Reset mailbox ISR=%02x status=%04x\n",
++                    printf("Cycle=%u Reset mailbox ISR=%02x status=%04x\n", cycle,
+                            board.mailbox.interrupt_status, board.mailbox.status);
+                     if (board.mailbox.interrupt_status != 0xea || !board.mailbox.status_full
+                         || board.mailbox.status != 0x0100)
+@@ -367,7 +367,7 @@
+             if (test_drive && drive_active && !query_sent && cpu->mPC == 0x01d4
+                 && cpu->mLowerData[0x4c] == 0x80) {
+                 unsigned valid = (board.shadow[0x803d] >> 4) & 1;
+-                printf("Drive configuration valid=%u, serial requests=%u\n",
++                printf("Cycle=%u Drive configuration valid=%u, serial requests=%u\n", cycle,
+                        valid, config_requests);
+                 if (valid != (test_drive == 1)
+                     || config_requests != (test_drive == 1 ? 7u : 0u))
+@@ -378,7 +378,7 @@
+             }
+             if (query_sent && response_isr && response_count
+                 && response_count == (response_words[0] >> 8)) {
+-                printf("Get Configuration ISR=%02x", response_isr);
++                printf("Cycle=%u Get Configuration ISR=%02x", cycle, response_isr);
+                 for (unsigned index = 0; index < response_count; index++)
+                     printf(" %04x", response_words[index]);
+                 puts("");

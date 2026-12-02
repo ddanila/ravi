@@ -1,0 +1,1107 @@
+{
+  "scope": "Actual x86 BIOS; synthetic INT13 services and controller ports; no 8031/drive emulation",
+  "bios_sha256": "d69be6698bd90c196202c0c754d8b38871859b018b5f19c9332e773b4c7b9510",
+  "unicorn_version": "2.1.4",
+  "startup": [
+    {
+      "scenario": "one-drive",
+      "events": [
+        {
+          "ax": "0DFB",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1C0C",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0D07",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1C06",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1109",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0401",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0402",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1109",
+          "drive": "81",
+          "carry": true
+        }
+      ],
+      "bda_disks": 1,
+      "int13": "ae0400dc",
+      "int76": "f40900dc",
+      "ports": {
+        "146": 0,
+        "33": 251,
+        "161": 191
+      }
+    },
+    {
+      "scenario": "two-drives",
+      "events": [
+        {
+          "ax": "0DFB",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1C0C",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0D07",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1C06",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1109",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0401",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0402",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1109",
+          "drive": "81",
+          "carry": false
+        },
+        {
+          "ax": "0401",
+          "drive": "81",
+          "carry": false
+        },
+        {
+          "ax": "0402",
+          "drive": "81",
+          "carry": false
+        }
+      ],
+      "bda_disks": 2,
+      "int13": "ae0400dc",
+      "int76": "f40900dc",
+      "ports": {
+        "146": 0,
+        "33": 251,
+        "161": 191
+      }
+    },
+    {
+      "scenario": "config-invalid",
+      "events": [
+        {
+          "ax": "0DFB",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1C0C",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0D07",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1C06",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1109",
+          "drive": "80",
+          "carry": true
+        },
+        {
+          "post_error": 26704
+        },
+        {
+          "ax": "1109",
+          "drive": "81",
+          "carry": true
+        }
+      ],
+      "bda_disks": 1,
+      "int13": "ae0400dc",
+      "int76": "f40900dc",
+      "ports": {
+        "146": 0,
+        "33": 251,
+        "161": 191
+      }
+    },
+    {
+      "scenario": "reset-fails",
+      "events": [
+        {
+          "ax": "0DFB",
+          "drive": "80",
+          "carry": true
+        },
+        {
+          "ax": "1C0C",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0D07",
+          "drive": "80",
+          "carry": true
+        },
+        {
+          "post_error": 26707
+        }
+      ],
+      "bda_disks": 0,
+      "int13": "ae0400dc",
+      "int76": "f40900dc",
+      "ports": {
+        "146": 0,
+        "33": 251,
+        "161": 191
+      }
+    },
+    {
+      "scenario": "wrap-1e",
+      "events": [
+        {
+          "ax": "0DFB",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1C0C",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0D07",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1C06",
+          "drive": "80",
+          "carry": true
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0F09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0E09",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1109",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0401",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0402",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1109",
+          "drive": "81",
+          "carry": true
+        }
+      ],
+      "bda_disks": 1,
+      "int13": "ae0400dc",
+      "int76": "f40900dc",
+      "ports": {
+        "146": 0,
+        "33": 251,
+        "161": 191
+      }
+    },
+    {
+      "scenario": "wrap-fails",
+      "events": [
+        {
+          "ax": "0DFB",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1C0C",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "0D07",
+          "drive": "80",
+          "carry": false
+        },
+        {
+          "ax": "1C06",
+          "drive": "80",
+          "carry": true
+        },
+        {
+          "post_error": 26706
+        }
+      ],
+      "bda_disks": 0,
+      "int13": "ae0400dc",
+      "int76": "f40900dc",
+      "ports": {
+        "146": 0,
+        "33": 251,
+        "161": 191
+      }
+    }
+  ],
+  "sender": [
+    {
+      "scenario": "ready",
+      "carry": false,
+      "words": [
+        1545,
+        0
+      ],
+      "writes": [
+        [
+          13586,
+          1,
+          1
+        ],
+        [
+          13587,
+          1,
+          1
+        ],
+        [
+          13584,
+          2,
+          1545
+        ],
+        [
+          13584,
+          2,
+          0
+        ]
+      ],
+      "status_polls": 3
+    },
+    {
+      "scenario": "cir-delayed",
+      "carry": false,
+      "words": [
+        1545,
+        0
+      ],
+      "writes": [
+        [
+          13586,
+          1,
+          1
+        ],
+        [
+          13587,
+          1,
+          1
+        ],
+        [
+          13584,
+          2,
+          1545
+        ],
+        [
+          13584,
+          2,
+          0
+        ]
+      ],
+      "status_polls": 9
+    },
+    {
+      "scenario": "cir-stuck",
+      "carry": true,
+      "words": [],
+      "writes": [
+        [
+          13586,
+          1,
+          1
+        ],
+        [
+          13587,
+          1,
+          1
+        ]
+      ],
+      "status_polls": 65537
+    },
+    {
+      "scenario": "initial-busy",
+      "carry": true,
+      "words": [],
+      "writes": [
+        [
+          13586,
+          1,
+          1
+        ]
+      ],
+      "status_polls": 65536
+    },
+    {
+      "scenario": "busy-never-asserts",
+      "carry": true,
+      "words": [],
+      "writes": [
+        [
+          13586,
+          1,
+          1
+        ],
+        [
+          13587,
+          1,
+          1
+        ]
+      ],
+      "status_polls": 2
+    },
+    {
+      "scenario": "busy-lost",
+      "carry": true,
+      "words": [
+        1545
+      ],
+      "writes": [
+        [
+          13586,
+          1,
+          1
+        ],
+        [
+          13587,
+          1,
+          1
+        ],
+        [
+          13584,
+          2,
+          1545
+        ]
+      ],
+      "status_polls": 3
+    }
+  ]
+}

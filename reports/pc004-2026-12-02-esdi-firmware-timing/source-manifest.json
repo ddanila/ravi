@@ -1,0 +1,14 @@
+{
+  "source_commit": "578e823bf674630b017a1b0404ced31b3b3b21cd",
+  "files": {
+    "tests/disk/esdi_mcu_reset.c": "263b9d591b54f80d34d08faa407d21931970254533777259cfd9d1f2195c7995",
+    "src/disk/esdi_mca_board.h": "18356730f5b58be192304cb718a6c76b19412e67b4b8d971fed6805fda68e86a",
+    "src/disk/esdi_mca_buffer.h": "4bf12511e683cfb7cec71fc42ac3a11edcc025ef6d0d97e4f38c910eed364c5e",
+    "src/disk/esdi_mca_ecc.h": "6411e67566b19676e8755365d138804935cd799ea44f8fe334d348540570a609",
+    "src/disk/esdi_mca_mailbox.h": "eddb1cc03a912ad0101d577df2be7bc2b328745107787dbee072974099ba5520",
+    "src/disk/emu8051/core.c": "b17b7615c4b59042b6d7fa9ede4cd2311bc09a79ec15d81b45069c9225b75515",
+    "src/disk/emu8051/opcodes.c": "ea84b810ad709df352e852ca324db8ac7e130a22ad655f64ca9ec1b1c0dbaa7e",
+    "src/disk/emu8051/disasm.c": "0ea5dddc11310d8f1fcff475ff3e3f177ce8b0163b71444c2b937ad55021601e",
+    "src/disk/emu8051/emu8051.h": "3cf6f070b8cd51791aeb2555dcfdcb75220b3931f1617c7e2a6148c0628a7a63"
+  }
+}

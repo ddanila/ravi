@@ -1,0 +1,45 @@
+{
+  "scope": "Offline archived MCU firmware with synthetic board/drive fixture, not physical timing or a healthy-hardware diagnosis",
+  "runs": [
+    {
+      "query_timing": "early",
+      "drive_fixture": "config",
+      "returncode": 0,
+      "events": [
+        "Cycle=1626988 Reset mailbox ISR=ea status=0100",
+        "Cycle=1627297 Drive configuration valid=0, serial requests=0",
+        "Cycle=1664327 Get Configuration ISR=01 0609 0004 2800 0002 0247 2307"
+      ]
+    },
+    {
+      "query_timing": "early",
+      "drive_fixture": "no-complete",
+      "returncode": 0,
+      "events": [
+        "Cycle=1626988 Reset mailbox ISR=ea status=0100",
+        "Cycle=1627297 Drive configuration valid=0, serial requests=0",
+        "Cycle=53253154 Get Configuration ISR=0c 0709 0c00 1816 0141 0000 0000 c3c4"
+      ]
+    },
+    {
+      "query_timing": "late",
+      "drive_fixture": "config",
+      "returncode": 0,
+      "events": [
+        "Cycle=1626988 Reset mailbox ISR=ea status=0100",
+        "Cycle=1635685 Drive configuration valid=1, serial requests=7",
+        "Cycle=1664258 Get Configuration ISR=01 0609 0004 2800 0002 0247 2307"
+      ]
+    },
+    {
+      "query_timing": "late",
+      "drive_fixture": "no-complete",
+      "returncode": 0,
+      "events": [
+        "Cycle=1626988 Reset mailbox ISR=ea status=0100",
+        "Cycle=5158182 Drive configuration valid=0, serial requests=0",
+        "Cycle=6821276 Get Configuration ISR=0c 0709 0c00 1816 0141 0000 0000 c3c4"
+      ]
+    }
+  ]
+}

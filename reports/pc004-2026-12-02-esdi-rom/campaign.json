@@ -1,0 +1,17 @@
+{
+  "complete": true,
+  "results": [
+    {
+      "profile": "bios-reset",
+      "report": "bios-reset/result.json",
+      "capture_success": true,
+      "device_configuration_success": null
+    },
+    {
+      "profile": "rom-dump",
+      "report": "rom-dump/result.json",
+      "capture_success": true,
+      "device_configuration_success": null
+    }
+  ]
+}

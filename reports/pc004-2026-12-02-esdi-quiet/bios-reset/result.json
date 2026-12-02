@@ -1,0 +1,135 @@
+{
+  "init_profile": "bios-reset",
+  "init_definitions": {
+    "HARD_RESET": 1,
+    "BIOS_RESET_PULSE": 1,
+    "QUERY": 0
+  },
+  "started_utc": "2026-12-02T12:51:17.847258+00:00",
+  "success": true,
+  "query": false,
+  "device_status": false,
+  "soft_reset": false,
+  "hard_reset": true,
+  "wait_pending": false,
+  "read_verify": false,
+  "seek_zero": false,
+  "translate_zero": false,
+  "read_probe": false,
+  "header_probe": false,
+  "buffer_probe": false,
+  "buffer_dma": 0,
+  "pattern": 42240,
+  "restore_buffer": null,
+  "adapter": false,
+  "adapter_wrap": false,
+  "adapter_diag_status": false,
+  "backend": "basic",
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "bios_disk_count": 0,
+  "payload_sha256": "cf0446378ab52546266096466a30da3d53fb78fe2d9747fcaac474b6f3162e3a",
+  "payload_response_seconds": 2.133,
+  "port94": 255,
+  "port96": 112,
+  "status": 0,
+  "slots": [
+    {
+      "slot": 1,
+      "id": "FCFF",
+      "pos": "ff fc fe ff fe ff ff ff"
+    },
+    {
+      "slot": 2,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 3,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 4,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 5,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 6,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 7,
+      "id": "FFFF",
+      "pos": "ff ff ff ff ff ff ff ff"
+    },
+    {
+      "slot": 8,
+      "id": "DDFF",
+      "pos": "ff dd 14 27 ff ff ff ff"
+    }
+  ],
+  "records": [
+    {
+      "stage": 0,
+      "initial_bsr": 105,
+      "isr": 12,
+      "pre_eoi_bsr": 32,
+      "word_count": 7,
+      "words": [
+        "0709",
+        "0C00",
+        "1816",
+        "0141",
+        "0000",
+        "0000",
+        "C3C4"
+      ],
+      "eoi": 2
+    },
+    {
+      "stage": 0,
+      "initial_bsr": 89,
+      "isr": 234,
+      "pre_eoi_bsr": 16,
+      "word_count": 1,
+      "words": [
+        "0100"
+      ],
+      "eoi": 226
+    },
+    {
+      "stage": 255,
+      "initial_bsr": 255,
+      "isr": 255,
+      "pre_eoi_bsr": 255,
+      "word_count": 255,
+      "words": [],
+      "eoi": 255
+    }
+  ],
+  "restoration": [
+    20,
+    39,
+    0
+  ],
+  "return_probe": "OK\r\n",
+  "capture_success": true,
+  "finished_utc": "2026-12-02T12:51:29.441380+00:00"
+}

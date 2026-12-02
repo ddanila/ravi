@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -112,6 +113,8 @@ def main():
     )
     args = parser.parse_args()
     profile_defs = definitions(args.init_profile) if args.init_profile else {}
+    if profile_defs.get("ROM_DUMP") and args.backend != "basic":
+        parser.error("ROM capture is qualified only for the existing basic/boot-loader ABI")
     if args.init_profile:
         if any(
             (
@@ -272,7 +275,11 @@ def main():
             report["map"] = validate_map(
                 snapshot,
                 backend=args.backend,
-                scratch_regions=((0x20000, 0xA0000),) if buffer_dma else (),
+                scratch_regions=((0xDC000, 0xE0000),)
+                if profile_defs.get("ROM_DUMP")
+                else ((0x20000, 0xA0000),)
+                if buffer_dma
+                else (),
             )
             report["bios_disk_count"] = snapshot[16 + 0x75]
             if buffer_dma:
@@ -283,7 +290,27 @@ def main():
             (args.output / "payload.bin").write_bytes(payload)
             report["payload_sha256"] = hashlib.sha256(payload).hexdigest()
             send.transfer(fd, payload, execute=True)
-            data = receive(fd, length=714 if buffer_dma else 194, timeout=180)
+            response_started = time.monotonic()
+            if profile_defs.get("ROM_DUMP"):
+                rom = receive(fd, length=8192, timeout=30)
+                (args.output / "rom.bin").write_bytes(rom)
+                report["rom"] = {
+                    "sha256": hashlib.sha256(rom).hexdigest(),
+                    "signature": rom[:3].hex(),
+                    "checksum": sum(rom) & 255,
+                }
+            data = receive(
+                fd,
+                length=714 if buffer_dma else 194,
+                timeout=600
+                if profile_defs.get("QUIET_SETTLE")
+                else 300
+                if profile_defs.get("QUERY_WAIT_MULT")
+                else 180,
+            )
+            report["payload_response_seconds"] = round(
+                time.monotonic() - response_started, 3
+            )
             (args.output / "info.bin").write_bytes(data)
             if data[:4] != b"ESI1":
                 raise ValueError("Invalid POS response")

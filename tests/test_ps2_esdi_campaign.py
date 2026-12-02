@@ -88,3 +88,22 @@ class CaptureOutcomeTests(unittest.TestCase):
             self.assertFalse(
                 capture_outcome(data, b"OK\r\n", "bios-reset-query")["capture_success"]
             )
+
+    def test_abort_completion_is_cleanup_not_geometry(self):
+        data = self.data()
+        data[111] = 4
+        data[114] = 0x20
+        data[153] = 9
+        outcome = capture_outcome(data, b"OK\r\n", "timeout-abort")
+        self.assertTrue(outcome["capture_success"])
+        self.assertTrue(outcome["abort_completed"])
+        self.assertFalse(outcome["device_configuration_success"])
+        data[153] = 0x0A
+        self.assertFalse(
+            capture_outcome(data, b"OK\r\n", "timeout-abort")["capture_success"]
+        )
+        data[151] = 4
+        data[153] = 9
+        self.assertFalse(
+            capture_outcome(data, b"OK\r\n", "timeout-abort")["capture_success"]
+        )

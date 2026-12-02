@@ -1,0 +1,18 @@
+{
+  "complete": false,
+  "results": [
+    {
+      "profile": "bios-reset",
+      "report": "bios-reset/result.json",
+      "capture_success": true,
+      "device_configuration_success": null
+    },
+    {
+      "profile": "patient-timeout-abort",
+      "report": "patient-timeout-abort/result.json",
+      "capture_success": false,
+      "device_configuration_success": false
+    }
+  ],
+  "error": "patient-timeout-abort: transport/protocol/cleanup failure; campaign stopped"
+}

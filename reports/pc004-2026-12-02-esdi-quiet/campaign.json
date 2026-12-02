@@ -1,0 +1,17 @@
+{
+  "complete": true,
+  "results": [
+    {
+      "profile": "bios-reset",
+      "report": "bios-reset/result.json",
+      "capture_success": true,
+      "device_configuration_success": null
+    },
+    {
+      "profile": "quiet-timeout-abort",
+      "report": "quiet-timeout-abort/result.json",
+      "capture_success": true,
+      "device_configuration_success": false
+    }
+  ]
+}
