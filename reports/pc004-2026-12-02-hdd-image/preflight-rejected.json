@@ -1,0 +1,12 @@
+{
+  "baud": 115200,
+  "total_sectors": 143360,
+  "sector_bytes": 512,
+  "batch_sectors": 128,
+  "verified_bytes": 0,
+  "complete": false,
+  "hdd_writes": false,
+  "started_unix": 1796225499.732518,
+  "error": "Interrupt vector fc points into upper conventional RAM",
+  "finished_unix": 1796225503.916728
+}

@@ -1,4 +1,4 @@
-; Temporary 115200 session for qualified, bounded floppy payloads only.
+; Temporary 115200 session for qualified, bounded FAR-call payloads.
 ; Default scratch: 20000..223ff track data, 24000..243ff code.
 ; Batch variant: 30000..3d7ff data and 24000..247ff code.
 ; S + CODE_BYTES + STAGE_BYTES, each echoed from RAM; G commits.
@@ -17,13 +17,13 @@ bits 16
 %if CODE_BYTES != 1024 && CODE_BYTES != 2048
 %error Unsupported code block size
 %endif
-%if STAGE_BYTES < 9216 || STAGE_BYTES > 55296 || STAGE_BYTES % 9216
+%if STAGE_BYTES != 0 && (STAGE_BYTES < 9216 || STAGE_BYTES > 55296 || STAGE_BYTES % 9216)
 %error Unsupported staging block size
 %endif
 %if STAGE_SEG != 0x2000 && STAGE_SEG != 0x3000
 %error Unsupported staging segment
 %endif
-%if STAGE_SEG == 0x2000 && STAGE_BYTES != 9216
+%if STAGE_SEG == 0x2000 && STAGE_BYTES != 0 && STAGE_BYTES != 9216
 %error Large staging blocks require segment 3000
 %endif
 pushf
@@ -51,12 +51,14 @@ xor di,di
 mov si,CODE_BYTES
 call block
 jc finish
+%if STAGE_BYTES != 0
 mov ax,STAGE_SEG
 mov es,ax
 xor di,di
 mov si,STAGE_BYTES
 call block
 jc finish
+%endif
 call rx
 jc finish
 cmp al,'G'

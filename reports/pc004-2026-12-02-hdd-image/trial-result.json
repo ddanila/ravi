@@ -1,0 +1,27 @@
+{
+  "baud": 115200,
+  "total_sectors": 143360,
+  "sector_bytes": 512,
+  "batch_sectors": 128,
+  "verified_bytes": 131072,
+  "complete": false,
+  "hdd_writes": false,
+  "started_unix": 1796225546.079247,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "mbr_identity_verified": true,
+  "bytes_per_second": 12825.773353759683,
+  "eta_seconds": 5712.657317347825,
+  "return_probe": "OK\r\n",
+  "finished_unix": 1796225567.181866
+}

@@ -12,7 +12,7 @@ from unicorn import x86_const as x86
 
 
 class FastFloppyTests(unittest.TestCase):
-    def emulate(self, scenario, large=False):
+    def emulate(self, scenario, large=False, no_stage=False):
         with tempfile.TemporaryDirectory() as work:
             binaries = {}
             for name in ("floppy_fast_session", "probe"):
@@ -26,7 +26,9 @@ class FastFloppyTests(unittest.TestCase):
                             [
                                 "-DCODE_BYTES=2048",
                                 "-DSTAGE_SEG=0x3000",
-                                "-DSTAGE_BYTES=55296",
+                                "-DSTAGE_BYTES=0"
+                                if no_stage
+                                else "-DSTAGE_BYTES=55296",
                             ]
                             if large
                             else []
@@ -42,7 +44,7 @@ class FastFloppyTests(unittest.TestCase):
         self.assertLessEqual(len(payload), 1024)
         block = binaries["probe"].ljust(2048 if large else 1024, b"\0") + bytes(
             range(256)
-        ) * (216 if large else 36)
+        ) * (0 if no_stage else 216 if large else 36)
         incoming = deque(
             b"S" + block + b"GX"
             if scenario == "success"
@@ -157,3 +159,9 @@ class FastFloppyTests(unittest.TestCase):
 
     def test_large_staged_batch(self):
         self.emulate("success", large=True)
+
+    def test_code_only_session(self):
+        self.emulate("success", large=True, no_stage=True)
+
+    def test_code_only_uncommitted_recovers(self):
+        self.emulate("no_commit", large=True, no_stage=True)

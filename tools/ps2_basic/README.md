@@ -1115,3 +1115,43 @@ POS F9/02/FE/C3, ESDI slot 8 POS 55/17, and BIOS disk count 1. See
 with all 512 buffer bytes unchanged. Restoring configuration did not resolve
 the disk fault.
 No HDD operations occur in this recovery path.
+
+## Read-only PC004 HDD imaging at 115200
+
+`image_esdi.py` captures the qualified 143,360-sector disk (70 MiB) through
+BIOS AH=02 only, using 64 KiB batches in 50000..5ffff. Each BIOS call reads one
+32-sector logical track; no call crosses a track or DMA 64 KiB boundary.
+The map guard also protects uploaded code at 24000..247ff. The RAM session uses
+115200 baud and returns to the ordinary 9600 receiver on a clean stop.
+
+The target sends run-length-compressed bytes and a CRC32 of the original data.
+The host expands and verifies each batch, appends/fsyncs `disk.img`, then commits
+its SHA-256 to `batches.jsonl`. Only verified batches advance the checkpoint.
+The image is deliberately gitignored; keep this directory to preserve the data.
+The journal and tooling are tracked. An interrupted, uncommitted image tail is
+trimmed on resume; a hash mismatch in a committed batch stops recovery.
+
+Start or resume with the same command after RAVI is available at 9600:
+
+```sh
+.venv/bin/python tools/ps2_basic/image_esdi.py \
+  --port /dev/cu.usbserial-2110 \
+  --output reports/pc004-2026-12-02-hdd-image
+```
+
+Ctrl+C (or SIGINT to the process ID in `result.json`) stops after the current
+verified batch and checks return to RAVI. Wait for `return_probe: OK` before
+power-off; do not run another serial tool concurrently. With the dead battery,
+a later power-on requires the saved CMOS restoration and a warm restart first.
+`--max-batches N` limits a session without discarding its checkpoint. On resume,
+all committed batches are hash-checked and a fresh MBR read must match the
+previously captured disk identity. Transport or BIOS errors stop without
+writing substitute sectors or issuing controller resets. A completed image
+gets a full SHA-256 and a second local verification against the batch journal.
+
+Validation: eight imaging emulator/host tests cover CHS transitions, the disk
+end, full-size buffers, long RLE runs, escape bytes, CRC corruption, disk errors,
+ROM guards, UART timeout, register recovery and resumable-file integrity.
+Seven fast-session tests include code-only calls, withheld commits and recovery.
+The first live 128 KiB trial passed and returned to 9600; its report is retained
+as `trial-result.json` in the image directory.
