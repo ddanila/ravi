@@ -1,5 +1,5 @@
 {
-  "status": "paused_by_user_after_clean_batch_boundary",
+  "status": "completed_2026-12-03",
   "date": "2026-12-02",
   "verified_bytes": 37355520,
   "total_bytes": 73400320,
@@ -25,5 +25,8 @@
   "cmos_restore_command": ".venv/bin/python tools/ps2_basic/cmos_backup.py restore --port /dev/cu.usbserial-2110 --backup reports/pc004-2026-12-02-cmos-backup/backup --output reports/pc004-resume-cmos-restore --apply",
   "preservation": "disk.img is local-only and gitignored. Preserve this file with batches.jsonl. Reports and journal committed to git do not contain the raw image.",
   "analysis_reports": "reports/pc004-2026-12-02-hdd-archaeology",
-  "next_work": "Resume full logical disk capture including free space, then continue archive/deleted-content analysis. No HDD writes or format authorized."
+  "next_work": "Resume full logical disk capture including free space, then continue archive/deleted-content analysis. No HDD writes or format authorized.",
+  "completion_record": "result.json",
+  "resume_required": false,
+  "historical_checkpoint_notice": "Other checkpoint fields describe the December 2 pause; the full image is now complete. Do not follow old CMOS restoration instructions after hardware changes; see hardware-update-2026-12-03.json."
 }

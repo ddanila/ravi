@@ -1,13 +1,13 @@
 {
-  "process_id": 82631,
+  "process_id": 95090,
   "baud": 115200,
   "total_sectors": 143360,
   "sector_bytes": 512,
   "batch_sectors": 128,
-  "verified_bytes": 37355520,
-  "complete": false,
+  "verified_bytes": 73400320,
+  "complete": true,
   "hdd_writes": false,
-  "started_unix": 1796225629.144203,
+  "started_unix": 1796290223.349301,
   "map": {
     "registers": {
       "cs": 96,
@@ -21,8 +21,9 @@
     "ebda_segment": 40896
   },
   "mbr_identity_verified": true,
-  "bytes_per_second": 9737.291090649534,
-  "eta_seconds": 3701.7276842645565,
+  "bytes_per_second": 9492.650059789277,
+  "eta_seconds": 0.0,
+  "image_sha256": "655ad3736799535f96844b3fc9991cdbe12b0d30f1f32977b3a08753f948835e",
   "return_probe": "OK\r\n",
-  "finished_unix": 1796229462.387993
+  "finished_unix": 1796294030.837437
 }
