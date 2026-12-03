@@ -1,0 +1,62 @@
+{
+  "apply": true,
+  "success": true,
+  "sectors": {
+    "46-preflight": {
+      "status": 0,
+      "bios_ax": "0100",
+      "flags": "9602",
+      "data_sha256": "d73768031cc6dea95ee8a0dd3516f3bca238efc025e0eb49d396ec1cc72b9af1"
+    },
+    "38-preflight": {
+      "status": 0,
+      "bios_ax": "0100",
+      "flags": "9602",
+      "data_sha256": "d73768031cc6dea95ee8a0dd3516f3bca238efc025e0eb49d396ec1cc72b9af1"
+    },
+    "49-preflight": {
+      "status": 0,
+      "bios_ax": "0100",
+      "flags": "9602",
+      "data_sha256": "4843f792d98ce1908ff07e55d601303a4509c4bc0b9d0964f29af281d369af37"
+    },
+    "46-write": {
+      "status": 0,
+      "bios_ax": "0100",
+      "flags": "9602",
+      "data_sha256": "117bac4171c6fb0abe5c390f61e8d6f3e5dbf2e9cf669f1fffb7c2d3a8e80a2a"
+    },
+    "38-write": {
+      "status": 0,
+      "bios_ax": "0100",
+      "flags": "9602",
+      "data_sha256": "117bac4171c6fb0abe5c390f61e8d6f3e5dbf2e9cf669f1fffb7c2d3a8e80a2a"
+    },
+    "49-write": {
+      "status": 0,
+      "bios_ax": "0100",
+      "flags": "9602",
+      "data_sha256": "d549725aa878ec9cf2feb7c08ffd7264e638a472379e86a476313150f1ce5f5f"
+    }
+  },
+  "write_order": [
+    46,
+    38,
+    49
+  ],
+  "original_image_sha256": "655ad3736799535f96844b3fc9991cdbe12b0d30f1f32977b3a08753f948835e",
+  "mbr_identity_verified": true,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "return_probe": "OK\r\n"
+}
