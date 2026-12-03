@@ -1,0 +1,195 @@
+{
+  "changes": [
+    {
+      "offset": 19456,
+      "before": 15,
+      "after": 207
+    },
+    {
+      "offset": 19457,
+      "before": 0,
+      "after": 106
+    },
+    {
+      "offset": 19458,
+      "before": 0,
+      "after": 173
+    },
+    {
+      "offset": 19459,
+      "before": 0,
+      "after": 230
+    },
+    {
+      "offset": 19460,
+      "before": 0,
+      "after": 106
+    },
+    {
+      "offset": 19461,
+      "before": 0,
+      "after": 175
+    },
+    {
+      "offset": 19462,
+      "before": 0,
+      "after": 6
+    },
+    {
+      "offset": 19463,
+      "before": 0,
+      "after": 107
+    },
+    {
+      "offset": 19464,
+      "before": 0,
+      "after": 177
+    },
+    {
+      "offset": 19465,
+      "before": 0,
+      "after": 38
+    },
+    {
+      "offset": 19466,
+      "before": 0,
+      "after": 107
+    },
+    {
+      "offset": 19467,
+      "before": 0,
+      "after": 179
+    },
+    {
+      "offset": 19468,
+      "before": 0,
+      "after": 70
+    },
+    {
+      "offset": 19469,
+      "before": 0,
+      "after": 107
+    },
+    {
+      "offset": 19470,
+      "before": 0,
+      "after": 255
+    },
+    {
+      "offset": 19471,
+      "before": 96,
+      "after": 111
+    },
+    {
+      "offset": 23552,
+      "before": 15,
+      "after": 207
+    },
+    {
+      "offset": 23553,
+      "before": 0,
+      "after": 106
+    },
+    {
+      "offset": 23554,
+      "before": 0,
+      "after": 173
+    },
+    {
+      "offset": 23555,
+      "before": 0,
+      "after": 230
+    },
+    {
+      "offset": 23556,
+      "before": 0,
+      "after": 106
+    },
+    {
+      "offset": 23557,
+      "before": 0,
+      "after": 175
+    },
+    {
+      "offset": 23558,
+      "before": 0,
+      "after": 6
+    },
+    {
+      "offset": 23559,
+      "before": 0,
+      "after": 107
+    },
+    {
+      "offset": 23560,
+      "before": 0,
+      "after": 177
+    },
+    {
+      "offset": 23561,
+      "before": 0,
+      "after": 38
+    },
+    {
+      "offset": 23562,
+      "before": 0,
+      "after": 107
+    },
+    {
+      "offset": 23563,
+      "before": 0,
+      "after": 179
+    },
+    {
+      "offset": 23564,
+      "before": 0,
+      "after": 70
+    },
+    {
+      "offset": 23565,
+      "before": 0,
+      "after": 107
+    },
+    {
+      "offset": 23566,
+      "before": 0,
+      "after": 255
+    },
+    {
+      "offset": 23567,
+      "before": 96,
+      "after": 111
+    },
+    {
+      "offset": 25120,
+      "before": 229,
+      "after": 77
+    }
+  ],
+  "repair": "Restore MSDOS.SYS first filename byte and contiguous FAT12 chain 1707..1716 in both FATs",
+  "original_sha256": "655ad3736799535f96844b3fc9991cdbe12b0d30f1f32977b3a08753f948835e",
+  "repaired_sha256": "f07508df1a95c6da716fc6cf1c20e2d68bf0eb7e855eb5fad67e7bfc0fe2e382",
+  "changed_byte_count": 33,
+  "original_unchanged_after_emulation": true,
+  "emulator": "QEMU 11.1.1, SeaBIOS, software emulation, 16 MiB RAM, network disabled",
+  "disk_geometry": {
+    "physical": [
+      280,
+      16,
+      32
+    ],
+    "logical": [
+      70,
+      64,
+      32
+    ]
+  },
+  "emulation_writes": "QEMU temporary snapshot; guest writes discarded on exit",
+  "baseline_result": "Non-System disk or disk error",
+  "repaired_result": "Booted MS-DOS 6.20, original AUTOEXEC banners, Volkov Commander, then verified VER at DOS prompt",
+  "remaining_startup_issue": "AIDSTEST command not found; deleted antivirus directory. Original startup preserved.",
+  "limitations": "Successful generic-PC emulation, not an ESDI/PS2 hardware boot test. Recovered contiguous MSDOS.SYS chain was validated by successful DOS boot; no independent original vendor-file hash available.",
+  "repaired_image_path": "/Users/ddanila/fun/ravi/reports/pc004-2026-12-03-boot-repair/repaired.img",
+  "original_image_path": "/Users/ddanila/fun/ravi/reports/pc004-2026-12-02-hdd-image/disk.img",
+  "hdd_writes": false
+}

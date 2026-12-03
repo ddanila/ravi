@@ -1,0 +1,25 @@
+╔════════════╤═══ C:\ ════╤════════════╗╔════════════╤═══ C:\ ════╤═══════12:53p
+║    Name    │    Name    │    Name    ║║    Name    │    Name    │    Name    ║
+║DOS         │            │            ║║DOS         │            │            ║
+║DRIVERS     │            │            ║║DRIVERS     │            │            ║
+║NU          │            │            ║║NU          │            │            ║
+║VC          │            │            ║║VC          │            │            ║
+║dblspace░bin│            │            ║║dblspace░bin│            │            ║
+║io      ░sys│            │            ║║io      ░sys│            │            ║
+║autoexec bat│            │            ║║autoexec bat│            │            ║
+║command  com│            │            ║║command  com│            │            ║
+║sysinfo  exe│            │            ║║sysinfo  exe│            │            ║
+║treeinfo ncd│            │            ║║treeinfo ncd│            │            ║
+║config   sys│            │            ║║config   sys│            │            ║
+║msdos    sys│            │            ║║msdos    sys│            │            ║
+║            │            │            ║║            │            │            ║
+║            │            │            ║║            │            │            ║
+║            │            │            ║║            │            │            ║
+║            │            │            ║║            │            │            ║
+║            │            │            ║║            │            │            ║
+║            │            │            ║║            │            │            ║
+╟────────────┴────────────┴────────────╢╟────────────┴────────────┴────────────╢
+║DOS            5660187 11-24-95  2:05p║║DOS            5660187 11-24-95  2:05p║
+╚══════════════════════════════════════╝╚══════════════════════════════════════╝
+C:\>
+1Help   2Menu   3View   4Edit   5Copy   6RenMov 7Mkdir  8Delete 9PullDn 10Quit

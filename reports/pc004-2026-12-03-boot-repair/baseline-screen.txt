@@ -1,0 +1,25 @@
+SeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)
+Booting from Hard Disk...
+
+Non-System disk or disk error
+Replace and press any key when ready
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
