@@ -1,5 +1,6 @@
 """Qualify upload commit gating, RAM bounds, fast calls and idle recovery."""
 
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -7,11 +8,15 @@ import unittest
 from collections import deque
 from pathlib import Path
 
-import unicorn as uc
-from unicorn import x86_const as x86
+try:
+    import unicorn as uc
+    from unicorn import x86_const as x86
+except ModuleNotFoundError:
+    uc = None
 
 
 class FastFloppyTests(unittest.TestCase):
+    @unittest.skipUnless(uc and shutil.which("nasm"), "requires unicorn and NASM")
     def emulate(self, scenario, large=False, no_stage=False):
         with tempfile.TemporaryDirectory() as work:
             binaries = {}

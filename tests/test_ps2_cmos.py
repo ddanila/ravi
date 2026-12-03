@@ -1,5 +1,6 @@
 """Exercise CMOS capture and restoration with synthetic I/O, never live ports."""
 
+import shutil
 import struct
 import subprocess
 import sys
@@ -7,14 +8,18 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import unicorn as uc
-from unicorn import x86_const as x86
+try:
+    import unicorn as uc
+    from unicorn import x86_const as x86
+except ModuleNotFoundError:
+    uc = None
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "tools/ps2_basic"))
 import cmos_backup as backup  # noqa: E402
 
 
 class CmosTests(unittest.TestCase):
+    @unittest.skipUnless(uc and shutil.which("nasm"), "requires unicorn and NASM")
     def run_capture(self, pending=False, tx_timeout=False, locked=False):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work) / "payload.bin"
@@ -144,6 +149,7 @@ class RestoreTests(unittest.TestCase):
             )
         )
 
+    @unittest.skipUnless(uc and shutil.which("nasm"), "requires unicorn and NASM")
     def run_restore(
         self, kind, start=0, apply=True, fault=None, tx_timeout=False, data=None
     ):

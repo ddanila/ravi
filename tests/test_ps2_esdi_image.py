@@ -1,5 +1,6 @@
 """Read-only imaging, CHS boundaries, CRC framing and recovery."""
 
+import shutil
 import struct
 import subprocess
 import sys
@@ -8,8 +9,11 @@ import unittest
 import zlib
 from pathlib import Path
 
-import unicorn as uc
-from unicorn import x86_const as x
+try:
+    import unicorn as uc
+    from unicorn import x86_const as x
+except ModuleNotFoundError:
+    uc = None
 
 SOURCE = Path(__file__).resolve().parents[1] / "tools/ps2_basic"
 sys.path.insert(0, str(SOURCE))
@@ -17,6 +21,7 @@ import image_esdi as host  # noqa: E402
 
 
 class ImagingTests(unittest.TestCase):
+    @unittest.skipUnless(uc and shutil.which("nasm"), "requires unicorn and NASM")
     def run_batch(
         self, lba=0, count=128, bad_rom=False, failure=False, timeout=False, fill=None
     ):
