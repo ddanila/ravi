@@ -1,0 +1,22 @@
+{
+  "main_changed_offsets": [
+    "0x0",
+    "0x2",
+    "0x4",
+    "0x7",
+    "0x8",
+    "0x9",
+    "0xb",
+    "0x37"
+  ],
+  "extended_cmos_unchanged": true,
+  "configuration_crc_valid_before_and_after": true,
+  "clock_mode_after": "BCD, 24-hour, automatic hardware daylight-saving disabled",
+  "century_after": "20",
+  "post_163_not_retested": true,
+  "diagnostic_byte_0e": "0x4",
+  "bios_reference": "https://www.ardent-tool.com/docs/pdf/PS2_and_PC_BIOS_Interface_Technical_Reference_Apr87.pdf",
+  "reference_page": "2-117 (PDF page 132)",
+  "primary_restore_backup": "/Users/ddanila/fun/ravi/reports/pc004-2026-12-03-clock/after/backup",
+  "note": "Restoring a snapshot also restores its saved clock; set current date/time after a future restore."
+}

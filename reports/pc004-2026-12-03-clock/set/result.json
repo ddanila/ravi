@@ -1,0 +1,17 @@
+{
+  "requested_local_time": "2026-12-03T14:42:42+02:00",
+  "timezone": "Europe/Tallinn",
+  "automatic_hardware_dst": false,
+  "bios_functions": [
+    "1A/05",
+    "1A/03",
+    "1A/01",
+    "1A/04",
+    "1A/02"
+  ],
+  "hdd_writes": false,
+  "readback_local_time": "2026-12-03T14:42:42+02:00",
+  "host_minus_rtc_seconds": 3.238069,
+  "return_probe": "OK\r\n",
+  "success": true
+}

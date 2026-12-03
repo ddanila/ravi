@@ -348,6 +348,14 @@ class RestoreTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 backup.qualify(data)
 
+    def test_current_backup_without_memory_card(self):
+        data = backup.load(
+            Path(__file__).resolve().parents[1]
+            / "reports/pc004-2026-12-03-clock/before/backup"
+        )
+        self.assertEqual(data[backup.FILES[3]][:2], b"\xff\xff")
+        self.assertEqual(data[backup.FILES[0]][11], 7)
+
     def test_archived_pc004_backup_restore(self):
         data = backup.load(
             Path(__file__).resolve().parents[1]

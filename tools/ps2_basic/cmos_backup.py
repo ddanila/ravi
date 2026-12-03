@@ -47,9 +47,11 @@ def qualify(data):
     # Only the actual PC004 boot ROM and populated slots are qualified.
     if data[FILES[2]].hex() != "ea5be000f030332f33302f383700f84b":
         raise ValueError("Backup is not PC004's March 30 1987 BIOS")
-    if data[FILES[3]] != struct.pack("<8H", 0xFCFF, *([0xFFFF] * 6), 0xDDFF):
+    if data[FILES[3]] not in (
+        struct.pack("<8H", first, *([0xFFFF] * 6), 0xDDFF) for first in (0xFCFF, 0xFFFF)
+    ):
         raise ValueError("Backup hardware/slot inventory differs from PC004")
-    if main[0x0A] & 0x7F != 0x26 or main[0x0B] != 2 or main[0x0F] != 0:
+    if main[0x0A] & 0x7F != 0x26 or main[0x0B] not in (2, 3, 6, 7) or main[0x0F] != 0:
         raise ValueError("Unsupported RTC control or shutdown state")
     if main[0x13] & 1 or any(main[0x38:0x40]):
         raise ValueError("Password restoration is not qualified")

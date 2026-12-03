@@ -1,0 +1,27 @@
+{
+  "started_utc": "2026-12-03T12:43:02.393618+00:00",
+  "operation": "cmos",
+  "success": true,
+  "map": {
+    "registers": {
+      "cs": 96,
+      "ds": 96,
+      "es": 96,
+      "ss": 96,
+      "sp": 65524,
+      "entry_offset": 2377
+    },
+    "conventional_kib": 639,
+    "ebda_segment": 40896
+  },
+  "payload_sha256": "21932ee388129dda3b228998fc810f1a3b9f0a9680f598ddeba97846b4a2824e",
+  "marker": "43363431",
+  "port61": 48,
+  "port92": 36,
+  "status": 0,
+  "bios_identity": "ea5be000f030332f33302f383700f84b",
+  "password_area_locked": false,
+  "sha256": "a889d5aa9c63afd9dbd495104c0806da665e73e226d8c5b55428b8244a3d4416",
+  "return_probe": "OK\r\n",
+  "finished_utc": "2026-12-03T12:43:11.712486+00:00"
+}
