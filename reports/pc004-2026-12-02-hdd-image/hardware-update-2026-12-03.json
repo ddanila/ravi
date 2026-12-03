@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-03",
+  "source": "User report during resumed disk capture",
+  "battery": "Battery installed",
+  "memory_expansion": "Expansion card removed; user suspects card or SIMM failure, cause not isolated",
+  "post_errors": [
+    "163"
+  ],
+  "user_description": "Date and time not set",
+  "capture_observation": "Resumed successfully without CMOS restore; saved image batches and MBR identity verified by capture tool",
+  "next_steps": [
+    "Allow ongoing HDD capture to continue without competing serial access.",
+    "After capture, set date/time and verify POST and battery retention.",
+    "Do not blindly restore the old CMOS snapshot: it predates removal of the memory expansion card. Preserve it as historical backup; capture current configuration before future changes."
+  ]
+}
